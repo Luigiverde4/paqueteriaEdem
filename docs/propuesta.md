@@ -1,0 +1,236 @@
+# Propuesta: gestión de paquetería de Marina de Empresas
+
+**Grupo 2** · Raúl, Ricardo y Nacho
+
+## 1. Objetivo
+
+Sustituir el Excel, las etiquetas escritas a mano y los avisos por WhatsApp por una única aplicación que registra todo el ciclo de vida de un paquete: llegada, ubicación y recogida con firma. El contexto completo y la situación actual están en el [README](../README.md) y en el [enunciado](Digitalizacion_y_Trazabilidad_Paqueteria_EDEM.pdf).
+
+**Idea clave:** no repetimos el trabajo que ya hacen otros. El transportista ya avisa de que el paquete se ha entregado en Marina de Empresas, así que el destinatario solo tiene que consultar en nuestra web, con el número de seguimiento que le ha llegado, si el paquete ya está en recepción. Recepción solo registra la llegada y la recogida, y la aplicación se encarga del resto.
+
+## 2. Cómo responde a los problemas identificados
+
+| #   | Problema                  | Cómo lo resolvemos                                                                                                                              |
+| --- | ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Procesos manuales         | Registro en un formulario con el número de seguimiento escaneado; fecha, hora y empleado se guardan solos.                                      |
+| 2   | Sin trazabilidad completa | Cada acción queda como un evento en la BBDD (qué, quién y cuándo), sin sobrescribir nada.                                                       |
+| 3   | Etiquetas ineficientes    | El servidor genera un código único sin caracteres ambiguos y se imprime en una etiqueta: no se escribe a mano.                                  |
+| 4   | Riesgo de extravío        | Cada paquete tiene estado y ubicación actuales, y hay un listado de paquetes sin recoger ordenados por antigüedad.                              |
+| 5   | Comunicación manual       | El aviso ya lo da el transportista; el destinatario consulta por su cuenta. Recepción solo avisa de los paquetes olvidados, y queda registrado. |
+| 6   | Información dispersa      | Todo en una sola aplicación y una sola BBDD: registro, ubicación, avisos y firma.                                                               |
+
+Lo que hoy no queda registrado y dónde quedará:
+
+| Dato                           | Dónde se guarda                                                                  |
+| ------------------------------ | -------------------------------------------------------------------------------- |
+| Fecha y hora de recepción      | `Package.receivedAt` y evento `RECEIVED`                                         |
+| Persona que recibió el paquete | `staffId` del evento `RECEIVED` (empleado con sesión iniciada)                   |
+| Ubicación física               | `Package.location` y evento `LOCATION_CHANGED` en cada cambio                    |
+| Notificaciones realizadas      | Evento `NOTIFIED` cada vez que recepción avisa de un paquete, con el canal usado |
+| Fecha y hora de recogida       | `Package.deliveredAt` y evento `DELIVERED`                                       |
+| Evidencia de la recogida       | `Package.signature` (imagen de la firma) y `Package.pickedUpByName`              |
+
+## 3. Visión general
+
+Una sola aplicación en Express (sirve la API y el frontend) con dos zonas:
+
+- **`/recepcion`**: panel del personal de recepción, con login. Aquí se registra la llegada, la ubicación y la recogida.
+- **`/`**: consulta pública. El destinatario introduce el número de seguimiento y ve si su paquete está en recepción. No necesita cuenta.
+
+No hacen falta dos aplicaciones ni dos despliegues: comparten la API y la BBDD.
+
+## 4. Flujo de recepción
+
+1. **Llega un paquete.** Recepción escanea el número de seguimiento con el lector USB (si lo tiene) y copia de la etiqueta del transportista el nombre del destinatario y, si aparece, la empresa.
+2. **Registro.** Se guardan además el transportista, una descripción breve opcional y la **ubicación** (estantería o zona).
+3. **Código y etiqueta.** El servidor genera el código (`MDE-7K4P`) y se imprime la etiqueta, que se pega en el paquete (ver [sección 8](#8-etiqueta)).
+4. **Recogida.** Recepción busca el paquete por código, número de seguimiento o nombre y ve dónde está. Registra quién lo recoge (el destinatario u otra persona en su nombre), la persona firma en pantalla y el paquete queda **entregado**.
+5. **Paquetes olvidados.** El panel muestra los paquetes sin recoger desde hace más de X días. Recepción avisa por el canal que tenga a mano (como hoy) y lo registra con un clic: queda un evento `NOTIFIED` con el canal. Si aun así nadie lo recoge, se marca como devuelto.
+
+## 5. Flujo del destinatario
+
+1. El transportista le avisa de que el paquete se ha entregado en Marina de Empresas, normalmente con el número de seguimiento.
+2. Entra en la web e introduce ese número.
+3. La web le responde:
+   - **Si está registrado:** "Tu paquete está en recepción desde el 3 de diciembre a las 10:42", y el código del paquete para agilizar la recogida.
+   - **Si no aparece:** que pregunte en recepción, porque puede que aún no se haya registrado o que el número no coincida.
+4. Va a recepción, se identifica, firma y se lo lleva.
+
+La consulta solo muestra el estado, la fecha y el código. Nunca muestra el nombre del destinatario ni la estantería: la ubicación es interna, porque solo recepción entra al almacén, y así nadie puede ver quién tiene paquetes buscando números al azar.
+
+Si se implementan los tickets de aviso previo ([sección 14](#14-extra-tickets-de-aviso-previo)), quien haya creado un ticket recibe además un email cuando llega su paquete, sin tener que consultar.
+
+## 6. Límites del número de seguimiento
+
+La consulta depende del número de seguimiento, y hay casos en los que no sirve:
+
+- **No existe o nadie avisa:** documentación y cartas, Correos ordinario, entregas en mano de proveedores o mensajeros locales, envíos internos de EDEM.
+- **Avisa a otra persona:** el transportista avisa a quien hizo el pedido, que no siempre es el destinatario (pedidos de la empresa, muestras de un proveedor).
+- **No coincide:** muchas etiquetas llevan varios códigos de barras y el escaneado no siempre es el que ve el cliente.
+
+En todos estos casos el destinatario pregunta en recepción, que busca por nombre, y los paquetes que nadie reclama aparecen en el listado de olvidados. **Nunca es peor que la situación actual**, y el registro de recepción no depende del número de seguimiento: es opcional.
+
+## 7. Código del paquete
+
+- **Formato corto y legible**, con un alfabeto sin caracteres que se confunden (sin `0/O` ni `1/I/L`): por ejemplo, `MDE-7K4P`.
+- **Único**, garantizado por la BBDD (`@unique` en Prisma) y no solo por ser aleatorio. Si al generarlo coincide con uno existente, se genera otro.
+- **Impreso**, nunca copiado a mano: escribirlo a mano es lo que hoy provoca duplicidades y errores de identificación.
+- **Sirve para localizar el paquete, no para entregarlo.** El código está a la vista en el paquete y en la consulta, así que conocerlo no basta para llevárselo: en la recogida se identifica a la persona y se guarda su firma.
+
+## 8. Etiqueta
+
+**Contenido:** el código en grande, el nombre del destinatario, la ubicación y la fecha de llegada.
+
+**Cómo se imprime:** sin librerías. Tras registrar el paquete, la pantalla muestra la etiqueta en un bloque HTML y el JS llama a `window.print()`. Los estilos de impresión ocultan el resto de la página y ajustan el tamaño al de la etiqueta:
+
+```css
+@page {
+  size: 62mm 29mm; /* el tamaño real de la etiqueta */
+  margin: 0;
+}
+
+@media print {
+  body > *:not(.package-label) {
+    display: none;
+  }
+}
+```
+
+La etiqueta se pega en el paquete sin tapar la del transportista.
+
+**Impresora:**
+
+- **Recomendación: impresora térmica de etiquetas** (Brother QL, Dymo o Zebra, desde unos 60-100 €). Imprime en rollo adhesivo, no gasta tinta y el navegador la usa como una impresora más; solo hay que ajustar `@page` al tamaño del rollo.
+- **Para la demo, o si no hay presupuesto:** una impresora normal con hojas A4 de etiquetas adhesivas.
+
+**Sin diálogo de impresión:** si Chrome se arranca en el PC de recepción con la opción `--kiosk-printing`, imprime directamente en la impresora predeterminada sin preguntar. Es un clic menos por paquete y solo se configura en el acceso directo de Chrome, sin tocar el código.
+
+## 9. Estados del paquete
+
+```text
+IN_STORAGE ──► DELIVERED
+     │
+     └───────► RETURNED
+```
+
+| Estado       | Significado                                     |
+| ------------ | ----------------------------------------------- |
+| `IN_STORAGE` | Está en recepción, con su ubicación.            |
+| `DELIVERED`  | Recogido y firmado.                             |
+| `RETURNED`   | Devuelto o retirado tras no recogerse en plazo. |
+
+Los avisos **no son un estado sino eventos**, porque puede haber varios.
+
+## 10. Trazabilidad
+
+Toda acción relevante añade una fila a la tabla `PackageEvent`, en la que **solo se añaden filas, nunca se modifican ni se borran**:
+
+- **Qué:** `RECEIVED`, `LOCATION_CHANGED`, `NOTIFIED`, `DELIVERED`, `RETURNED`.
+- **Quién:** el empleado de recepción con sesión iniciada.
+- **Cuándo:** fecha y hora generadas por el servidor.
+- **Detalles:** los datos propios del evento (ubicación anterior y nueva, canal del aviso...).
+
+La ficha de cada paquete muestra estos eventos como una línea de tiempo. Así se puede auditar cualquier paquete de principio a fin, que es justo lo que hoy no existe.
+
+## 11. Modelo de datos (borrador)
+
+| Modelo         | Campos principales                                                                                                                                                                      |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Staff`        | `name`, `email`, `passwordHash`                                                                                                                                                         |
+| `Package`      | `code` (único), `status`, `recipientName`, `recipientCompany?`, `carrier`, `trackingNumber?`, `description?`, `location`, `pickedUpByName?`, `signature?`, `receivedAt`, `deliveredAt?` |
+| `PackageEvent` | `packageId`, `type`, `staffId`, `createdAt`, `details` (JSON)                                                                                                                           |
+
+- No hay directorio de destinatarios: el nombre y la empresa se copian de la etiqueta del transportista en cada paquete.
+- `trackingNumber` lleva un índice para que la consulta pública sea rápida.
+
+Es un borrador para el punto de control; el esquema definitivo se fija con la primera migración de Prisma.
+
+## 12. Tecnologías
+
+### Stack
+
+| Capa            | Tecnología                                                |
+| --------------- | --------------------------------------------------------- |
+| Frontend        | HTML, CSS y JS nativo, con la marca de Marina de Empresas |
+| Backend         | Express 5 sobre Node 24                                   |
+| ORM             | Prisma                                                    |
+| Base de datos   | PostgreSQL                                                |
+| Infraestructura | Docker Compose: `db` (PostgreSQL) y `app` (Express)       |
+
+### APIs del navegador para cada necesidad
+
+| Necesidad                 | Solución                                                                                                     |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Firma en la recogida      | `<canvas>` con Pointer Events; se envía como imagen PNG                                                      |
+| Confirmaciones y fichas   | `<dialog>`                                                                                                   |
+| Validación de formularios | Atributos HTML (`required`, `pattern`, `type`) y Constraint Validation API, y siempre también en el servidor |
+| Fechas y horas            | `Intl.DateTimeFormat`                                                                                        |
+| Listados de paquetes      | `<template>` y `cloneNode`                                                                                   |
+| Etiqueta del paquete      | `window.print()` con `@page` y `@media print` (ver [sección 8](#8-etiqueta))                                 |
+| Peticiones a la API       | `fetch` y `URLSearchParams`                                                                                  |
+
+### Escaneo de códigos
+
+- **Recomendación: lector de códigos de barras USB** (unos 20-30 €). Funciona como un teclado: escribe el código en el campo que tenga el foco, así que no requiere programación especial y funciona en cualquier navegador. Sirve para leer el número de seguimiento al registrar y nuestro código al entregar.
+- `BarcodeDetector` con la cámara queda **solo como extra** para móvil o tablet: no está disponible en Chrome de escritorio en Windows, que es lo más probable en el PC de recepción.
+
+### Servidor: lo nativo de Node antes que dependencias
+
+- `--env-file` para el `.env` y `--watch` para desarrollo.
+- `crypto.scrypt` para el hash de las contraseñas del personal.
+- `node:test` para los tests.
+
+### Dependencias
+
+Para el mínimo no hace falta ninguna aparte de Express y Prisma. Las que se plantean son **opcionales**:
+
+| Dependencia    | Motivo                                                                                                                                                                      |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `nodemailer`   | Solo si se hacen los tickets ([sección 14](#14-extra-tickets-de-aviso-previo)): Node no incluye un cliente SMTP. En la demo los emails los recoge un contenedor de Mailpit. |
+| Librería de QR | No hay API nativa para generar QR. Para el mínimo basta con el código impreso en grande, que recepción teclea o busca.                                                      |
+
+## 13. Alcance y calendario
+
+| Prioridad                    | Qué entra                                                                                                                                                                                                                            |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Mínimo (defensa, 14 dic)** | Login de recepción, registro con ubicación, código y etiqueta, consulta pública por número de seguimiento, recogida con firma, listado de olvidados e historial del paquete                                                          |
+| **Si sobra tiempo**          | Tickets de aviso previo con email al llegar el paquete ([sección 14](#14-extra-tickets-de-aviso-previo)), QR en la etiqueta, escaneo con la cámara en móvil o tablet, estadísticas (paquetes al día, tiempo medio hasta la recogida) |
+| **Fuera de alcance**         | Avisos por WhatsApp, avisos por email a quien no tenga ticket, integración con las APIs de los transportistas, app móvil nativa                                                                                                      |
+
+| Fecha  | Hito             | Qué llevamos                                                           |
+| ------ | ---------------- | ---------------------------------------------------------------------- |
+| 1 dic  | Punto de control | Esta propuesta e infraestructura base (Docker, esqueleto del servidor) |
+| 11 dic | Punto de control | Flujo mínimo funcionando de principio a fin                            |
+| 14 dic | Defensa          | Demo del flujo completo y extras que hayan dado tiempo                 |
+
+## 14. Extra: tickets de aviso previo
+
+Una capa opcional encima del flujo principal. No sustituye a nada: los paquetes sin ticket siguen funcionando igual que en las secciones 4 y 5.
+
+**Qué aporta:** el usuario da él mismo su nombre y su email, así que se le puede avisar al llegar el paquete sin tener un directorio. Cubre justo el caso en que el transportista avisa a otra persona (pedidos de la empresa, muestras de un proveedor).
+
+**Cómo funciona:**
+
+1. **El usuario crea un ticket** en la web: nombre, email, número de seguimiento, transportista y una descripción opcional.
+2. **Llega el paquete.** Recepción lo registra como siempre. Si el número de seguimiento escaneado coincide con un ticket abierto, el paquete se vincula solo. Si no, recepción puede buscar tickets abiertos por nombre y vincularlo con un clic.
+3. **Aviso.** Al vincularse, el usuario recibe un email con el código del paquete y el horario de recogida. Queda registrado un evento `TICKET_LINKED` y otro `NOTIFIED` con el canal `email`.
+4. **Tickets sin paquete.** Si en 30 días no llega nada, el ticket se cierra solo.
+
+**Modelo:** una tabla nueva, `Ticket` (`name`, `email`, `trackingNumber?`, `carrier?`, `description?`, `createdAt`, `packageId?` único). Se separa de `Package` para que un paquete solo exista cuando ha llegado físicamente y sus estados no cambien.
+
+**Qué cuesta:**
+
+- La dependencia `nodemailer` y un contenedor de Mailpit para la demo.
+- El formulario del ticket, la búsqueda de tickets abiertos en el registro y el cierre de los caducados.
+- Que los usuarios se acostumbren a crear el ticket: al principio muchos no lo harán, y por eso no puede ser la única vía.
+
+**Riesgo:** cualquiera puede crear un ticket con cualquier número de seguimiento. Lo peor que consigue es un email con el código del paquete, y el código no sirve para llevárselo (ver [sección 7](#7-código-del-paquete)), así que no se pide verificar el email.
+
+**Por qué es un extra y no parte del mínimo:** depende de que el registro de recepción funcione, y no al revés. Si el mínimo está terminado para el punto de control del 11 de diciembre, es la mejora más vistosa para la defensa: "si te registras, te avisamos".
+
+## 15. Decisiones pendientes del equipo
+
+1. **Tickets de aviso previo.** Decidir tras el punto de control del 11 de diciembre si se implementan ([sección 14](#14-extra-tickets-de-aviso-previo)) y, con ellos, si se añade `nodemailer`.
+2. **Plazo de los olvidados.** Cuántos días sin recoger antes de que un paquete aparezca en el listado (recomendación: 7) y cuántos antes de devolverlo. Conviene preguntarlo a recepción.
+3. **Impresora.** Preguntar a recepción si ya tienen una impresora de etiquetas; si la tienen, solo cambian las medidas del CSS.
+4. **Datos personales (RGPD).** Recomendación: guardar solo el nombre de quien recoge y su firma, sin DNI salvo que recepción lo exija, y fijar cuánto tiempo se conservan los paquetes entregados.
