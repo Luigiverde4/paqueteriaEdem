@@ -59,9 +59,11 @@ Un extra para no copiar a mano los datos de la etiqueta del transportista. Si fa
 
 **Por qué un modelo con visión y no un OCR clásico:** un OCR (por ejemplo, Tesseract.js) devuelve todo el texto de la etiqueta mezclado (remitente, destinatario, direcciones, referencias), y habría que escribir reglas para cada transportista. Un modelo con visión devuelve directamente cada campo en su sitio. El navegador no tiene ninguna API de OCR, así que en cualquier caso hace falta algo externo.
 
-**Recomendación:** Claude Opus 5.5 (`claude-opus-5-5`) con salida estructurada (`output_config.format` con un esquema JSON), llamado desde Express con el SDK oficial `@anthropic-ai/sdk`. La clave de la API (`ANTHROPIC_API_KEY`) va en el `.env` y solo vive en el servidor, nunca en el frontend.
+**Qué necesitamos del modelo:** que admita imágenes (visión) y que pueda devolver la respuesta como JSON con un esquema fijo (salida estructurada). Hoy lo ofrecen los principales proveedores de IA, así que no nos atamos a ninguno: el proveedor y el modelo se eligen al implementarlo, comparando precisión y coste con fotos reales de etiquetas.
 
-**Coste aproximado:** unos 2.000 tokens de entrada (imagen e instrucciones) y 300-500 de salida por foto, es decir, **1-2 céntimos por paquete**. Con 50 paquetes al día son unos 15-25 € al mes. Hay modelos más baratos; si el coste importa, conviene compararlos con fotos reales antes de decidir.
+**Para poder cambiar de proveedor sin tocar el resto:** toda la llamada al modelo vive en un único módulo del servidor (por ejemplo, `extractLabelData(image)`), que siempre devuelve el mismo JSON. Si mañana cambiamos de proveedor, solo cambia ese módulo. La clave de la API va en el `.env` (por ejemplo, `AI_API_KEY`) y solo vive en el servidor, nunca en el frontend.
+
+**Coste aproximado:** unos 2.000 tokens de entrada (imagen e instrucciones) y unos cientos de salida por foto. Con un modelo de gama alta sale del orden de **1-2 céntimos por paquete** (unos 15-25 € al mes con 50 paquetes al día); con un modelo ligero, bastante menos.
 
 **Datos personales:** la foto lleva nombres y direcciones y se envía a un servicio externo. **No se guarda**: solo se usa para extraer los datos y se descarta.
 
@@ -232,7 +234,7 @@ Para el mínimo no hace falta ninguna aparte de Express y Prisma. Las que se pla
 
 | Dependencia  | Motivo                                                                                                                                                                      |
 | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@anthropic-ai/sdk` | Solo si se hace el registro por foto ([rellenar el formulario con una foto](#rellenar-el-formulario-con-una-foto)): ni el navegador ni Node pueden extraer los datos de una foto por sí mismos. |
+| SDK del proveedor de IA elegido | Solo si se hace el registro por foto ([rellenar el formulario con una foto](#rellenar-el-formulario-con-una-foto)): ni el navegador ni Node pueden extraer los datos de una foto por sí mismos. |
 | `nodemailer` | Solo si se hacen los tickets ([sección 14](#14-extra-tickets-de-aviso-previo)): Node no incluye un cliente SMTP. En la demo los emails los recoge un contenedor de Mailpit. |
 
 ## 13. Alcance y calendario
@@ -283,4 +285,4 @@ Una capa opcional encima del flujo principal. No sustituye a nada: los paquetes 
 3. **Impresora.** Preguntar a recepción si ya tienen una impresora de etiquetas; si la tienen, solo cambian las medidas del CSS.
 4. **Móvil y despliegue con HTTPS.** Preguntar a recepción qué móvil usarían (el escaneo por cámara solo funciona en Android) y decidir dónde se despliega la app con HTTPS para la defensa.
 5. **Datos personales (RGPD).** Recomendación: guardar solo el nombre de quien recoge y su firma, sin DNI salvo que recepción lo exija, y fijar cuánto tiempo se conservan los paquetes entregados.
-6. **Registro por foto.** Decidir si se implementa y quién crea y paga la cuenta de la API para la demo; en producción, el coste correría a cargo de EDEM. Con la foto, el escaneo con `BarcodeDetector` aporta poco (la foto ya da el número de seguimiento y funciona también en iPhone): si se hace el registro por foto, recomendación: quitar el escaneo con cámara y el código de barras de la etiqueta.
+6. **Registro por foto.** Decidir si se implementa, qué proveedor y modelo de IA se usan (comparándolos con fotos reales) y quién crea y paga la cuenta de la API para la demo; en producción, el coste correría a cargo de EDEM. Con la foto, el escaneo con `BarcodeDetector` aporta poco (la foto ya da el número de seguimiento y funciona también en iPhone): si se hace el registro por foto, recomendación: quitar el escaneo con cámara y el código de barras de la etiqueta.
