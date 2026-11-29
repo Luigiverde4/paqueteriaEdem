@@ -12,7 +12,7 @@ Sustituir el Excel, las etiquetas escritas a mano y los avisos por WhatsApp por 
 
 | #   | Problema                  | Cómo lo resolvemos                                                                                                                              |
 | --- | ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | Procesos manuales         | Registro en un formulario con el número de seguimiento escaneado; fecha, hora y empleado se guardan solos.                                      |
+| 1   | Procesos manuales         | Registro en un formulario corto, con escaneo por la cámara del móvil cuando el navegador lo permite; fecha, hora y empleado se guardan solos.   |
 | 2   | Sin trazabilidad completa | Cada acción queda como un evento en la BBDD (qué, quién y cuándo), sin sobrescribir nada.                                                       |
 | 3   | Etiquetas ineficientes    | El servidor genera un código único sin caracteres ambiguos y se imprime en una etiqueta: no se escribe a mano.                                  |
 | 4   | Riesgo de extravío        | Cada paquete tiene estado y ubicación actuales, y hay un listado de paquetes sin recoger ordenados por antigüedad.                              |
@@ -34,17 +34,17 @@ Lo que hoy no queda registrado y dónde quedará:
 
 Una sola aplicación en Express (sirve la API y el frontend) con dos zonas:
 
-- **`/recepcion`**: panel del personal de recepción, con login. Aquí se registra la llegada, la ubicación y la recogida.
+- **`/recepcion`**: panel del personal de recepción, con login. Aquí se registra la llegada, la ubicación y la recogida. Funciona en el PC y en el móvil.
 - **`/`**: consulta pública. El destinatario introduce el número de seguimiento y ve si su paquete está en recepción. No necesita cuenta.
 
 No hacen falta dos aplicaciones ni dos despliegues: comparten la API y la BBDD.
 
 ## 4. Flujo de recepción
 
-1. **Llega un paquete.** Recepción escanea el número de seguimiento con el lector USB (si lo tiene) y copia de la etiqueta del transportista el nombre del destinatario y, si aparece, la empresa.
+1. **Llega un paquete.** Recepción copia de la etiqueta del transportista el nombre del destinatario y, si aparece, la empresa. Si el paquete tiene número de seguimiento, lo teclea o lo escanea con la cámara del móvil (ver [introducción de códigos](#introducción-de-códigos)).
 2. **Registro.** Se guardan además el transportista, una descripción breve opcional y la **ubicación** (estantería o zona).
 3. **Código y etiqueta.** El servidor genera el código (`MDE-7K4P`) y se imprime la etiqueta, que se pega en el paquete (ver [sección 8](#8-etiqueta)).
-4. **Recogida.** Recepción busca el paquete por código, número de seguimiento o nombre y ve dónde está. Registra quién lo recoge (el destinatario u otra persona en su nombre), la persona firma en pantalla y el paquete queda **entregado**.
+4. **Recogida.** Recepción busca el paquete por código (tecleando los 4 caracteres o escaneando la etiqueta con el móvil), número de seguimiento o nombre, y ve dónde está. Registra quién lo recoge (el destinatario u otra persona en su nombre), la persona firma en pantalla y el paquete queda **entregado**.
 5. **Paquetes olvidados.** El panel muestra los paquetes sin recoger desde hace más de X días. Recepción avisa por el canal que tenga a mano (como hoy) y lo registra con un clic: queda un evento `NOTIFIED` con el canal. Si aun así nadie lo recoge, se marca como devuelto.
 
 ## 5. Flujo del destinatario
@@ -66,7 +66,7 @@ La consulta depende del número de seguimiento, y hay casos en los que no sirve:
 
 - **No existe o nadie avisa:** documentación y cartas, Correos ordinario, entregas en mano de proveedores o mensajeros locales, envíos internos de EDEM.
 - **Avisa a otra persona:** el transportista avisa a quien hizo el pedido, que no siempre es el destinatario (pedidos de la empresa, muestras de un proveedor).
-- **No coincide:** muchas etiquetas llevan varios códigos de barras y el escaneado no siempre es el que ve el cliente.
+- **No coincide:** muchas etiquetas llevan varios códigos de barras y el escaneado no siempre es el que ve el cliente; además, al teclear un número largo es fácil equivocarse.
 
 En todos estos casos el destinatario pregunta en recepción, que busca por nombre, y los paquetes que nadie reclama aparecen en el listado de olvidados. **Nunca es peor que la situación actual**, y el registro de recepción no depende del número de seguimiento: es opcional.
 
@@ -75,11 +75,14 @@ En todos estos casos el destinatario pregunta en recepción, que busca por nombr
 - **Formato corto y legible**, con un alfabeto sin caracteres que se confunden (sin `0/O` ni `1/I/L`): por ejemplo, `MDE-7K4P`.
 - **Único**, garantizado por la BBDD (`@unique` en Prisma) y no solo por ser aleatorio. Si al generarlo coincide con uno existente, se genera otro.
 - **Impreso**, nunca copiado a mano: escribirlo a mano es lo que hoy provoca duplicidades y errores de identificación.
+- **Fácil de teclear:** en la recogida basta con escribir los 4 caracteres (`7K4P`); el buscador acepta también `mde-7k4p` o `MDE7K4P` y lo normaliza.
 - **Sirve para localizar el paquete, no para entregarlo.** El código está a la vista en el paquete y en la consulta, así que conocerlo no basta para llevárselo: en la recogida se identifica a la persona y se guarda su firma.
 
 ## 8. Etiqueta
 
-**Contenido:** el código en grande, el nombre del destinatario, la ubicación y la fecha de llegada.
+**Contenido:** el código en grande, el mismo código como código de barras, el nombre del destinatario, la ubicación y la fecha de llegada.
+
+**Código de barras sin librerías:** se escribe `*MDE-7K4P*` con la fuente **Libre Barcode 39**, que lo dibuja como un código de barras Code 39 (admite mayúsculas, números y guion, justo lo que usa nuestro código). Así la cámara del móvil puede leerlo en la recogida. El fichero de la fuente se guarda en `client/assets` en vez de cargarlo desde Google Fonts, para que funcione sin internet y no se envíen datos a terceros.
 
 **Cómo se imprime:** sin librerías. Tras registrar el paquete, la pantalla muestra la etiqueta en un bloque HTML y el JS llama a `window.print()`. Los estilos de impresión ocultan el resto de la página y ajustan el tamaño al de la etiqueta:
 
@@ -102,6 +105,8 @@ La etiqueta se pega en el paquete sin tapar la del transportista.
 
 - **Recomendación: impresora térmica de etiquetas** (Brother QL, Dymo o Zebra, desde unos 60-100 €). Imprime en rollo adhesivo, no gasta tinta y el navegador la usa como una impresora más; solo hay que ajustar `@page` al tamaño del rollo.
 - **Para la demo, o si no hay presupuesto:** una impresora normal con hojas A4 de etiquetas adhesivas.
+
+**Desde el móvil:** el móvil no puede imprimir en la impresora conectada al PC. Los paquetes registrados desde el móvil aparecen en el PC en una lista de **"etiquetas por imprimir"**, con un botón que las imprime todas. Encaja con cómo se trabaja en recepción: cuando el repartidor deja varios paquetes a la vez, se registran uno a uno y luego se imprimen todas las etiquetas de golpe.
 
 **Sin diálogo de impresión:** si Chrome se arranca en el PC de recepción con la opción `--kiosk-printing`, imprime directamente en la impresora predeterminada sin preguntar. Es un clic menos por paquete y solo se configura en el acceso directo de Chrome, sin tocar el código.
 
@@ -134,14 +139,15 @@ La ficha de cada paquete muestra estos eventos como una línea de tiempo. Así s
 
 ## 11. Modelo de datos (borrador)
 
-| Modelo         | Campos principales                                                                                                                                                                      |
-| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Staff`        | `name`, `email`, `passwordHash`                                                                                                                                                         |
-| `Package`      | `code` (único), `status`, `recipientName`, `recipientCompany?`, `carrier`, `trackingNumber?`, `description?`, `location`, `pickedUpByName?`, `signature?`, `receivedAt`, `deliveredAt?` |
-| `PackageEvent` | `packageId`, `type`, `staffId`, `createdAt`, `details` (JSON)                                                                                                                           |
+| Modelo         | Campos principales                                                                                                                                                                                         |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Staff`        | `name`, `email`, `passwordHash`                                                                                                                                                                            |
+| `Package`      | `code` (único), `status`, `recipientName`, `recipientCompany?`, `carrier`, `trackingNumber?`, `description?`, `location`, `labelPrintedAt?`, `pickedUpByName?`, `signature?`, `receivedAt`, `deliveredAt?` |
+| `PackageEvent` | `packageId`, `type`, `staffId`, `createdAt`, `details` (JSON)                                                                                                                                              |
 
 - No hay directorio de destinatarios: el nombre y la empresa se copian de la etiqueta del transportista en cada paquete.
 - `trackingNumber` lleva un índice para que la consulta pública sea rápida.
+- `labelPrintedAt` vacío indica que la etiqueta está pendiente de imprimir.
 
 Es un borrador para el punto de control; el esquema definitivo se fija con la primera migración de Prisma.
 
@@ -167,12 +173,33 @@ Es un borrador para el punto de control; el esquema definitivo se fija con la pr
 | Fechas y horas            | `Intl.DateTimeFormat`                                                                                        |
 | Listados de paquetes      | `<template>` y `cloneNode`                                                                                   |
 | Etiqueta del paquete      | `window.print()` con `@page` y `@media print` (ver [sección 8](#8-etiqueta))                                 |
+| Escaneo con la cámara     | `navigator.mediaDevices.getUserMedia` y `BarcodeDetector`, solo si el navegador lo admite                    |
 | Peticiones a la API       | `fetch` y `URLSearchParams`                                                                                  |
 
-### Escaneo de códigos
+### Introducción de códigos
 
-- **Recomendación: lector de códigos de barras USB** (unos 20-30 €). Funciona como un teclado: escribe el código en el campo que tenga el foco, así que no requiere programación especial y funciona en cualquier navegador. Sirve para leer el número de seguimiento al registrar y nuestro código al entregar.
-- `BarcodeDetector` con la cámara queda **solo como extra** para móvil o tablet: no está disponible en Chrome de escritorio en Windows, que es lo más probable en el PC de recepción.
+**Siempre se pueden teclear.** Es la vía base y funciona en cualquier dispositivo:
+
+- **Número de seguimiento:** el servidor lo normaliza antes de guardarlo y al consultarlo (quita espacios y guiones y lo pasa a mayúsculas), así que da igual cómo se escriba.
+- **Nuestro código:** basta con los 4 caracteres (ver [sección 7](#7-código-del-paquete)).
+
+**Con la cámara del móvil, si el navegador lo permite:**
+
+1. Junto a cada campo de código aparece un botón de cámara que abre la cámara trasera en un `<dialog>` (`getUserMedia` con `facingMode: 'environment'`).
+2. Varias veces por segundo se pasa la imagen a `BarcodeDetector`.
+3. En cuanto detecta un código, rellena el campo y cierra la cámara.
+
+Lee tanto el código de barras del transportista como el nuestro (Code 39, ver [sección 8](#8-etiqueta)).
+
+**Si el navegador no lo admite, se teclea y ya está.** El botón de cámara solo aparece si existe `BarcodeDetector`. No se añade ninguna librería para cubrir los navegadores que no lo tienen.
+
+- **Funciona:** Chrome para Android.
+- **No funciona:** Safari en iPhone y Chrome de escritorio en Windows.
+
+**Requisito: HTTPS.** El navegador solo permite usar la cámara en páginas seguras (HTTPS) o en `localhost`.
+
+- **En desarrollo, al abrir la app desde el móvil con la IP del PC:** se añade esa dirección en `chrome://flags/#unsafely-treat-insecure-origin-as-secure` en Chrome para Android.
+- **En la defensa y en producción:** la app tiene que servirse por HTTPS.
 
 ### Servidor: lo nativo de Node antes que dependencias
 
@@ -182,20 +209,19 @@ Es un borrador para el punto de control; el esquema definitivo se fija con la pr
 
 ### Dependencias
 
-Para el mínimo no hace falta ninguna aparte de Express y Prisma. Las que se plantean son **opcionales**:
+Para el mínimo no hace falta ninguna aparte de Express y Prisma. La única que se plantea es **opcional**:
 
-| Dependencia    | Motivo                                                                                                                                                                      |
-| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `nodemailer`   | Solo si se hacen los tickets ([sección 14](#14-extra-tickets-de-aviso-previo)): Node no incluye un cliente SMTP. En la demo los emails los recoge un contenedor de Mailpit. |
-| Librería de QR | No hay API nativa para generar QR. Para el mínimo basta con el código impreso en grande, que recepción teclea o busca.                                                      |
+| Dependencia  | Motivo                                                                                                                                                                      |
+| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `nodemailer` | Solo si se hacen los tickets ([sección 14](#14-extra-tickets-de-aviso-previo)): Node no incluye un cliente SMTP. En la demo los emails los recoge un contenedor de Mailpit. |
 
 ## 13. Alcance y calendario
 
-| Prioridad                    | Qué entra                                                                                                                                                                                                                            |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Mínimo (defensa, 14 dic)** | Login de recepción, registro con ubicación, código y etiqueta, consulta pública por número de seguimiento, recogida con firma, listado de olvidados e historial del paquete                                                          |
-| **Si sobra tiempo**          | Tickets de aviso previo con email al llegar el paquete ([sección 14](#14-extra-tickets-de-aviso-previo)), QR en la etiqueta, escaneo con la cámara en móvil o tablet, estadísticas (paquetes al día, tiempo medio hasta la recogida) |
-| **Fuera de alcance**         | Avisos por WhatsApp, avisos por email a quien no tenga ticket, integración con las APIs de los transportistas, app móvil nativa                                                                                                      |
+| Prioridad                    | Qué entra                                                                                                                                                                                                                                                                                         |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Mínimo (defensa, 14 dic)** | Login de recepción, registro con ubicación, código y etiqueta con código de barras, consulta pública por número de seguimiento, recogida con firma, listado de olvidados e historial del paquete                                                                                                  |
+| **Si sobra tiempo**          | Tickets de aviso previo con email al llegar el paquete ([sección 14](#14-extra-tickets-de-aviso-previo)), escaneo con la cámara del móvil y lista de etiquetas por imprimir ([introducción de códigos](#introducción-de-códigos)), estadísticas (paquetes al día, tiempo medio hasta la recogida) |
+| **Fuera de alcance**         | Avisos por WhatsApp, avisos por email a quien no tenga ticket, integración con las APIs de los transportistas, app móvil nativa                                                                                                                                                                   |
 
 | Fecha  | Hito             | Qué llevamos                                                           |
 | ------ | ---------------- | ---------------------------------------------------------------------- |
@@ -233,4 +259,5 @@ Una capa opcional encima del flujo principal. No sustituye a nada: los paquetes 
 1. **Tickets de aviso previo.** Decidir tras el punto de control del 11 de diciembre si se implementan ([sección 14](#14-extra-tickets-de-aviso-previo)) y, con ellos, si se añade `nodemailer`.
 2. **Plazo de los olvidados.** Cuántos días sin recoger antes de que un paquete aparezca en el listado (recomendación: 7) y cuántos antes de devolverlo. Conviene preguntarlo a recepción.
 3. **Impresora.** Preguntar a recepción si ya tienen una impresora de etiquetas; si la tienen, solo cambian las medidas del CSS.
-4. **Datos personales (RGPD).** Recomendación: guardar solo el nombre de quien recoge y su firma, sin DNI salvo que recepción lo exija, y fijar cuánto tiempo se conservan los paquetes entregados.
+4. **Móvil y despliegue con HTTPS.** Preguntar a recepción qué móvil usarían (el escaneo por cámara solo funciona en Android) y decidir dónde se despliega la app con HTTPS para la defensa.
+5. **Datos personales (RGPD).** Recomendación: guardar solo el nombre de quien recoge y su firma, sin DNI salvo que recepción lo exija, y fijar cuánto tiempo se conservan los paquetes entregados.
