@@ -8,4 +8,4 @@ RUN npm ci --omit=dev
 COPY server/src ./src
 COPY client /app/client
 
-CMD ["node", "src/index.js"]
+CMD ["node", "src/server.js"]
