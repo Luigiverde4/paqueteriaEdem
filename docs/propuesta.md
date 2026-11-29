@@ -41,11 +41,29 @@ No hacen falta dos aplicaciones ni dos despliegues: comparten la API y la BBDD.
 
 ## 4. Flujo de recepción
 
-1. **Llega un paquete.** Recepción copia de la etiqueta del transportista el nombre del destinatario y, si aparece, la empresa. Si el paquete tiene número de seguimiento, lo teclea o lo escanea con la cámara del móvil (ver [introducción de códigos](#introducción-de-códigos)).
+1. **Llega un paquete.** Recepción copia de la etiqueta del transportista el nombre del destinatario y, si aparece, la empresa. Si el paquete tiene número de seguimiento, lo teclea o lo escanea con la cámara del móvil (ver [introducción de códigos](#introducción-de-códigos)). Como atajo, puede hacer una foto a la etiqueta para que el formulario se rellene solo (ver [rellenar el formulario con una foto](#rellenar-el-formulario-con-una-foto)).
 2. **Registro.** Se guardan además el transportista, una descripción breve opcional y la **ubicación** (estantería o zona).
 3. **Código y etiqueta.** El servidor genera el código (`MDE-7K4P`) y se imprime la etiqueta, que se pega en el paquete (ver [sección 8](#8-etiqueta)).
 4. **Recogida.** Recepción busca el paquete por código (tecleando los 4 caracteres o escaneando la etiqueta con el móvil), número de seguimiento o nombre, y ve dónde está. Registra quién lo recoge (el destinatario u otra persona en su nombre), la persona firma en pantalla y el paquete queda **entregado**.
-5. **Paquetes olvidados.** El panel muestra los paquetes sin recoger desde hace más de X días. Recepción avisa por el canal que tenga a mano (como hoy) y lo registra con un clic: queda un evento `NOTIFIED` con el canal. Si aun así nadie lo recoge, se marca como devuelto.
+5. **Paquetes olvidados.** El panel muestra los paquetes sin recoger desde hace más de X días. Recepción avisa por el canal que tenga a mano (como hoy, o con el botón de WhatsApp si el paquete tiene un ticket con teléfono, ver [sección 14](#14-extra-tickets-de-aviso-previo)) y lo registra con un clic: queda un evento `NOTIFIED` con el canal. Si aun así nadie lo recoge, se marca como devuelto.
+
+### Rellenar el formulario con una foto
+
+Un extra para no copiar a mano los datos de la etiqueta del transportista. Si falla, no hay conexión o no está configurado, el formulario se rellena a mano como siempre.
+
+1. **Foto.** En el formulario de registro, el botón **Foto de la etiqueta** abre la cámara con `<input type="file" accept="image/*" capture="environment">`. Es HTML nativo: funciona en cualquier móvil, iPhone incluido, y no necesita HTTPS.
+2. **Reducción.** El navegador reduce la foto con un `<canvas>` (unos 1.000-1.500 px de lado) antes de enviarla, para que la subida sea rápida y la llamada más barata.
+3. **Extracción.** El navegador envía la foto a un endpoint de Express, que la pasa a un modelo de IA con visión y le pide un JSON con un formato fijo: `recipientName`, `recipientCompany`, `carrier` y `trackingNumber`, con `null` en lo que no encuentre.
+4. **Revisión.** El formulario se rellena con esos datos y **recepción los revisa y corrige antes de guardar**. Nunca se guarda nada sin que una persona lo vea, porque el modelo puede leer mal un dígito del número de seguimiento.
+5. **Fallo.** Si la llamada falla o tarda demasiado, aparece un aviso y se rellena a mano.
+
+**Por qué un modelo con visión y no un OCR clásico:** un OCR (por ejemplo, Tesseract.js) devuelve todo el texto de la etiqueta mezclado (remitente, destinatario, direcciones, referencias), y habría que escribir reglas para cada transportista. Un modelo con visión devuelve directamente cada campo en su sitio. El navegador no tiene ninguna API de OCR, así que en cualquier caso hace falta algo externo.
+
+**Recomendación:** Claude Opus 5.5 (`claude-opus-5-5`) con salida estructurada (`output_config.format` con un esquema JSON), llamado desde Express con el SDK oficial `@anthropic-ai/sdk`. La clave de la API (`ANTHROPIC_API_KEY`) va en el `.env` y solo vive en el servidor, nunca en el frontend.
+
+**Coste aproximado:** unos 2.000 tokens de entrada (imagen e instrucciones) y 300-500 de salida por foto, es decir, **1-2 céntimos por paquete**. Con 50 paquetes al día son unos 15-25 € al mes. Hay modelos más baratos; si el coste importa, conviene compararlos con fotos reales antes de decidir.
+
+**Datos personales:** la foto lleva nombres y direcciones y se envía a un servicio externo. **No se guarda**: solo se usa para extraer los datos y se descarta.
 
 ## 5. Flujo del destinatario
 
@@ -58,7 +76,7 @@ No hacen falta dos aplicaciones ni dos despliegues: comparten la API y la BBDD.
 
 La consulta solo muestra el estado, la fecha y el código. Nunca muestra el nombre del destinatario ni la estantería: la ubicación es interna, porque solo recepción entra al almacén, y así nadie puede ver quién tiene paquetes buscando números al azar.
 
-Si se implementan los tickets de aviso previo ([sección 14](#14-extra-tickets-de-aviso-previo)), quien haya creado un ticket recibe además un email cuando llega su paquete, sin tener que consultar.
+Si se implementan los tickets de aviso previo ([sección 14](#14-extra-tickets-de-aviso-previo)), quien haya creado un ticket recibe además un aviso cuando llega su paquete, sin tener que consultar: un email automático o un WhatsApp que recepción envía con un clic.
 
 ## 6. Límites del número de seguimiento
 
@@ -174,6 +192,7 @@ Es un borrador para el punto de control; el esquema definitivo se fija con la pr
 | Listados de paquetes      | `<template>` y `cloneNode`                                                                                   |
 | Etiqueta del paquete      | `window.print()` con `@page` y `@media print` (ver [sección 8](#8-etiqueta))                                 |
 | Escaneo con la cámara     | `navigator.mediaDevices.getUserMedia` y `BarcodeDetector`, solo si el navegador lo admite                    |
+| Foto de la etiqueta       | `<input type="file" accept="image/*" capture="environment">` y `<canvas>` para reducirla antes de enviarla   |
 | Peticiones a la API       | `fetch` y `URLSearchParams`                                                                                  |
 
 ### Introducción de códigos
@@ -209,10 +228,11 @@ Lee tanto el código de barras del transportista como el nuestro (Code 39, ver [
 
 ### Dependencias
 
-Para el mínimo no hace falta ninguna aparte de Express y Prisma. La única que se plantea es **opcional**:
+Para el mínimo no hace falta ninguna aparte de Express y Prisma. Las que se plantean son **opcionales**:
 
 | Dependencia  | Motivo                                                                                                                                                                      |
 | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@anthropic-ai/sdk` | Solo si se hace el registro por foto ([rellenar el formulario con una foto](#rellenar-el-formulario-con-una-foto)): ni el navegador ni Node pueden extraer los datos de una foto por sí mismos. |
 | `nodemailer` | Solo si se hacen los tickets ([sección 14](#14-extra-tickets-de-aviso-previo)): Node no incluye un cliente SMTP. En la demo los emails los recoge un contenedor de Mailpit. |
 
 ## 13. Alcance y calendario
@@ -220,8 +240,8 @@ Para el mínimo no hace falta ninguna aparte de Express y Prisma. La única que 
 | Prioridad                    | Qué entra                                                                                                                                                                                                                                                                                         |
 | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Mínimo (defensa, 14 dic)** | Login de recepción, registro con ubicación, código y etiqueta con código de barras, consulta pública por número de seguimiento, recogida con firma, listado de olvidados e historial del paquete                                                                                                  |
-| **Si sobra tiempo**          | Tickets de aviso previo con email al llegar el paquete ([sección 14](#14-extra-tickets-de-aviso-previo)), escaneo con la cámara del móvil y lista de etiquetas por imprimir ([introducción de códigos](#introducción-de-códigos)), estadísticas (paquetes al día, tiempo medio hasta la recogida) |
-| **Fuera de alcance**         | Avisos por WhatsApp, avisos por email a quien no tenga ticket, integración con las APIs de los transportistas, app móvil nativa                                                                                                                                                                   |
+| **Si sobra tiempo**          | Rellenar el formulario con una foto de la etiqueta ([ver](#rellenar-el-formulario-con-una-foto)), tickets de aviso previo con email o WhatsApp al llegar el paquete ([sección 14](#14-extra-tickets-de-aviso-previo)), escaneo con la cámara del móvil y lista de etiquetas por imprimir ([introducción de códigos](#introducción-de-códigos)), estadísticas (paquetes al día, tiempo medio hasta la recogida) |
+| **Fuera de alcance**         | Envío **automático** por WhatsApp o SMS (requiere la API de WhatsApp Business o un proveedor de SMS de pago); avisar a quien no tenga ticket, porque no tenemos sus datos de contacto; integración con las APIs de los transportistas; app móvil nativa |
 
 | Fecha  | Hito             | Qué llevamos                                                           |
 | ------ | ---------------- | ---------------------------------------------------------------------- |
@@ -233,24 +253,26 @@ Para el mínimo no hace falta ninguna aparte de Express y Prisma. La única que 
 
 Una capa opcional encima del flujo principal. No sustituye a nada: los paquetes sin ticket siguen funcionando igual que en las secciones 4 y 5.
 
-**Qué aporta:** el usuario da él mismo su nombre y su email, así que se le puede avisar al llegar el paquete sin tener un directorio. Cubre justo el caso en que el transportista avisa a otra persona (pedidos de la empresa, muestras de un proveedor).
+**Qué aporta:** el usuario da él mismo su nombre y un email o un teléfono, así que se le puede avisar al llegar el paquete sin tener un directorio. Cubre justo el caso en que el transportista avisa a otra persona (pedidos de la empresa, muestras de un proveedor).
 
 **Cómo funciona:**
 
-1. **El usuario crea un ticket** en la web: nombre, email, número de seguimiento, transportista y una descripción opcional.
+1. **El usuario crea un ticket** en la web: nombre, email o teléfono (al menos uno de los dos), número de seguimiento, transportista y una descripción opcional.
 2. **Llega el paquete.** Recepción lo registra como siempre. Si el número de seguimiento escaneado coincide con un ticket abierto, el paquete se vincula solo. Si no, recepción puede buscar tickets abiertos por nombre y vincularlo con un clic.
-3. **Aviso.** Al vincularse, el usuario recibe un email con el código del paquete y el horario de recogida. Queda registrado un evento `TICKET_LINKED` y otro `NOTIFIED` con el canal `email`.
+3. **Aviso.** Al vincularse, el usuario recibe el aviso con el código del paquete y el horario de recogida. Queda registrado un evento `TICKET_LINKED` y otro `NOTIFIED` con el canal usado.
+   - **Con email:** se envía automáticamente.
+   - **Con teléfono:** la ficha del paquete muestra un botón **Avisar por WhatsApp** que abre un enlace `https://wa.me/34600111222?text=...` con el mensaje ya escrito ("Tu paquete ha llegado a recepción, código MDE-7K4P…"). Recepción solo pulsa Enviar en su WhatsApp. No requiere API, cuenta de empresa ni coste: es un enlace. El teléfono se guarda normalizado a solo dígitos con el prefijo del país, que es lo que pide `wa.me`.
 4. **Tickets sin paquete.** Si en 30 días no llega nada, el ticket se cierra solo.
 
-**Modelo:** una tabla nueva, `Ticket` (`name`, `email`, `trackingNumber?`, `carrier?`, `description?`, `createdAt`, `packageId?` único). Se separa de `Package` para que un paquete solo exista cuando ha llegado físicamente y sus estados no cambien.
+**Modelo:** una tabla nueva, `Ticket` (`name`, `email?`, `phone?` (al menos uno de los dos), `trackingNumber?`, `carrier?`, `description?`, `createdAt`, `packageId?` único). Se separa de `Package` para que un paquete solo exista cuando ha llegado físicamente y sus estados no cambien.
 
 **Qué cuesta:**
 
-- La dependencia `nodemailer` y un contenedor de Mailpit para la demo.
+- Para el email, la dependencia `nodemailer` y un contenedor de Mailpit para la demo. El enlace de WhatsApp no necesita nada.
 - El formulario del ticket, la búsqueda de tickets abiertos en el registro y el cierre de los caducados.
 - Que los usuarios se acostumbren a crear el ticket: al principio muchos no lo harán, y por eso no puede ser la única vía.
 
-**Riesgo:** cualquiera puede crear un ticket con cualquier número de seguimiento. Lo peor que consigue es un email con el código del paquete, y el código no sirve para llevárselo (ver [sección 7](#7-código-del-paquete)), así que no se pide verificar el email.
+**Riesgo:** cualquiera puede crear un ticket con cualquier número de seguimiento. Lo peor que consigue es un email o un WhatsApp con el código del paquete, y el código no sirve para llevárselo (ver [sección 7](#7-código-del-paquete)), así que no se pide verificar el email ni el teléfono.
 
 **Por qué es un extra y no parte del mínimo:** depende de que el registro de recepción funcione, y no al revés. Si el mínimo está terminado para el punto de control del 11 de diciembre, es la mejora más vistosa para la defensa: "si te registras, te avisamos".
 
@@ -261,3 +283,4 @@ Una capa opcional encima del flujo principal. No sustituye a nada: los paquetes 
 3. **Impresora.** Preguntar a recepción si ya tienen una impresora de etiquetas; si la tienen, solo cambian las medidas del CSS.
 4. **Móvil y despliegue con HTTPS.** Preguntar a recepción qué móvil usarían (el escaneo por cámara solo funciona en Android) y decidir dónde se despliega la app con HTTPS para la defensa.
 5. **Datos personales (RGPD).** Recomendación: guardar solo el nombre de quien recoge y su firma, sin DNI salvo que recepción lo exija, y fijar cuánto tiempo se conservan los paquetes entregados.
+6. **Registro por foto.** Decidir si se implementa y quién crea y paga la cuenta de la API para la demo; en producción, el coste correría a cargo de EDEM. Con la foto, el escaneo con `BarcodeDetector` aporta poco (la foto ya da el número de seguimiento y funciona también en iPhone): si se hace el registro por foto, recomendación: quitar el escaneo con cámara y el código de barras de la etiqueta.
