@@ -2,6 +2,7 @@
 
 install: ## Instala las dependencias (incluida la versión fija de Prettier)
 	npm ci
+	npm ci --prefix server
 
 format: ## Formatea todo el repo con Prettier
 	npm run format
@@ -10,7 +11,7 @@ format-check: ## Comprueba el formato sin modificar nada (lo mismo que hace el C
 	npm run format:check
 
 up: ## Levanta los contenedores (Postgres, API...)
-	docker compose up -d
+	docker compose up -d --build
 
 down: ## Para y elimina los contenedores
 	docker compose down

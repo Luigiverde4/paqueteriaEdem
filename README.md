@@ -70,10 +70,17 @@ Requisitos: Node 24+, Docker y `make`.
 ```bash
 git clone https://github.com/Luigiverde4/paqueteriaEdem.git
 cd paqueteriaEdem
-make install   # instala las dependencias (incluida la versión fija de Prettier)
+make install   # instala las dependencias (raíz y server/)
 ```
 
-<!-- TODO: completar cuando exista el código (variables de entorno, `make up`, migraciones de Prisma, puertos) -->
+Copia `.env.example` como `.env` y ajusta los valores si hace falta. Después, arranca el servidor de una de estas dos formas:
+
+- **En local:** `make dev`. Se reinicia solo al guardar cambios.
+- **En Docker:** `make up` (reconstruye la imagen con tus últimos cambios) y `make down` para pararlo.
+
+La app queda en `http://localhost:8000` (el puerto es `BACKEND_PORT`) y `http://localhost:8000/api/v1/health` responde `{"status":"ok"}`. No uses las dos formas a la vez, porque ocupan el mismo puerto.
+
+<!-- TODO: añadir las migraciones de Prisma cuando existan -->
 
 ### Comandos (`make`)
 
@@ -88,7 +95,7 @@ make install   # instala las dependencias (incluida la versión fija de Prettier
 | `make db-migrate`   | Aplica las migraciones de Prisma                  |
 | `make db-studio`    | Abre Prisma Studio                                |
 
-> Aún no funcionan: `up`, `down` y `logs` necesitan el `compose.yml`, y `dev`, `db-migrate` y `db-studio` ejecutan los scripts `dev`, `db:migrate` y `db:studio` de `server/package.json`, que todavía no existe. Cuando se cree, hay que añadir `npm ci --prefix server` a `make install`.
+> Aún no funcionan `db-migrate` y `db-studio`: ejecutan los scripts `db:migrate` y `db:studio` de `server/package.json`, que se añadirán al configurar Prisma.
 
 Si en Windows no tienes `make`, instálalo con `winget install ezwinports.make`. Los comandos del `Makefile` no usan herramientas de Unix (`grep`, `awk`...), así que funcionan también en PowerShell y `cmd`. Al añadir comandos nuevos, mantén esa regla.
 
@@ -125,14 +132,21 @@ paqueteriaEdem/
 ├── server/              # Backend: API con Express y Prisma
 │   ├── prisma/
 │   ├── src/
-│   │   ├── controllers/
-│   │   ├── middlewares/
-│   │   └── routes/
-│   └── tests/
+│   │   ├── controllers/ # Leen la petición, llaman al service y construyen la respuesta
+│   │   ├── middlewares/ # 404 y traducción de errores a respuestas JSON
+│   │   ├── routes/      # URL + verbo → controller
+│   │   ├── services/    # Lógica de negocio
+│   │   ├── app.js       # La app de Express, sin arrancar (la usan los tests)
+│   │   └── server.js    # Arranca el servidor
+│   ├── tests/
+│   └── Dockerfile
 ├── docs/                # Enunciado y documentación
+├── compose.yml          # Servicios de Docker (API)
 ├── Makefile
 └── .env.example
 ```
+
+El backend va por capas: `Router → Controller → Service → Prisma`. Cada recurso tiene un fichero por capa (por ejemplo, `packages.routes.js`, `packages.controller.js` y `packages.service.js`) y su router se monta en `routes/index.js`, que cuelga de `/api/v1`.
 
 ## Metodología de trabajo
 

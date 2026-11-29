@@ -1,0 +1,6 @@
+# Las dependencias se instalan dentro de la imagen y los secretos llegan por env_file.
+**/node_modules
+.env
+.env.*
+.git
+.claude
