@@ -1,15 +1,13 @@
 import express from 'express';
 import { notFoundHandler, errorHandler } from './middlewares/errorHandler.js';
+import { apiRouter } from './routes/index.js';
 
 const port = process.env.BACKEND_PORT;
 
 const app = express();
 app.use(express.static('../client'));
 
-app.get('/api/health', (request, response) => {
-  response.json({ status: 'ok' });
-});
-
+app.use('/api', apiRouter);
 app.use('/api', notFoundHandler);
 app.use(errorHandler);
 
