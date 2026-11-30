@@ -80,7 +80,14 @@ Copia `.env.example` como `.env` y ajusta los valores si hace falta. Después, a
 
 La app queda en `http://localhost:8000` (el puerto es `BACKEND_PORT`) y `http://localhost:8000/api/v1/health` responde `{"status":"ok"}`. No uses las dos formas a la vez, porque ocupan el mismo puerto.
 
-<!-- TODO: añadir las migraciones de Prisma cuando existan -->
+### Base de datos
+
+PostgreSQL corre en Docker (servicio `db`) y el esquema está en `server/prisma/schema.prisma`.
+
+- **En Docker:** `make up` levanta la BBDD y la API, que aplica las migraciones pendientes al arrancar.
+- **En local:** levanta solo la BBDD con `docker compose up -d db` y aplica las migraciones con `make db-migrate`. Después, `make dev`.
+
+Para cambiar el esquema, edita `schema.prisma` y ejecuta `make db-migrate`: Prisma pide un nombre y crea la migración en `server/prisma/migrations/`, que se sube al repo.
 
 ### Comandos (`make`)
 
@@ -93,9 +100,8 @@ La app queda en `http://localhost:8000` (el puerto es `BACKEND_PORT`) y `http://
 | `make logs`         | Sigue los logs de los contenedores                |
 | `make dev`          | Arranca el backend en modo desarrollo             |
 | `make db-migrate`   | Aplica las migraciones de Prisma                  |
+| `make db-generate`  | Genera el cliente de Prisma a partir del esquema  |
 | `make db-studio`    | Abre Prisma Studio                                |
-
-> Aún no funcionan `db-migrate` y `db-studio`: ejecutan los scripts `db:migrate` y `db:studio` de `server/package.json`, que se añadirán al configurar Prisma.
 
 Si en Windows no tienes `make`, instálalo con `winget install ezwinports.make`. Los comandos del `Makefile` no usan herramientas de Unix (`grep`, `awk`...), así que funcionan también en PowerShell y `cmd`. Al añadir comandos nuevos, mantén esa regla.
 
@@ -141,7 +147,7 @@ paqueteriaEdem/
 │   ├── tests/
 │   └── Dockerfile
 ├── docs/                # Enunciado y documentación
-├── compose.yml          # Servicios de Docker (API)
+├── compose.yml          # Servicios de Docker (PostgreSQL y API)
 ├── Makefile
 └── .env.example
 ```

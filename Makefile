@@ -1,4 +1,4 @@
-.PHONY: install format format-check up down logs dev db-migrate db-studio
+.PHONY: install format format-check up down logs dev db-migrate db-generate db-studio
 
 install: ## Instala las dependencias (incluida la versión fija de Prettier)
 	npm ci
@@ -24,6 +24,9 @@ dev: ## Arranca el servidor en modo desarrollo
 
 db-migrate: ## Aplica las migraciones de Prisma
 	npm --prefix server run db:migrate
+
+db-generate: ## Genera el cliente de Prisma a partir del esquema
+	npm --prefix server run db:generate
 
 db-studio: ## Abre Prisma Studio
 	npm --prefix server run db:studio
