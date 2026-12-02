@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Recepción · Paquetería Marina de Empresas</title>
+    <link rel="stylesheet" href="/css/styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container">
+        <a href="/" class="logo">
+          <span class="logo-icon">MDE</span>
+          Paquetería Marina de Empresas
+        </a>
+        <nav aria-label="Principal">
+          <ul class="main-nav">
+            <li><a href="/">Consultar paquete</a></li>
+            <li><a href="/recepcion/" aria-current="page">Recepción</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <section class="section">
+        <div class="container">
+          <!-- de momento solo maqueta, falta la parte de auth en el back -->
+          <div class="card card-narrow">
+            <h2>Acceso recepción</h2>
+            <form id="login-form">
+              <div class="form-field">
+                <label for="username">Usuario</label>
+                <input type="text" id="username" name="username" autocomplete="username" required />
+              </div>
+              <div class="form-field">
+                <label for="password">Contraseña</label>
+                <input
+                  type="password"
+                  id="password"
+                  name="password"
+                  autocomplete="current-password"
+                  required
+                />
+              </div>
+              <button type="submit" class="button">Entrar</button>
+            </form>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-columns">
+          <div>
+            <strong>Marina de Empresas</strong>
+            <p>Servicio de paquetería de recepción</p>
+          </div>
+          <ul>
+            <li><a href="/">Consultar paquete</a></li>
+            <li><a href="/recepcion/">Acceso recepción</a></li>
+          </ul>
+          <ul>
+            <li>
+              <a href="https://marinadeempresas.es/" target="_blank" rel="noopener"
+                >marinadeempresas.es</a
+              >
+            </li>
+            <li><a href="https://edem.eu/" target="_blank" rel="noopener">EDEM</a></li>
+          </ul>
+        </div>
+        <p class="footer-signature">PROYECTO EDEM · MADE WITH ♡ IN VALENCIA</p>
+      </div>
+    </footer>
+  </body>
+</html>
