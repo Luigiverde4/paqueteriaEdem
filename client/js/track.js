@@ -35,14 +35,17 @@ function showResult(foundPackage) {
     document.getElementById('received-at').textContent = dateFormatter.format(
       new Date(foundPackage.receivedAt),
     );
-    document.getElementById('pickup-code').textContent = foundPackage.pickupCode;
+    document.getElementById('pickup-code').textContent =
+      foundPackage.pickupCode;
   }
 }
 
-document.getElementById('track-form').addEventListener('submit', async event => {
-  event.preventDefault();
+document
+  .getElementById('track-form')
+  .addEventListener('submit', async event => {
+    event.preventDefault();
 
-  const trackingNumber = event.target.trackingNumber.value.trim();
-  const foundPackage = await findPackage(trackingNumber);
-  showResult(foundPackage);
-});
+    const trackingNumber = event.target.trackingNumber.value.trim();
+    const foundPackage = await findPackage(trackingNumber);
+    showResult(foundPackage);
+  });
