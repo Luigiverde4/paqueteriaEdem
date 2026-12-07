@@ -53,6 +53,172 @@ Sustituir el flujo manual por una aplicación única que registre automáticamen
 
 Cada uno de estos puntos debe quedar guardado de forma automática y consultable en un único sistema.
 
+## Cómo funciona la aplicación
+
+Resumen de los flujos que vamos a programar. El detalle y el porqué de cada decisión están en la [propuesta](docs/propuesta.md), y el reparto del trabajo, en el [plan de trabajo](PLAN_TRABAJO.md).
+
+### Visión general
+
+Una sola aplicación de Express sirve la API y el frontend, con dos zonas que comparten la misma BBDD:
+
+```text
+           ┌────────────────────────┐        ┌──────────────────────────┐
+           │  Destinatario (móvil)  │        │  Personal de recepción   │
+           │  "/"  consulta pública │        │  "/recepcion"  (PC/móvil)│
+           │  sin cuenta            │        │  con login               │
+           └───────────┬────────────┘        └────────────┬─────────────┘
+                       │  fetch /api/v1/...                │
+                       └──────────────┬────────────────────┘
+                                      ▼
+                    ┌──────────────────────────────────────┐
+                    │  Express (contenedor "api")          │
+                    │  Router → Controller → Service        │
+                    │                    │                 │
+                    │                  Prisma              │
+                    └────────────────────┬─────────────────┘
+                                         ▼
+                    ┌──────────────────────────────────────┐
+                    │  PostgreSQL (contenedor "db")        │
+                    │  Staff · Package · PackageEvent      │
+                    └──────────────────────────────────────┘
+```
+
+### Llegada del paquete
+
+```text
+   Repartidor deja el paquete
+              │
+              ▼
+   Recepción copia de la etiqueta del transportista:
+   destinatario, empresa, transportista, nº de seguimiento (opcional)
+   + ubicación en el almacén (estantería / zona)
+              │
+              ▼
+   ┌─────────────────────────┐
+   │ POST /packages          │
+   │ · normaliza el nº       │
+   │ · genera código único   │──► ¿código repetido? ──sí──► genera otro
+   │   MDE-7K4P (sin 0/O/1/I)│            │no
+   └────────────┬────────────┘            ▼
+                │              guarda Package (IN_STORAGE)
+                │              + evento RECEIVED (quién, cuándo)
+                ▼
+   Pantalla muestra la etiqueta ──► window.print()
+   (código grande + código de barras + destinatario + ubicación + fecha)
+                │
+                ▼
+   Se pega en el paquete y se guarda en su sitio
+```
+
+### Consulta del destinatario
+
+```text
+   El transportista le avisa: "entregado en Marina de Empresas"
+              │
+              ▼
+   Entra en "/" e introduce el nº de seguimiento
+              │
+              ▼
+   GET /tracking/:numero ──► ¿existe?
+              │
+      ┌───────┴─────────────────────┬──────────────────────┐
+      ▼ IN_STORAGE                  ▼ DELIVERED/RETURNED   ▼ no existe
+  "Está en recepción desde      "Ya se recogió" /     "Aún no está registrado,
+   el 3 dic a las 10:42"         "Se devolvió"         pregunta en recepción"
+   + código MDE-7K4P
+      │
+      ▼
+   Va a recepción a recogerlo
+```
+
+La consulta nunca muestra el nombre del destinatario ni la ubicación: así nadie puede ver quién tiene paquetes probando números al azar.
+
+### Recogida con firma
+
+```text
+   Llega alguien a recoger
+              │
+              ▼
+   Recepción busca el paquete:
+   4 caracteres (7K4P) · nº de seguimiento · nombre
+              │
+              ▼
+   Ve la UBICACIÓN ──► va al almacén y lo trae
+              │
+              ▼
+   Anota quién lo recoge (el destinatario u otra persona)
+              │
+              ▼
+   La persona firma en pantalla (<canvas>)
+              │
+              ▼
+   ┌──────────────────────────────────────────┐
+   │ POST /packages/:code/pickup              │
+   │ en una sola transacción:                 │
+   │  · estado → DELIVERED + deliveredAt      │
+   │  · firma (PNG) + pickedUpByName          │
+   │  · evento DELIVERED                      │
+   └──────────────────────────────────────────┘
+   Si ya no estaba IN_STORAGE ──► 409, no se entrega dos veces
+```
+
+### Paquetes olvidados
+
+```text
+   Panel "Olvidados": IN_STORAGE con más de 7 días, los más antiguos primero
+              │
+              ▼
+   Recepción avisa por el canal que tenga (WhatsApp, email, teléfono…)
+   y lo registra con un clic ──► evento NOTIFIED con el canal
+              │                  (se puede repetir: un evento por aviso)
+              ▼
+   ¿Lo recogen? ──sí──► flujo de recogida
+              │no
+              ▼
+   Devolver (confirmación en <dialog>) ──► estado RETURNED + evento RETURNED
+```
+
+### Estados y trazabilidad
+
+```text
+                    ┌──────────► DELIVERED   (recogido y firmado)
+   IN_STORAGE ──────┤
+   (en almacén)     └──────────► RETURNED    (no se recogió a tiempo)
+```
+
+Los avisos no son un estado sino eventos, porque puede haber varios. Cada acción añade una fila a `PackageEvent`, que **nunca se modifica ni se borra**:
+
+```text
+  Package MDE-7K4P
+   ├─ RECEIVED          3 dic 10:42  Ana     { location: "A-3" }
+   ├─ LOCATION_CHANGED  4 dic 09:10  Luis    { from: "A-3", to: "B-1" }
+   ├─ NOTIFIED         11 dic 12:00  Ana     { channel: "whatsapp" }
+   └─ DELIVERED        12 dic 17:25  Luis    { pickedUpByName: "Marta" }
+        qué               cuándo     quién     detalles
+```
+
+Es justo lo que hoy no queda registrado: quién lo recibió, dónde está, a quién se avisó y quién lo recogió.
+
+### Alcance
+
+```text
+ MÍNIMO (defensa)                 SI SOBRA TIEMPO                FUERA DE ALCANCE
+ ───────────────                  ───────────────                ────────────────
+ · Login de recepción             · Etiquetas por imprimir       · WhatsApp/SMS automático
+ · Registro + ubicación           · Estadísticas                 · Avisar a quien no tenga
+ · Código + etiqueta              · Escaneo con la cámara          ticket
+ · Consulta pública               · Rellenar el registro con     · APIs de transportistas
+ · Recogida con firma               una foto (IA)                · App móvil nativa
+ · Olvidados + avisos             · Tickets de aviso previo
+ · Historial del paquete            (email / enlace wa.me)
+```
+
+### Limitaciones que hay que tener en cuenta
+
+- **La consulta depende del número de seguimiento.** No sirve si no hay número (cartas, mensajeros locales, envíos internos) ni si el transportista avisa a otra persona. En esos casos el destinatario pregunta en recepción, que busca por nombre.
+- **No hay directorio de destinatarios.** El nombre se copia de la etiqueta en cada paquete, así que no se puede avisar automáticamente a nadie (solo con los tickets de aviso previo, si se hacen).
+- **El código sirve para localizar el paquete, no para llevárselo.** Está a la vista en la etiqueta y en la consulta, por eso en la recogida se identifica a la persona y se guarda su firma.
+
 ## Stack tecnológico
 
 | Capa            | Tecnología                                                       |
