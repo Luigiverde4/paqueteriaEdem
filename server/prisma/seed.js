@@ -1,19 +1,12 @@
 // Datos de demo: un empleado de recepción y 8 paquetes en distintos estados.
 
-import { PrismaPg } from '@prisma/adapter-pg';
-import { PrismaClient } from '../generated/prisma/index.js';
+import { prisma } from '../src/lib/prisma.js';
 import { hashPassword } from '../src/utils/password.js';
 
 // Tiempo
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 const SEED_TIME = Date.now();
 const daysAgo = days => new Date(SEED_TIME - days * MS_PER_DAY);
-
-// Provisional hasta que esté el cliente compartido de H0-1 (server/src/lib/prisma.js).
-// Cuando exista, se sustituyen estas líneas por su import, para no abrir conexiones de más.
-const prisma = new PrismaClient({
-  adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
-});
 
 ////////////////////////// DATOS
 
