@@ -17,7 +17,9 @@ Este plan es también nuestro registro de avance: lo que está hecho se marca co
 
 **H0 · Base compartida**
 
-- [ ] `H0` Base compartida. Frontend base hecho en #7 (marca, estilos y página pública); falta el backend, `apiRequest`, el panel y el seed
+- [ ] `H0-A` Utilidades del backend
+- [ ] `H0-B` Datos de demo y `make db-seed`
+- [ ] `H0-C` `apiRequest`, panel de recepción y estilos que faltan (la marca y los estilos base ya están en #7)
 
 **Iteración 1 · MVP**
 
@@ -134,8 +136,16 @@ Notas:
 
 ### H0 · Base compartida (lun 7)
 
-- **Rama:** `feat/base-compartida` · **PR:** `feat(api): añadir base compartida para los flujos`
-- **Quién:** quien esté libre primero. Es el único hito del que dependen todos, así que se mantiene pequeño para mergearlo el mismo día.
+Es el único hito del que dependen todos. Para hacerlo en paralelo se divide en **tres bloques, cada uno con su rama y su PR**, que tocan ficheros distintos:
+
+| Bloque                        | Tareas              | Rama                  | PR                                                         |
+| ----------------------------- | ------------------- | --------------------- | ---------------------------------------------------------- |
+| **A** · Utilidades de backend | H0-1 a H0-6 y H0-8  | `feat/api-base`       | `feat(api): añadir las utilidades compartidas del backend` |
+| **B** · Datos de demo         | H0-7 y H0-9 a H0-12 | `feat/datos-demo`     | `feat(db): añadir datos de demo y make db-seed`            |
+| **C** · Frontend              | H0-15 a H0-17       | `feat/base-recepcion` | `feat(front): añadir apiRequest y el panel de recepción`   |
+
+- **Única dependencia:** el seed de B importa el cliente de Prisma de A (`H0-1`). A lo sube lo primero; mientras tanto, B empieza por `H0-7` y `H0-11`, que no lo necesitan. Para probar `requireStaff` (`H0-8`) antes de que esté el seed, se puede crear un empleado a mano con `make db-studio`.
+- **Orden de merge:** A, después B; C cuando esté lista, porque no depende de nadie.
 
 Tareas del backend:
 
