@@ -44,10 +44,10 @@ main {
 a {
   color: var(--color-primary);
   text-decoration: none;
+}
 
-  &:hover {
-    text-decoration: underline;
-  }
+a:hover {
+  text-decoration: underline;
 }
 
 img {
@@ -73,36 +73,36 @@ img {
 }
 
 /* header */
-.site-header {
+.header {
   background: var(--color-navy);
   color: #fff;
   position: sticky;
   top: 0;
   z-index: 10;
-
-  & .container {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    min-height: 70px;
-    gap: 16px;
-  }
 }
 
-.logo {
+.header__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 70px;
+  gap: 16px;
+}
+
+.header__logo {
   color: #fff;
   font-weight: 800;
   font-size: 1.2rem;
   display: flex;
   align-items: center;
   gap: 10px;
-
-  &:hover {
-    text-decoration: none;
-  }
 }
 
-.logo-icon {
+.header__logo:hover {
+  text-decoration: none;
+}
+
+.header__logo-icon {
   background: var(--color-primary);
   border-radius: 6px;
   width: 36px;
@@ -112,74 +112,94 @@ img {
   font-size: 0.9rem;
 }
 
-.main-nav {
+.header__nav {
   display: flex;
   gap: 28px;
   list-style: none;
-
-  & a {
-    color: #fff;
-    font-weight: 600;
-    font-size: 0.95rem;
-    opacity: 0.85;
-    padding-bottom: 4px;
-  }
-
-  & a:hover,
-  & a[aria-current='page'] {
-    opacity: 1;
-    text-decoration: none;
-    border-bottom: 2px solid #fff;
-  }
 }
 
+.header__nav-link {
+  color: #fff;
+  font-weight: 600;
+  font-size: 0.95rem;
+  opacity: 0.85;
+  padding-bottom: 4px;
+}
+
+.header__nav-link:hover,
+.header__nav-link--active {
+  opacity: 1;
+  text-decoration: none;
+  border-bottom: 2px solid #fff;
+}
+
+/* hero */
 .hero {
   background: linear-gradient(135deg, var(--color-navy), var(--color-primary));
   color: #fff;
   padding: 80px 0 100px;
   text-align: center;
+}
 
-  & h1 {
-    font-size: clamp(1.9rem, 5vw, 2.6rem);
-    font-weight: 800;
-    line-height: 1.15;
-    margin-bottom: 16px;
-  }
+.hero__title {
+  font-size: clamp(1.9rem, 5vw, 2.6rem);
+  font-weight: 800;
+  line-height: 1.15;
+  margin-bottom: 16px;
+}
 
-  & p {
-    font-size: 1.15rem;
-    opacity: 0.9;
-    max-width: 600px;
-    margin: 0 auto 32px;
-  }
+.hero__text {
+  font-size: 1.15rem;
+  opacity: 0.9;
+  max-width: 600px;
+  margin: 0 auto 32px;
+}
+
+/* buscador */
+.search {
+  display: flex;
+  gap: 10px;
+  max-width: 560px;
+  margin: 0 auto;
+}
+
+.search__input {
+  border: none;
+  font-size: 1.1rem;
 }
 
 .section {
   padding: 60px 0;
-
-  & h2 {
-    font-size: 1.8rem;
-    font-weight: 800;
-    margin-bottom: 24px;
-    color: var(--color-navy);
-  }
 }
 
+.section__title {
+  font-size: 1.8rem;
+  font-weight: 800;
+  margin-bottom: 24px;
+  color: var(--color-navy);
+}
+
+/* tarjetas */
 .card {
   background: #fff;
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
   box-shadow: var(--shadow);
   padding: 24px;
+}
 
-  & h3 {
-    color: var(--color-navy);
-    margin-bottom: 8px;
-  }
+.card--narrow {
+  max-width: 420px;
+  margin: 0 auto;
+}
 
-  & p {
-    color: var(--color-text-muted);
-  }
+.card__title {
+  color: var(--color-navy);
+  margin-bottom: 8px;
+}
+
+.card__text {
+  color: var(--color-text-muted);
 }
 
 .card-grid {
@@ -188,11 +208,7 @@ img {
   gap: 20px;
 }
 
-.card-narrow {
-  max-width: 420px;
-  margin: 0 auto;
-}
-
+/* botones */
 .button {
   display: inline-block;
   background: var(--color-primary);
@@ -205,62 +221,49 @@ img {
   font-family: inherit;
   cursor: pointer;
   transition: background 0.2s;
-
-  &:hover {
-    background: var(--color-navy);
-    text-decoration: none;
-  }
 }
 
-.button-secondary {
+.button:hover {
+  background: var(--color-navy);
+  text-decoration: none;
+}
+
+.button--secondary {
   background: transparent;
   color: var(--color-primary);
   border: 2px solid var(--color-primary);
-
-  &:hover {
-    background: var(--color-primary);
-    color: #fff;
-  }
 }
 
-.form-field {
+.button--secondary:hover {
+  background: var(--color-primary);
+  color: #fff;
+}
+
+/* formularios */
+.form__field {
   display: flex;
   flex-direction: column;
   gap: 6px;
   margin-bottom: 16px;
-
-  & label {
-    font-weight: 600;
-    font-size: 0.9rem;
-  }
 }
 
-input,
-select,
-textarea {
+.form__label {
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.input {
   font-family: inherit;
   font-size: 1rem;
   padding: 12px 14px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
   width: 100%;
-
-  &:focus {
-    outline: 2px solid var(--color-primary);
-    border-color: transparent;
-  }
 }
 
-.search-form {
-  display: flex;
-  gap: 10px;
-  max-width: 560px;
-  margin: 0 auto;
-
-  & input {
-    border: none;
-    font-size: 1.1rem;
-  }
+.input:focus {
+  outline: 2px solid var(--color-primary);
+  border-color: transparent;
 }
 
 /* mensajes del buscador */
@@ -272,21 +275,21 @@ textarea {
   background: var(--color-primary-soft);
 }
 
-.alert-success {
+.alert--success {
   border-color: var(--color-success);
 }
 
-.alert-warning {
+.alert--warning {
   border-color: var(--color-warning);
   background: var(--color-warning-soft);
 }
 
-.alert-error {
+.alert--error {
   border-color: var(--color-error);
   background: var(--color-error-soft);
 }
 
-.pickup-code {
+.alert__code {
   font-family: var(--font-mono);
   font-size: 1.8rem;
   font-weight: 800;
@@ -295,31 +298,14 @@ textarea {
 }
 
 /* footer */
-.site-footer {
+.footer {
   background: var(--color-navy);
   color: #fff;
   padding: 40px 0 24px;
   margin-top: 40px;
-
-  & a {
-    color: #fff;
-    opacity: 0.8;
-    font-size: 0.9rem;
-  }
-
-  & a:hover {
-    opacity: 1;
-  }
-
-  & ul {
-    list-style: none;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
 }
 
-.footer-columns {
+.footer__columns {
   display: flex;
   justify-content: space-between;
   flex-wrap: wrap;
@@ -327,7 +313,24 @@ textarea {
   margin-bottom: 24px;
 }
 
-.footer-signature {
+.footer__list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.footer__link {
+  color: #fff;
+  opacity: 0.8;
+  font-size: 0.9rem;
+}
+
+.footer__link:hover {
+  opacity: 1;
+}
+
+.footer__signature {
   border-top: 1px solid rgb(255 255 255 / 15%);
   padding-top: 16px;
   font-size: 0.8rem;
@@ -338,11 +341,11 @@ textarea {
 
 /* movil */
 @media (max-width: 700px) {
-  .search-form {
+  .search {
     flex-direction: column;
   }
 
-  .main-nav {
+  .header__nav {
     gap: 16px;
   }
 }
