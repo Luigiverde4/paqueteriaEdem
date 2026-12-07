@@ -59,7 +59,7 @@ Este plan es también nuestro registro de avance: lo que está hecho se marca co
 
 ## 2. Cómo trabajamos
 
-### Iteraciones e incrementos
+### Coordinación
 
 Es un proyecto de clase **asíncrono**: cada uno trabaja cuando puede, no hay reuniones fijas y nos coordinamos por el **grupo de WhatsApp**. Este plan hace de tablero: lo hecho se marca aquí (ver [Estado](#estado)).
 
@@ -193,7 +193,7 @@ Tareas del frontend:
 - [ ] **REG-6 · Formulario de registro.** `client/recepcion/registro.html` con un `<form>` y sus `<label>`: destinatario (obligatorio), empresa, transportista (obligatorio, con un `<datalist>` de los habituales: SEUR, MRW, GLS, Correos Express, DHL, UPS, Amazon…), número de seguimiento, ubicación (obligatoria) y descripción. `required` y `maxlength` iguales a los del servidor.
 - [ ] **REG-7 · Enviar el registro.** `client/js/register.js` envía el formulario con `apiRequest`, desactiva el botón mientras espera y, si falla, muestra el mensaje del servidor en una zona con `aria-live`. Si sale bien, muestra la etiqueta y vacía el formulario para el siguiente paquete, dejando el transportista y la ubicación por si llegan varios juntos.
 - [ ] **REG-8 · Fuente del código de barras.** Descargar Libre Barcode 39 en `woff2`, guardarla en `client/assets/fonts/` junto con su licencia (OFL) y declararla con `@font-face` en `client/css/label.css`. No se carga desde Google Fonts, para que funcione sin internet.
-- [ ] **REG-9 · Componente de etiqueta.** `client/js/label.js` exporta `renderLabel(package)`, que devuelve el bloque `.package-label` con el código en grande, el código de barras (`*MDE-7K4P`* con la fuente de código de barras), el destinatario, la ubicación y la fecha de llegada con `Intl.DateTimeFormat`. Va en un módulo aparte porque la ficha del paquete lo reutiliza para reimprimir.
+- [ ] **REG-9 · Componente de etiqueta.** `client/js/label.js` exporta `renderLabel(package)`, que devuelve el bloque `.package-label` con el código en grande, el código de barras (`*MDE-7K4P*` con la fuente de código de barras), el destinatario, la ubicación y la fecha de llegada con `Intl.DateTimeFormat`. Va en un módulo aparte porque la ficha del paquete lo reutiliza para reimprimir.
 - [ ] **REG-10 · Estilos de impresión.** En `client/css/label.css`: `@page` con el tamaño de la etiqueta (62 × 29 mm) y `@media print` que oculta todo menos `.package-label`.
 - [ ] **REG-11 · Imprimir y marcar como impresa.** El botón **Imprimir etiqueta** llama a `window.print()` y, en el evento `afterprint`, llama a `POST /packages/:code/label-printed`.
 
@@ -482,7 +482,7 @@ Dentro de cada iteración los tres hitos son independientes. Lo que lo hace posi
 
 - **Contrato de la API fijado** (sección 3): el frontend puede programarse contra un endpoint de otro hito antes de que esté mergeado.
 - **Datos del seed:** nadie necesita el formulario de registro para tener paquetes con los que probar.
-- `**requireStaff` provisional:** todos los endpoints de recepción funcionan desde el primer día, y el login llega después sin cambiar nada en ellos.
+- **`requireStaff` provisional:** todos los endpoints de recepción funcionan desde el primer día, y el login llega después sin cambiar nada en ellos.
 - **Los únicos cruces** son de la ficha (Iteración 2), que usa `GET /packages/:code` de la recogida (`REC-2`) y `renderLabel` del registro (`REG-9`), ambos de la Iteración 1 y ya mergeados para entonces.
 
 ## 6. Riesgos
@@ -502,5 +502,5 @@ Las de la [sección 15 de la propuesta](docs/propuesta.md#15-decisiones-pendient
 
 - **Plazo de los olvidados:** se usan 7 días mientras recepción no diga otra cosa.
 - **Corregir un registro mal hecho:** fuera de alcance para la defensa. No hay endpoint para editar los datos de un paquete ni un tipo de evento que lo registre en `EventType`; si se añade, irá con su evento y su migración, para no perder la trazabilidad.
-- **Tickets y registro por foto:** se deciden en la retro del punto de control, el 11 de diciembre.
-- **HTTPS para la defensa:** solo hace falta si enseñamos la cámara desde el móvil; se decide en la retro del viernes.
+- **Tickets y registro por foto:** se deciden por el grupo tras el punto de control del 11 de diciembre.
+- **HTTPS para la defensa:** solo hace falta si enseñamos la cámara desde el móvil; se decide por el grupo el viernes.
