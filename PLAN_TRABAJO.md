@@ -17,7 +17,7 @@ Este plan es también nuestro registro de avance: lo que está hecho se marca co
 
 **H0 · Base compartida**
 
-- [ ] `H0-A` Utilidades del backend
+- [x] `H0-A` Utilidades del backend (#10)
 - [ ] `H0-B` Datos de demo y `make db-seed`
 - [ ] `H0-C` `apiRequest`, panel de recepción y estilos que faltan (la marca y los estilos base ya están en #7)
 
