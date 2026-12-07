@@ -10,21 +10,21 @@ La idea es **construir primero un MVP**, el ciclo más corto de un paquete (reci
 
 Este plan es también nuestro registro de avance: lo que está hecho se marca con una `x` (`- [x]`).
 
-- Cada tarea tiene un identificador (`H0-3`, `REG-5`…) para referirse a ella en la daily, en los issues y en la descripción de la PR.
+- Cada tarea tiene un identificador (`H0-3`, `REG-5`…) para referirse a ella en el grupo y en la descripción de la PR.
 - Cada PR marca, **en la misma PR**, las tareas y los criterios de su hito y su línea en este resumen, añadiendo el número de la PR: `- [x] Registro del paquete y etiqueta (#12)`. Si una PR deja tareas sin hacer, se quedan sin marcar y se explica en la PR.
 - Lo que no es de un hito concreto (cierres de iteración, punto de control, congelación) lo marca quien abra la siguiente PR, o una PR pequeña `docs(plan): marcar …`.
 - Lo que se descarta no se borra: se tacha con `~~texto~~` y se explica el motivo en una línea, para que quede constancia.
 
 **H0 · Base compartida**
 
-- [ ] `H0` Base compartida
+- [ ] `H0` Base compartida. Frontend base hecho en #7 (marca, estilos y página pública); falta el backend, `apiRequest`, el panel y el seed
 
 **Iteración 1 · MVP**
 
 - [ ] `REG` Registro del paquete y etiqueta
-- [ ] `CON` Consulta pública por número de seguimiento
+- [ ] `CON` Consulta pública por número de seguimiento. Página hecha en #7 con datos de prueba; falta el endpoint y conectarla
 - [ ] `REC` Recogida con firma
-- [ ] `I1` Cierre de la iteración: demo del ciclo y retro
+- [ ] `I1` Cierre de la iteración: ciclo probado sobre `main`
 
 **Iteración 2 · Control del almacén**
 
@@ -61,17 +61,20 @@ Este plan es también nuestro registro de avance: lo que está hecho se marca co
 
 ### Iteraciones e incrementos
 
-- Iteraciones de uno o dos días. Cada una cierra con un **incremento que funciona** sobre `main` y que enseñamos entre nosotros antes de seguir.
-- Al cerrar cada iteración, **retro de 10 minutos**: qué ha funcionado, qué cambiamos y qué entra en la siguiente. El plan se ajusta ahí, no a mitad de iteración.
+Es un proyecto de clase **asíncrono**: cada uno trabaja cuando puede, no hay reuniones fijas y nos coordinamos por el **grupo de WhatsApp**. Este plan hace de tablero: lo hecho se marca aquí (ver [Estado](#estado)).
+
+### Iteraciones e incrementos
+
+- Iteraciones de uno o dos días. Cada una cierra con un **incremento que funciona** sobre `main`.
 - Cada iteración tiene **tres hitos independientes**, para que podamos trabajar los tres a la vez sin esperarnos.
+- Al cerrar cada iteración, quien mergee la última PR lo avisa por el grupo, y ahí comentamos qué ha fallado, qué cambiamos y qué entra en la siguiente. Los cambios de plan se reflejan en este fichero.
 
-### Tablero y reparto
+### Reparto
 
-- Un _issue_ por hito en GitHub Projects, con las columnas _Por hacer_, _En curso_, _En revisión_ y _Hecho_.
-- **No hay reparto fijo.** Cada uno coge del tablero un hito libre de la iteración en curso y se lo asigna en el issue. Si alguien termina antes, ayuda revisando o coge un hito del backlog.
-- **Un hito en curso por persona.** Abre la PR como _Draft_ desde el primer commit, para que los demás vean por dónde vas, y pásala a _Ready for review_ al cumplir la definición de hecho. La PR cierra su issue (`Closes #n`).
+- **No hay reparto fijo.** Para coger un hito libre de la iteración en curso, se dice por el grupo («cojo REG») y se abre la PR como _Draft_ desde el primer commit, para que los demás vean que está cogido y por dónde vas. Si alguien termina antes, revisa o coge un hito del backlog.
+- **Un hito en curso por persona.** La PR se pasa a _Ready for review_ al cumplir la definición de hecho, y se avisa por el grupo para que alguien la revise.
 - La revisa **cualquier otro miembro** del equipo, en menos de 12 horas.
-- **Daily asíncrona:** cada día antes de las 10:00, un mensaje en el grupo con _ayer_, _hoy_ y _bloqueos_.
+- **Si te bloqueas** (te falta algo de otro hito, no sabes cómo hacer algo o no llegas a la fecha), dilo por el grupo en cuanto lo veas, no al final del día.
 
 ### Definición de hecho (para todas las PRs)
 
@@ -91,6 +94,7 @@ Se cumple en cada PR, así que aquí no se marca: se comprueba al revisar, junto
 - **Cada hito tiene sus propios ficheros.** En el backend, un router, un controller y un service por hito (`Router → Controller → Service → Prisma`), montados con una línea en `server/src/routes/index.js`. En el frontend, una página y su JS por pantalla. Los conflictos se quedan en esa línea de `routes/index.js`.
 - **El esquema de Prisma no se toca** salvo acuerdo en el grupo. Si hace falta un cambio, va en una PR pequeña aparte que se mergea primero; después todos hacen `git pull` y `make db-migrate`. Dos migraciones en ramas distintas acaban en conflicto.
 - Si tienes que cambiar un fichero compartido (los de H0), avisa en el grupo y hazlo en un commit pequeño y separado.
+- **Estilos:** todo usa `client/css/styles.css` con clases BEM (`bloque__elemento--modificador`, como `.header__nav-link--active`). Los estilos propios de una pantalla van en su propio CSS (por ejemplo, `label.css`) y lo común, en `styles.css`.
 - Antes de pasar la PR a revisión, trae `main` a tu rama (`git pull origin main`) y comprueba que sigue funcionando.
 
 ## 3. Contrato de la API
@@ -149,10 +153,11 @@ Tareas de datos de demo:
 
 Tareas del frontend:
 
-- [ ] **H0-13 · Colores y tipografía de la marca.** Sacar de la web de Marina de Empresas los colores principales y la tipografía, y declararlos como variables CSS (`--color-primary`, `--color-text`, `--font-family-base`…) al principio de `client/css/base.css`.
-- [ ] **H0-14 · Estilos base.** En `client/css/base.css`: reset mínimo, tipografía, botones (`.button`, `.button--secondary`), campos de formulario con su `label`, tablas, mensajes de error y de éxito, foco visible y la clase `.visually-hidden` para textos solo para lectores de pantalla.
+- [x] **H0-13 · Colores y tipografía de la marca.** Variables CSS con los colores y la tipografía de Marina de Empresas (`--color-primary`, `--color-navy`, `--font-base`…) al principio de `client/css/styles.css` (#7).
+- [x] **H0-14 · Estilos base.** En `client/css/styles.css`, con clases BEM: cabecera y pie comunes, `.container`, `.button` y `.button--secondary`, `.form__field`, `.form__label` e `.input`, `.card`, avisos `.alert--success`, `--warning` y `--error`, y `.visually-hidden` (#7).
 - [ ] **H0-15 · `apiRequest`.** `client/js/api.js` exporta `apiRequest(path, { method, body })`: antepone `/api/v1`, envía y recibe JSON, devuelve `null` en un `204` y, si la respuesta no es correcta, lanza un `Error` con el mensaje del servidor y la propiedad `status`.
-- [ ] **H0-16 · Panel de recepción.** `client/recepcion/index.html` con la cabecera y un `<nav>` con enlaces a Registrar paquete (`registro.html`), Entregar paquete (`recogida.html`), Paquetes olvidados (`olvidados.html`) y un `<main>` vacío, donde irán la búsqueda y el listado en la Iteración 2.
+- [ ] **H0-16 · Panel de recepción.** Ahora `client/recepcion/index.html` es la maqueta del login (#7). Mover el formulario a `client/recepcion/login.html`, que usará `LOG-8`, y convertir `index.html` en el panel: la cabecera común, un `<nav>` con enlaces a Registrar paquete (`registro.html`), Entregar paquete (`recogida.html`) y Paquetes olvidados (`olvidados.html`), y un `<main>` vacío, donde irán la búsqueda y el listado en la Iteración 2. Mientras no haya login, `/recepcion/` lleva directamente al panel.
+- [ ] **H0-17 · Completar los estilos base.** Lo que falta en `styles.css` para las pantallas de recepción: tablas (`.table`), foco visible con `:focus-visible` en botones y enlaces (ahora solo lo tiene `.input`) y el estado desactivado de `.button`.
 
 Criterios de aceptación:
 
@@ -200,7 +205,7 @@ Criterios de aceptación:
 
 - **Rama:** `feat/consulta-publica` · **PR:** `feat(front): consultar un paquete por número de seguimiento`
 
-Ficheros propios: `tracking.routes.js`, `tracking.controller.js`, `tracking.service.js`, `client/index.html`, `client/js/tracking.js`, `client/css/public.css`.
+Ficheros propios: `tracking.routes.js`, `tracking.controller.js`, `tracking.service.js`, `client/index.html`, `client/js/track.js`. La página y sus estilos ya están hechos (#7); falta el backend y conectar `track.js`, que de momento usa datos de prueba.
 
 Tareas del backend:
 
@@ -209,10 +214,11 @@ Tareas del backend:
 
 Tareas del frontend:
 
-- [ ] **CON-3 · Página de consulta.** `client/index.html` con la cabecera de la marca, una explicación de una línea («Introduce el número de seguimiento que te ha enviado el transportista»), un `<form>` con su `<label>` y el botón **Consultar**, y una zona de resultado con `aria-live="polite"`.
-- [ ] **CON-4 · Mostrar el resultado.** `client/js/tracking.js` llama a `GET /tracking/:trackingNumber` y muestra un mensaje distinto por caso: `IN_STORAGE` («Tu paquete está en recepción desde el…» y el código para agilizar la recogida), `DELIVERED` («Este paquete ya se recogió»), `RETURNED` («Este paquete se devolvió; pregunta en recepción») y `404` («Aún no lo tenemos registrado; pregunta en recepción»). Los textos van en constantes.
-- [ ] **CON-5 · Formato de fecha.** Fecha y hora con `Intl.DateTimeFormat('es-ES', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Europe/Madrid' })`, para que se vea bien aunque el servidor esté en UTC.
-- [ ] **CON-6 · Estilos de la página pública.** `client/css/public.css`, pensado primero para el móvil, porque el destinatario lo abrirá desde el enlace del transportista.
+- [x] **CON-3 · Página de consulta.** `client/index.html` con la cabecera de la marca, la explicación, el `<form>` con su `<label>` y el botón **Buscar**, los avisos de resultado con `role="status"` y la sección «¿Cómo funciona?» (#7).
+- [ ] **CON-4 · Conectar con el backend.** En `client/js/track.js`, sustituir `MOCK_PACKAGES` y `findPackage` por la llamada a `GET /tracking/:trackingNumber` (con `apiRequest` si `H0-15` ya está en `main`). El contrato devuelve `code`, no `pickupCode` como los datos de prueba. Mostrar un aviso con un mensaje de error si la petición falla por algo distinto de un `404`.
+- [ ] **CON-5 · Mensajes de entregado y devuelto.** Ahora solo hay dos avisos, encontrado (`#result-found`) y no encontrado (`#result-not-found`). Añadir uno para `DELIVERED` («Este paquete ya se recogió») y otro para `RETURNED` («Este paquete se devolvió; pregunta en recepción»), y no enseñar el código de recogida en esos casos.
+- [ ] **CON-6 · Formato de fecha.** `track.js` usa `dateStyle: 'short'` y la zona horaria del navegador. Cambiarlo a `Intl.DateTimeFormat('es-ES', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Europe/Madrid' })`, para que se lea «28 de noviembre de 2026, 10:15» y salga la hora de recepción aunque el servidor esté en UTC.
+- [x] **CON-7 · Estilos de la página pública.** En `client/css/styles.css`, con un `@media` para pantallas estrechas, porque el destinatario lo abrirá desde el móvil (#7).
 
 Criterios de aceptación:
 
@@ -257,7 +263,7 @@ Criterios de aceptación:
 #### Cierre de la Iteración 1
 
 - [ ] **I1-1 · Demo del ciclo.** Sobre `main`, con `make db-seed`: registrar un paquete con número de seguimiento, imprimir su etiqueta, consultarlo en la web pública y entregarlo con firma.
-- [ ] **I1-2 · Retro.** 10 minutos: qué ha ido bien, qué cambiamos y ajustes a este plan.
+- [ ] **I1-2 · Balance por el grupo.** Avisar de que el ciclo funciona (o de qué falla) y apuntar en este plan los ajustes que salgan.
 
 ### Iteración 2 · Control del almacén (mié 9 – jue 10)
 
@@ -349,7 +355,7 @@ Criterios de aceptación:
 
 - **Rama:** `fix/flujo-minimo` · **PR:** `fix: ajustar el flujo mínimo de principio a fin` (solo si salen arreglos)
 
-Antes del punto de control, en 30 minutos, recorremos juntos el guion de la demo. Los 5 pasos tienen que funcionar sin tocar la BBDD a mano.
+Antes del punto de control, quien vaya a enseñar la demo recorre el guion en su máquina (unos 30 minutos) y cuenta el resultado por el grupo. Los 5 pasos tienen que funcionar sin tocar la BBDD a mano.
 
 - [ ] **PC-1 · Arranque desde cero.** `docker compose down -v` (borra la BBDD), `make up` y `make db-seed` sobre `main` actualizado.
 - [ ] **PC-2 · Registrar.** Registrar un paquete con número de seguimiento e imprimir su etiqueta.
@@ -357,8 +363,8 @@ Antes del punto de control, en 30 minutos, recorremos juntos el guion de la demo
 - [ ] **PC-4 · Localizar.** Buscarlo en el panel por sus 4 caracteres, abrir su ficha y cambiar su ubicación.
 - [ ] **PC-5 · Entregar.** Entregarlo con firma desde la ficha y ver el historial completo.
 - [ ] **PC-6 · Olvidados.** Avisar y devolver un paquete olvidado del seed.
-- [ ] **PC-7 · Apuntar fallos.** Lo que falle y no sea grave se apunta como issue y se arregla en la Iteración 3, sin parar a nadie.
-- [ ] **PC-8 · Retro.** Después del punto de control: qué cambiamos, qué extras entran y quién hace el login.
+- [ ] **PC-7 · Apuntar fallos.** Lo que falle y no sea grave se apunta como tarea nueva en este plan (en el hito al que afecte) y se arregla en la Iteración 3, sin parar a nadie.
+- [ ] **PC-8 · Siguiente iteración.** Después del punto de control, por el grupo: qué cambiamos tras el feedback, qué extras entran y quién coge el login.
 
 ### Iteración 3 · Acceso de recepción y extras (vie 11 – sáb 12)
 
@@ -382,7 +388,7 @@ Tareas del backend:
 
 Tareas del frontend:
 
-- [ ] **LOG-8 · Página de login.** `client/recepcion/login.html` con email y contraseña (`autocomplete="username"` y `"current-password"`), el botón **Entrar** y una zona de error con `aria-live`. Al entrar, vuelve a la página de `?next=` o al panel.
+- [ ] **LOG-8 · Página de login.** Partir de la maqueta que `H0-16` mueve a `client/recepcion/login.html` (#7). Cambiar el campo «Usuario» por «Email» (`type="email"`, `name="email"`), porque el contrato inicia sesión con el email; añadir un aviso de error con `aria-live` y `client/js/login.js`, que llama a `POST /auth/login` y, al entrar, vuelve a la página de `?next=` o al panel.
 - [ ] **LOG-9 · Redirigir sin sesión.** En `client/js/api.js`, ante un `401` fuera de la página de login, redirige a `/recepcion/login.html?next=` con la página actual.
 - [ ] **LOG-10 · Sesión en el panel.** En la cabecera del panel, el nombre del empleado (de `GET /auth/me`) y el botón **Cerrar sesión**.
 - [ ] **LOG-11 · Segundo empleado en el seed.** Añadir otro empleado de demo, para enseñar en la defensa que cada evento queda a nombre de quien lo hizo, y documentar sus credenciales en el README.
@@ -398,7 +404,7 @@ Criterios de aceptación:
 
 #### Backlog de extras
 
-Mientras uno hace el login, los otros dos cogen extras de este backlog, por orden de prioridad. En la retro del viernes se elige qué entra según el tiempo que quede; cada extra es su propio hito y su propia PR, con el mismo flujo que el resto. Un extra que no esté mergeado el sábado a las 22:00 se queda fuera de la defensa.
+Mientras uno hace el login, los otros dos cogen extras de este backlog, por orden de prioridad. El viernes, tras el punto de control, se decide por el grupo qué entra según el tiempo que quede; cada extra es su propio hito y su propia PR, con el mismo flujo que el resto. Un extra que no esté mergeado el sábado a las 22:00 se queda fuera de la defensa.
 
 Cada endpoint nuevo de un extra se añade al contrato de la API (sección 3) en la misma PR. Ninguno usa una ruta del tipo `/packages/algo` con `GET`, porque la capturaría `GET /packages/:code`.
 
@@ -490,5 +496,5 @@ Dentro de cada iteración los tres hitos son independientes. Lo que lo hace posi
 Las de la [sección 15 de la propuesta](docs/propuesta.md#15-decisiones-pendientes-del-equipo). Las que afectan a este plan:
 
 - **Plazo de los olvidados:** se usan 7 días mientras recepción no diga otra cosa.
-- **Tickets y registro por foto:** se deciden en la retro del punto de control, el 11 de diciembre.
-- **HTTPS para la defensa:** solo hace falta si enseñamos la cámara desde el móvil; se decide en la retro del viernes.
+- **Tickets y registro por foto:** se deciden por el grupo tras el punto de control del 11 de diciembre.
+- **HTTPS para la defensa:** solo hace falta si enseñamos la cámara desde el móvil; se decide por el grupo el viernes.
