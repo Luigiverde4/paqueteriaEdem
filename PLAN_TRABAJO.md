@@ -46,16 +46,16 @@ Este plan es también nuestro registro de avance: lo que está hecho se marca co
 
 ## 1. Fechas clave
 
-| Fecha             | Qué pasa                                                           |
-| ----------------- | ------------------------------------------------------------------ |
-| Lun 7 dic         | H0: base compartida mergeada                                       |
-| Mar 8 – mié 9 dic | Iteración 1: MVP                                                   |
+| Fecha             | Qué pasa                                                              |
+| ----------------- | --------------------------------------------------------------------- |
+| Lun 7 dic         | H0: base compartida mergeada                                          |
+| Mar 8 – mié 9 dic | Iteración 1: MVP                                                      |
 | Mié 9 – jue 10    | Iteración 2: control del almacén. PRs mergeadas el jueves a las 22:00 |
-| Vie 11 dic        | **Punto de control** online, tras repasar el guion en 30 minutos   |
-| Vie 11 – sáb 12   | Iteración 3: acceso de recepción (login) y extras                  |
-| Sáb 12 dic, 22:00 | **Congelación de código**: a partir de aquí solo se mergean arreglos |
-| Dom 13 dic        | Preparación de la defensa: presentación, guion de la demo y ensayo |
-| Lun 14 dic        | **Defensa**, 15:00 h a 15:30 h                                     |
+| Vie 11 dic        | **Punto de control** online, tras repasar el guion en 30 minutos      |
+| Vie 11 – sáb 12   | Iteración 3: acceso de recepción (login) y extras                     |
+| Sáb 12 dic, 22:00 | **Congelación de código**: a partir de aquí solo se mergean arreglos  |
+| Dom 13 dic        | Preparación de la defensa: presentación, guion de la demo y ensayo    |
+| Lun 14 dic        | **Defensa**, 15:00 h a 15:30 h                                        |
 
 ## 2. Cómo trabajamos
 
@@ -101,30 +101,34 @@ Se cumple en cada PR, así que aquí no se marca: se comprueba al revisar, junto
 
 Se fija **antes de programar**, para que el frontend de un hito pueda avanzar contra un endpoint de otro aunque aún no esté mergeado. Todo cuelga de `/api/v1`. Los errores siguen el formato que ya devuelve `errorHandler`: `{ "error": "mensaje" }`.
 
-| Método | Ruta                            | Iteración | Sesión | Qué hace                                                                                                          |
-| ------ | ------------------------------- | --------- | ------ | ----------------------------------------------------------------------------------------------------------------- |
-| POST   | `/packages`                     | 1         | Sí     | Registra un paquete y su evento `RECEIVED`. `201` con el paquete (incluye `code`)                                 |
-| POST   | `/packages/:code/label-printed` | 1         | Sí     | Marca `labelPrintedAt`. `204`                                                                                     |
-| GET    | `/tracking/:trackingNumber`     | 1         | No     | `{ code, status, receivedAt }` del paquete más reciente con ese número. `404` si no hay ninguno                   |
-| GET    | `/packages/:code`               | 1         | Sí     | Ficha del paquete con sus eventos (tipo, fecha, nombre del empleado y detalles). `404` si no existe               |
-| POST   | `/packages/:code/pickup`        | 1         | Sí     | `{ pickedUpByName, signature }` (PNG en base64) → `DELIVERED` y evento. `409` si no está `IN_STORAGE`             |
-| GET    | `/packages/:code/signature`     | 1         | Sí     | Imagen PNG de la firma. `404` si no tiene                                                                         |
-| GET    | `/packages?query=&status=`      | 2         | Sí     | Busca por código (completo o sus 4 caracteres), número de seguimiento o nombre. Máximo 50, más recientes primero |
-| PATCH  | `/packages/:code/location`      | 2         | Sí     | `{ location }` → cambia la ubicación y guarda `LOCATION_CHANGED` con la anterior y la nueva                       |
-| GET    | `/forgotten-packages?days=7`    | 2         | Sí     | Paquetes `IN_STORAGE` con más de `days` días, los más antiguos primero, con la fecha de su último aviso           |
-| POST   | `/packages/:code/notifications` | 2         | Sí     | `{ channel }` → guarda un evento `NOTIFIED` con el canal. `201`                                                   |
-| POST   | `/packages/:code/return`        | 2         | Sí     | → `RETURNED` y evento. `409` si no está `IN_STORAGE`                                                              |
-| POST   | `/auth/login`                   | 3         | No     | `{ email, password }` → `200 { id, name, email }` y cookie de sesión. `401` si no coincide                        |
-| POST   | `/auth/logout`                  | 3         | Sí     | Borra la cookie. `204`                                                                                            |
-| GET    | `/auth/me`                      | 3         | Sí     | Empleado con la sesión iniciada. `401` si no hay sesión                                                           |
+| Método | Ruta                            | Iteración | Sesión | Qué hace                                                                                                                                                                                                                                           |
+| ------ | ------------------------------- | --------- | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| POST   | `/packages`                     | 1         | Sí     | Registra un paquete y su evento `RECEIVED`. `201` con el paquete (incluye `code`). `400` si los datos no son válidos                                                                                                                               |
+| POST   | `/packages/:code/label-printed` | 1         | Sí     | Marca `labelPrintedAt`. `204`. `404` si no existe                                                                                                                                                                                                  |
+| GET    | `/tracking/:trackingNumber`     | 1         | No     | `200` con un array `[{ code, status, receivedAt }]` de los paquetes con ese número, los más recientes primero (máximo en constante). `code` es `null` si el paquete no está `IN_STORAGE`. `400` si el número no es válido, `404` si no hay ninguno |
+| GET    | `/packages/:code`               | 1         | Sí     | `200` con el paquete y `events: [{ id, type, createdAt, staffName, details }]`, del más antiguo al más reciente. `404` si no existe                                                                                                                |
+| POST   | `/packages/:code/pickup`        | 1         | Sí     | `{ pickedUpByName, signature }` (PNG en base64) → `DELIVERED` y evento. `200` con el paquete. `400` datos o firma no válidos, `404` no existe, `409` si no está `IN_STORAGE`, `413` cuerpo demasiado grande                                        |
+| GET    | `/packages/:code/signature`     | 1         | Sí     | Imagen PNG de la firma (`Content-Type: image/png`). `404` si no existe o no tiene firma                                                                                                                                                            |
+| GET    | `/packages?query=&status=`      | 2         | Sí     | `200` con un array de paquetes. Busca por código (completo o sus 4 caracteres), número de seguimiento o nombre. Máximo 50, más recientes primero. `400` si `status` no es válido                                                                   |
+| PATCH  | `/packages/:code/location`      | 2         | Sí     | `{ location }` → cambia la ubicación y guarda `LOCATION_CHANGED` con la anterior y la nueva. `200` con el paquete. `400`, `404`, `409` si no está `IN_STORAGE`                                                                                     |
+| GET    | `/forgotten-packages?days=7`    | 2         | Sí     | `200` con un array de paquetes `IN_STORAGE` con más de `days` días, los más antiguos primero, cada uno con `daysInStorage` y `lastNotifiedAt` (o `null`). `400` si `days` no es válido                                                             |
+| POST   | `/packages/:code/notifications` | 2         | Sí     | `{ channel }` → guarda un evento `NOTIFIED` con el canal. `201` con el evento (`{ id, type, createdAt, staffName, details }`). `400`, `404`, `409` si no está `IN_STORAGE`                                                                         |
+| POST   | `/packages/:code/return`        | 2         | Sí     | `{ reason }` (opcional) → `RETURNED` y evento. `200` con el paquete. `404` si no existe, `409` si no está `IN_STORAGE`                                                                                                                             |
+| POST   | `/auth/login`                   | 3         | No     | `{ email, password }` → `200 { id, name, email }` y cookie de sesión. `401` si no coincide                                                                                                                                                         |
+| POST   | `/auth/logout`                  | 3         | Sí     | Borra la cookie. `204`                                                                                                                                                                                                                             |
+| GET    | `/auth/me`                      | 3         | Sí     | Empleado con la sesión iniciada. `401` si no hay sesión                                                                                                                                                                                            |
 
 Notas:
 
 - **"Sesión: Sí"** significa que el endpoint pasa por el middleware `requireStaff`. Hasta la Iteración 3 ese middleware es **provisional** y usa siempre el empleado de demo, así que todo funciona sin login y los eventos ya guardan un `staffId` válido.
+- **Hasta `LOG-7`, la API está abierta.** Con el `code` que devuelve `/tracking` cualquiera podría leer la ficha (nombre, empresa y ubicación) y la firma, y el código, de solo 4 caracteres, se puede adivinar probando. Por eso, hasta que el login esté en `main`, la aplicación **solo se ejecuta en local** y no se publica en ninguna URL accesible desde fuera.
 - **Paquete en las respuestas:** los campos del modelo `Package` en `camelCase`, sin `signature` (en su lugar, `hasSignature`).
-- `**/tracking` no devuelve nunca** el nombre del destinatario ni la ubicación ([propuesta, sección 5](docs/propuesta.md#5-flujo-del-destinatario)).
+- **Evento en las respuestas:** `{ id, type, createdAt, staffName, details }`, con `staffName` sacado de la relación con `Staff`.
+- **Fechas:** siempre en ISO 8601 en UTC (lo que da `JSON.stringify` con un `Date`). El frontend las formatea con `Intl.DateTimeFormat` y la zona `Europe/Madrid`.
+- **`:code` acepta cualquier formato** (`7K4P`, `mde-7k4p`, `MDE7K4P` o `MDE-7K4P`) y se normaliza con `normalizePackageCode`; las respuestas devuelven siempre `MDE-XXXX`.
+- **`/tracking` no devuelve nunca** el nombre del destinatario ni la ubicación ([propuesta, sección 5](docs/propuesta.md#5-flujo-del-destinatario)), y solo devuelve el código mientras el paquete está en almacén. Devuelve un array porque los envíos de varios bultos comparten número de seguimiento.
 - **Olvidados en su propia ruta** (`/forgotten-packages`) y no en `/packages/forgotten`, para que no la capture `/packages/:code` según el orden en que se monten los routers.
-- **Códigos de estado:** `201` al crear, `204` sin cuerpo, `400` datos no válidos, `401` sin sesión, `404` no existe, `409` el estado del paquete no permite la acción.
+- **Códigos de estado:** `201` al crear, `204` sin cuerpo, `400` datos no válidos (o JSON mal formado), `401` sin sesión, `404` no existe, `409` el estado del paquete no permite la acción, `413` el cuerpo supera el límite de `express.json`. Todos los mensajes, en español.
 
 ## 4. Hitos
 
@@ -136,7 +140,7 @@ Notas:
 Tareas del backend:
 
 - [ ] **H0-1 · Cliente de Prisma compartido.** `server/src/lib/prisma.js` crea y exporta una única instancia de `PrismaClient` con el adaptador `@prisma/adapter-pg` (ya está en las dependencias) y la `DATABASE_URL` del entorno. Todos los services la importan de aquí: crear un cliente por fichero abre conexiones de más.
-- [ ] **H0-2 · Errores HTTP.** `server/src/utils/httpError.js` exporta `createHttpError(status, message)`, que devuelve un `Error` con la propiedad `status`. `errorHandler` ya lo traduce a `{ "error": mensaje }`, así que los services solo tienen que lanzarlo. Las constantes de estado (`HTTP_BAD_REQUEST`, `HTTP_NOT_FOUND`, `HTTP_CONFLICT`…) van en el mismo fichero.
+- [ ] **H0-2 · Errores HTTP.** `server/src/utils/httpError.js` exporta `createHttpError(status, message)`, que devuelve un `Error` con la propiedad `status`. `errorHandler` ya lo traduce a `{ "error": mensaje }`, así que los services solo tienen que lanzarlo. Las constantes de estado (`HTTP_BAD_REQUEST`, `HTTP_NOT_FOUND`, `HTTP_CONFLICT`, `HTTP_PAYLOAD_TOO_LARGE`…) van en el mismo fichero. Además, en `errorHandler`, traducir los errores de `express.json` que hoy salen en inglés: JSON mal formado (`400`, «El cuerpo de la petición no es un JSON válido») y cuerpo demasiado grande (`413`, «La petición es demasiado grande»).
 - [ ] **H0-3 · Normalizar el número de seguimiento.** `server/src/utils/normalize.js` exporta `normalizeTrackingNumber(value)`: quita espacios y guiones, pasa a mayúsculas y devuelve `null` si queda vacío. Se usa al guardar y al consultar, para que `1z 999-aa1` y `1Z999AA1` sean el mismo.
 - [ ] **H0-4 · Normalizar el código del paquete.** `server/src/utils/packageCode.js` define las constantes `PACKAGE_CODE_PREFIX = 'MDE'` y `PACKAGE_CODE_ALPHABET` (dígitos y letras sin `0`, `O`, `1`, `I` ni `L`) y exporta `normalizePackageCode(value)`: acepta `7K4P`, `mde-7k4p`, `MDE7K4P` o `MDE-7K4P` y devuelve `MDE-7K4P`, o `null` si no tiene un formato válido. El generador lo añade el hito de registro en este mismo fichero.
 - [ ] **H0-5 · Respuesta del paquete.** `server/src/utils/packageResponse.js` exporta `toPackageResponse(package)`, que quita `signature` y añade `hasSignature`. Todos los endpoints devuelven el paquete con esta función, para que la firma nunca viaje en un JSON por descuido.
@@ -209,20 +213,21 @@ Ficheros propios: `tracking.routes.js`, `tracking.controller.js`, `tracking.serv
 
 Tareas del backend:
 
-- [ ] **CON-1 · Buscar por número de seguimiento.** `findPackageByTrackingNumber(trackingNumber)` en `tracking.service.js` normaliza el número y busca el paquete más reciente con ese número (`orderBy: { receivedAt: 'desc' }`). Usa `select` con solo `code`, `status` y `receivedAt`, para que el nombre y la ubicación no puedan salir aunque alguien toque el controller.
-- [ ] **CON-2 · Endpoint `GET /tracking/:trackingNumber`.** Router montado en `routes/index.js` bajo `/tracking`, **sin** `requireStaff`. Responde `400` si, normalizado, el número está vacío o supera la longitud máxima, `404` si no hay ningún paquete y `200` con `{ code, status, receivedAt }` si lo hay.
+- [ ] **CON-1 · Buscar por número de seguimiento.** `findPackagesByTrackingNumber(trackingNumber)` en `tracking.service.js` normaliza el número y busca todos los paquetes con ese número, los más recientes primero (`orderBy: { receivedAt: 'desc' }`), hasta un máximo en constante: los envíos de varios bultos comparten número. Usa `select` con solo `code`, `status` y `receivedAt`, para que el nombre y la ubicación no puedan salir aunque alguien toque el controller, y deja `code` a `null` en los paquetes que no están `IN_STORAGE`.
+- [ ] **CON-2 · Endpoint `GET /tracking/:trackingNumber`.** Router montado en `routes/index.js` bajo `/tracking`, **sin** `requireStaff`. Responde `400` si, normalizado, el número está vacío o supera la longitud máxima, `404` si no hay ningún paquete y `200` con el array `[{ code, status, receivedAt }]` si hay alguno.
 
 Tareas del frontend:
 
 - [x] **CON-3 · Página de consulta.** `client/index.html` con la cabecera de la marca, la explicación, el `<form>` con su `<label>` y el botón **Buscar**, los avisos de resultado con `role="status"` y la sección «¿Cómo funciona?» (#7).
-- [ ] **CON-4 · Conectar con el backend.** En `client/js/track.js`, sustituir `MOCK_PACKAGES` y `findPackage` por la llamada a `GET /tracking/:trackingNumber` (con `apiRequest` si `H0-15` ya está en `main`). El contrato devuelve `code`, no `pickupCode` como los datos de prueba. Mostrar un aviso con un mensaje de error si la petición falla por algo distinto de un `404`.
-- [ ] **CON-5 · Mensajes de entregado y devuelto.** Ahora solo hay dos avisos, encontrado (`#result-found`) y no encontrado (`#result-not-found`). Añadir uno para `DELIVERED` («Este paquete ya se recogió») y otro para `RETURNED` («Este paquete se devolvió; pregunta en recepción»), y no enseñar el código de recogida en esos casos.
+- [ ] **CON-4 · Conectar con el backend.** En `client/js/track.js`, sustituir `MOCK_PACKAGES` y `findPackage` por la llamada a `GET /tracking/:trackingNumber` (con `apiRequest` si `H0-15` ya está en `main`). El contrato devuelve un array (uno por bulto) y el campo `code`, no un único paquete con `pickupCode` como los datos de prueba; si hay varios, se muestra un aviso por paquete. Mostrar un aviso con un mensaje de error si la petición falla por algo distinto de un `404`.
+- [ ] **CON-5 · Mensajes de entregado y devuelto.** Ahora solo hay dos avisos, encontrado (`#result-found`) y no encontrado (`#result-not-found`). Añadir uno para `DELIVERED` («Este paquete ya se recogió») y otro para `RETURNED` («Este paquete se devolvió; pregunta en recepción»), En esos casos la API ya devuelve `code: null`, así que no hay código que enseñar.
 - [ ] **CON-6 · Formato de fecha.** `track.js` usa `dateStyle: 'short'` y la zona horaria del navegador. Cambiarlo a `Intl.DateTimeFormat('es-ES', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Europe/Madrid' })`, para que se lea «28 de noviembre de 2026, 10:15» y salga la hora de recepción aunque el servidor esté en UTC.
 - [x] **CON-7 · Estilos de la página pública.** En `client/css/styles.css`, con un `@media` para pantallas estrechas, porque el destinatario lo abrirá desde el móvil (#7).
 
 Criterios de aceptación:
 
-- [ ] Con un número del seed se ve «en recepción desde…» y el código del paquete; con uno entregado o devuelto, su mensaje.
+- [ ] Con un número del seed se ve «en recepción desde…» y el código del paquete; con uno entregado o devuelto, su mensaje y sin código.
+- [ ] Si varios paquetes comparten número de seguimiento, salen todos.
 - [ ] Da igual escribir el número con espacios, guiones o en minúsculas.
 - [ ] Con un número que no existe se pide preguntar en recepción.
 - [ ] En la pestaña _Red_ del navegador, la respuesta no incluye nunca el nombre ni la ubicación.
@@ -482,19 +487,20 @@ Dentro de cada iteración los tres hitos son independientes. Lo que lo hace posi
 
 ## 6. Riesgos
 
-| Riesgo                                                   | Qué hacemos                                                                                          |
-| -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| H0 se retrasa y bloquea a todos                          | Se limita a lo listado. Si el lunes no está, se mergea el martes a primera hora con lo que haya        |
-| Una PR se queda sin revisar                              | Revisión en menos de 12 horas. Si no llega, se aplica la regla de _bypass_ del README                |
-| Conflictos en `routes/index.js` o en el esquema          | Un router por hito montado con una línea; el esquema solo cambia en PRs aparte y acordadas           |
-| El MVP no está terminado el 11                           | La Iteración 3 se dedica entera a terminarlo: los extras son opcionales                              |
-| El login llega tarde                                     | La app ya funciona con el empleado de demo; en la defensa se explica como la siguiente iteración     |
-| La demo falla en directo (red, Docker, cámara sin HTTPS) | Ensayo en una máquina limpia, seed con datos de demo y plan B con capturas o vídeo                   |
+| Riesgo                                                   | Qué hacemos                                                                                                                                                          |
+| -------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| H0 se retrasa y bloquea a todos                          | Se limita a lo listado. Si el lunes no está, se mergea el martes a primera hora con lo que haya                                                                      |
+| Una PR se queda sin revisar                              | Revisión en menos de 12 horas. Si no llega, se aplica la regla de _bypass_ del README                                                                                |
+| Conflictos en `routes/index.js` o en el esquema          | Un router por hito montado con una línea; el esquema solo cambia en PRs aparte y acordadas                                                                           |
+| El MVP no está terminado el 11                           | La Iteración 3 se dedica entera a terminarlo: los extras son opcionales                                                                                              |
+| El login llega tarde                                     | La app ya funciona con el empleado de demo, pero la API queda abierta: se enseña solo en local y en la defensa se explica como riesgo conocido y siguiente iteración |
+| La demo falla en directo (red, Docker, cámara sin HTTPS) | Ensayo en una máquina limpia, seed con datos de demo y plan B con capturas o vídeo                                                                                   |
 
 ## 7. Decisiones pendientes
 
 Las de la [sección 15 de la propuesta](docs/propuesta.md#15-decisiones-pendientes-del-equipo). Las que afectan a este plan:
 
 - **Plazo de los olvidados:** se usan 7 días mientras recepción no diga otra cosa.
+- **Corregir un registro mal hecho:** fuera de alcance para la defensa. No hay endpoint para editar los datos de un paquete ni un tipo de evento que lo registre en `EventType`; si se añade, irá con su evento y su migración, para no perder la trazabilidad.
 - **Tickets y registro por foto:** se deciden en la retro del punto de control, el 11 de diciembre.
 - **HTTPS para la defensa:** solo hace falta si enseñamos la cámara desde el móvil; se decide en la retro del viernes.
