@@ -225,12 +225,11 @@ Lee tanto el código de barras del transportista como el nuestro (Code 39, ver [
 ### Servidor: lo nativo de Node antes que dependencias
 
 - `--env-file` para el `.env` y `--watch` para desarrollo.
-- `crypto.scrypt` para el hash de las contraseñas del personal.
 - `node:test` para los tests.
 
 ### Dependencias
 
-Para el mínimo no hace falta ninguna aparte de Express y Prisma. Las que se plantean son **opcionales**:
+Para el mínimo basta con Express, Prisma y `argon2`, para el hash de las contraseñas del personal (argon2id, la variante recomendada por OWASP y la que se vio en clase). Las que se plantean son **opcionales**:
 
 | Dependencia                     | Motivo                                                                                                                                                                                          |
 | ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
