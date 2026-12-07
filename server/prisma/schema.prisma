@@ -1,0 +1,74 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum PackageStatus {
+  IN_STORAGE
+  DELIVERED
+  RETURNED
+}
+
+enum EventType {
+  RECEIVED
+  LOCATION_CHANGED
+  NOTIFIED
+  DELIVERED
+  RETURNED
+}
+
+model Staff {
+  id           Int            @id @default(autoincrement())
+  name         String
+  email        String         @unique
+  passwordHash String
+
+  isActive     Boolean        @default(true)
+  createdAt    DateTime       @default(now())
+  events       PackageEvent[]
+}
+
+model Package {
+  id               Int            @id @default(autoincrement())
+
+  code             String         @unique
+  status           PackageStatus  @default(IN_STORAGE)
+  recipientName    String
+  recipientCompany String?
+  carrier          String
+
+  trackingNumber   String?
+  description      String?
+  location         String
+
+  labelPrintedAt   DateTime?
+  pickedUpByName   String?
+
+  signature        Bytes?
+  receivedAt       DateTime       @default(now())
+  deliveredAt      DateTime?
+  updatedAt        DateTime       @updatedAt
+  events           PackageEvent[]
+
+  @@index([trackingNumber])
+  @@index([status, receivedAt])
+}
+
+model PackageEvent {
+  id        Int       @id @default(autoincrement())
+  type      EventType
+
+  details   Json?
+  createdAt DateTime  @default(now())
+  packageId Int
+
+  package   Package   @relation(fields: [packageId], references: [id], onDelete: Restrict)
+  staffId   Int
+  staff     Staff     @relation(fields: [staffId], references: [id], onDelete: Restrict)
+
+  @@index([packageId, createdAt])
+}
