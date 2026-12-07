@@ -1,8 +1,3 @@
-node_modules/
+# Prettier ya se salta lo que está en .gitignore; esto son ficheros generados que sí se suben
 package-lock.json
-dist/
-build/
-coverage/
-generated/
 prisma/migrations/
-.env*

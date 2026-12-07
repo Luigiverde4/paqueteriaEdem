@@ -4,5 +4,12 @@
   "prettier.requireConfig": true,
   "files.eol": "\n",
   "files.insertFinalNewline": true,
-  "files.trimTrailingWhitespace": true
+  "files.trimTrailingWhitespace": true,
+  "explorer.fileNesting.enabled": true,
+  "explorer.fileNesting.patterns": {
+    "package.json": "package-lock.json, .prettierrc.json, .prettierignore, .editorconfig, .gitattributes, .gitignore",
+    "compose.yml": ".dockerignore",
+    ".env.example": ".env",
+    "README.md": "CLAUDE.md, AGENTS.md"
+  }
 }
