@@ -1,7 +1,22 @@
 import {
+  ConflictError,
+  NotFoundError,
+  ValidationError,
+} from '../domain/errors.js';
+import {
+  HTTP_BAD_REQUEST,
+  HTTP_CONFLICT,
   HTTP_INTERNAL_SERVER_ERROR,
   HTTP_NOT_FOUND,
 } from '../utils/httpError.js';
+
+// Único sitio donde los errores de dominio se convierten en HTTP: así los services
+// no conocen Express ni los códigos de estado.
+const DOMAIN_ERROR_STATUSES = new Map([
+  [ValidationError, HTTP_BAD_REQUEST],
+  [NotFoundError, HTTP_NOT_FOUND],
+  [ConflictError, HTTP_CONFLICT],
+]);
 
 // express.json responde a estos errores con mensajes en inglés y con detalles del
 // parser; los sustituimos por mensajes en español para el usuario.
@@ -15,6 +30,14 @@ export function notFoundHandler(request, response) {
   response.status(HTTP_NOT_FOUND).json({ error: 'Recurso no encontrado' });
 }
 
+function getErrorStatus(error) {
+  return (
+    error.status ??
+    DOMAIN_ERROR_STATUSES.get(error.constructor) ??
+    HTTP_INTERNAL_SERVER_ERROR
+  );
+}
+
 function getClientErrorMessage(error) {
   return BODY_PARSER_MESSAGES[error.type] ?? error.message;
 }
@@ -26,7 +49,7 @@ export function errorHandler(error, request, response, next) {
     return next(error);
   }
 
-  const status = error.status ?? HTTP_INTERNAL_SERVER_ERROR;
+  const status = getErrorStatus(error);
   const isClientError = status < HTTP_INTERNAL_SERVER_ERROR;
   const message = isClientError
     ? getClientErrorMessage(error)

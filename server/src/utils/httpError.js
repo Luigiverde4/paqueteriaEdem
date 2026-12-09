@@ -8,8 +8,9 @@ export const HTTP_CONFLICT = 409;
 export const HTTP_PAYLOAD_TOO_LARGE = 413;
 export const HTTP_INTERNAL_SERVER_ERROR = 500;
 
-// Los services lanzan este error y errorHandler lo convierte en { error: message }
-// con su código, así no tienen que conocer el objeto response.
+// Lo lanzan los controllers y middlewares, y errorHandler lo convierte en
+// { error: message } con su código, así no tienen que construir la respuesta.
+// Los services no lo usan: lanzan los errores de domain/errors.js.
 export function createHttpError(status, message) {
   const error = new Error(message);
   error.status = status;
