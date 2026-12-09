@@ -20,7 +20,7 @@ Este plan es también nuestro registro de avance: lo que está hecho se marca co
 - [x] `H0-A` Utilidades del backend (#10)
 - [x] `H0-B` Datos de demo y `make db-seed` (#9)
 - [x] `H0-C` `apiRequest`, panel de recepción y estilos que faltan (la marca y los estilos base ya están en #7) (#11)
-- [ ] `H0-D` Capa de repositorio (se nos olvidó al planificar; se añade después)
+- [x] `H0-D` Capa de repositorio (se nos olvidó al planificar; se añade después)
 
 **Iteración 1 · MVP**
 
@@ -86,7 +86,7 @@ Se cumple en cada PR, así que aquí no se marca: se comprueba al revisar, junto
 - Cumple todos los criterios de aceptación del hito, y están marcados en este plan.
 - Probado en local con `make up` sobre una BBDD cargada con `make db-seed`.
 - Toda acción sobre un paquete guarda su evento (quién, cuándo y qué) en la misma transacción que el cambio.
-- Las consultas a la BBDD están en un repositorio: ningún service, controller ni middleware importa `prisma`.
+- Las consultas a la BBDD están en un repositorio: ningún service, controller ni middleware importa `prisma`, abre transacciones, llama a `recordEvent` ni trata errores de Prisma. Los services tampoco conocen Express: reciben datos planos, no importan `httpError.js` y lanzan errores de dominio.
 - Los datos de entrada se validan en el servidor y los errores devuelven el código HTTP correcto.
 - Textos visibles en español y HTML semántico y accesible (`<label>`, `<button>`, foco visible).
 - `make format-check` pasa.
@@ -96,7 +96,8 @@ Se cumple en cada PR, así que aquí no se marca: se comprueba al revisar, junto
 ### Reglas para no pisarnos
 
 - **Cada hito tiene sus propios ficheros.** En el backend, un router, un controller, un service y un repositorio por hito (`Router → Controller → Service → Repository → Prisma`), con el router montado con una línea en `server/src/routes/index.js`. En el frontend, una página y su JS por pantalla. Los conflictos se quedan en esa línea de `routes/index.js`.
-- **Las consultas van en el repositorio.** Aunque una tarea diga «el service busca…» o «en una transacción, `updateMany`…», el service decide qué hacer (validar, elegir el código HTTP, abrir la transacción con `runInTransaction`) y la consulta de Prisma va en una función del repositorio. Lo que necesitan varios hitos (`findPackageByCode`) está en `packages.repository.js` (`H0-20`); lo propio de un hito, en su repositorio.
+- **Las consultas van en el repositorio.** Aunque una tarea diga «el service busca…» o «en una transacción, `updateMany`…», el service decide qué hacer (validar, elegir el error de dominio) y la consulta de Prisma va en una función del repositorio. El service no usa nada del ORM: ni transacciones, ni clientes de Prisma, ni sus códigos de error. Cada escritura que lleva evento es una única función del repositorio que abre su propio `prisma.$transaction`, cambia el paquete y llama a `recordEvent`; devuelve el paquete actualizado o `null` si su estado no lo permite, y el service, ante `null`, usa `findPackageByCode` para lanzar `NotFoundError` o `ConflictError`. Los errores de Prisma (como `P2002` en `REG-3`) se traducen dentro del repositorio. Lo que necesitan varios hitos (`findPackageByCode`) está en `packages.repository.js` (`H0-20`); lo propio de un hito, en su repositorio.
+- **El service no conoce Express.** El controller saca los datos de `request` (`params`, `body`, `request.staff.id`), llama al service con valores planos y construye la respuesta (código de estado y `toPackageResponse`); el service no recibe ni `request` ni `response`. Cuando una tarea diga «lanza un `400`/`404`/`409`», el service lanza `ValidationError`/`NotFoundError`/`ConflictError` de `domain/errors.js` y `errorHandler` lo traduce al código HTTP (`H0-22`).
 - **El esquema de Prisma no se toca** salvo acuerdo en el grupo. Si hace falta un cambio, va en una PR pequeña aparte que se mergea primero; después todos hacen `git pull` y `make db-migrate`. Dos migraciones en ramas distintas acaban en conflicto.
 - Si tienes que cambiar un fichero compartido (los de H0), avisa en el grupo y hazlo en un commit pequeño y separado.
 - **Estilos:** todo usa `client/css/styles.css` con clases BEM (`bloque__elemento--modificador`, como `.header__nav-link--active`). Los estilos propios de una pantalla van en su propio CSS (por ejemplo, `label.css`) y lo común, en `styles.css`.
@@ -146,16 +147,16 @@ Es el único hito del que dependen todos. Para hacerlo en paralelo se divide en 
 | **A** · Utilidades de backend | H0-1 a H0-6 y H0-8  | `feat/api-base`         | `feat(api): añadir las utilidades compartidas del backend` |
 | **B** · Datos de demo         | H0-7 y H0-9 a H0-12 | `feat/datos-demo`       | `feat(db): añadir datos de demo y make db-seed`            |
 | **C** · Frontend              | H0-15 a H0-17       | `feat/base-recepcion`   | `feat(front): añadir apiRequest y el panel de recepción`   |
-| **D** · Capa de repositorio   | H0-18 a H0-21       | `refactor/repositorios` | `refactor(api): añadir la capa de repositorio`             |
+| **D** · Capa de repositorio   | H0-18 a H0-22       | `refactor/repositorios` | `refactor(api): añadir la capa de repositorio`             |
 
 - **Única dependencia:** el seed de B importa el cliente de Prisma de A (`H0-1`). A lo sube lo primero; mientras tanto, B empieza por `H0-7` y `H0-11`, que no lo necesitan. Para probar `requireStaff` (`H0-8`) antes de que esté el seed, se puede crear un empleado a mano con `make db-studio`.
 - **Orden de merge:** A, después B; C cuando esté lista, porque no depende de nadie.
-- **Bloque D, añadido después.** La capa de repositorio se nos olvidó al planificar y entra con A, B y C ya en `main`. Es corta y conviene mergearla antes que las PRs de la Iteración 1. Para no bloquear a nadie mientras tanto, cada hito puede crear ya su repositorio importando `prisma` de `lib/prisma.js`; cuando D esté en `main`, se cambian los imports de `recordEvent` y se usa `runInTransaction`.
+- **Bloque D, añadido después.** La capa de repositorio se nos olvidó al planificar y entra con A, B y C ya en `main`. Es corta y conviene mergearla antes que las PRs de la Iteración 1. Para no bloquear a nadie mientras tanto, cada hito puede crear ya su repositorio importando `prisma` de `lib/prisma.js`; cuando D esté en `main`, la transacción y la llamada a `recordEvent` pasan del service a la función de su repositorio.
 
 Tareas del backend:
 
 - [x] **H0-1 · Cliente de Prisma compartido.** `server/src/lib/prisma.js` crea y exporta una única instancia de `PrismaClient` con el adaptador `@prisma/adapter-pg` (ya está en las dependencias) y la `DATABASE_URL` del entorno. Todos los repositorios la importan de aquí (`H0-18`): crear un cliente por fichero abre conexiones de más.
-- [x] **H0-2 · Errores HTTP.** `server/src/utils/httpError.js` exporta `createHttpError(status, message)`, que devuelve un `Error` con la propiedad `status`. `errorHandler` ya lo traduce a `{ "error": mensaje }`, así que los services solo tienen que lanzarlo. Las constantes de estado (`HTTP_BAD_REQUEST`, `HTTP_NOT_FOUND`, `HTTP_CONFLICT`, `HTTP_PAYLOAD_TOO_LARGE`…) van en el mismo fichero. Además, en `errorHandler`, traducir los errores de `express.json` que hoy salen en inglés: JSON mal formado (`400`, «El cuerpo de la petición no es un JSON válido») y cuerpo demasiado grande (`413`, «La petición es demasiado grande»).
+- [x] **H0-2 · Errores HTTP.** `server/src/utils/httpError.js` exporta `createHttpError(status, message)`, que devuelve un `Error` con la propiedad `status`. `errorHandler` ya lo traduce a `{ "error": mensaje }`, así que los services solo tienen que lanzarlo. Las constantes de estado (`HTTP_BAD_REQUEST`, `HTTP_NOT_FOUND`, `HTTP_CONFLICT`, `HTTP_PAYLOAD_TOO_LARGE`…) van en el mismo fichero. Además, en `errorHandler`, traducir los errores de `express.json` que hoy salen en inglés: JSON mal formado (`400`, «El cuerpo de la petición no es un JSON válido») y cuerpo demasiado grande (`413`, «La petición es demasiado grande»). Desde `H0-22` los services ya no lo usan (lanzan errores de dominio): queda para controllers y middlewares.
 - [x] **H0-3 · Normalizar el número de seguimiento.** `server/src/utils/normalize.js` exporta `normalizeTrackingNumber(value)`: quita espacios y guiones, pasa a mayúsculas y devuelve `null` si queda vacío. Se usa al guardar y al consultar, para que `1z 999-aa1` y `1Z999AA1` sean el mismo.
 - [x] **H0-4 · Normalizar el código del paquete.** `server/src/utils/packageCode.js` define las constantes `PACKAGE_CODE_PREFIX = 'MDE'` y `PACKAGE_CODE_ALPHABET` (dígitos y letras sin `0`, `O`, `1`, `I` ni `L`) y exporta `normalizePackageCode(value)`: acepta `7K4P`, `mde-7k4p`, `MDE7K4P` o `MDE-7K4P` y devuelve `MDE-7K4P`, o `null` si no tiene un formato válido. El generador lo añade el hito de registro en este mismo fichero.
 - [x] **H0-5 · Respuesta del paquete.** `server/src/utils/packageResponse.js` exporta `toPackageResponse(packageRecord)`, que quita `signature` y añade `hasSignature`. Todos los endpoints devuelven el paquete con esta función, para que la firma nunca viaje en un JSON por descuido.
@@ -180,10 +181,11 @@ Tareas del frontend:
 
 Tareas de la capa de repositorio:
 
-- [ ] **H0-18 · Carpeta de repositorios y transacciones.** `server/src/repositories/` es la única carpeta que importa `prisma` de `lib/prisma.js` (el seed, que es un script aparte, también puede). `repositories/transaction.js` exporta `runInTransaction(callback)`, que envuelve `prisma.$transaction` y pasa al callback el cliente de la transacción: así un service abre una transacción sin importar Prisma. Cada función de un repositorio recibe como último parámetro opcional el cliente (`client = prisma`), para poder usarla dentro o fuera de una transacción.
-- [ ] **H0-19 · Mover `recordEvent`.** Pasarlo tal cual, con la misma firma, de `services/events.service.js` a `repositories/events.repository.js` y borrar el service, que no tiene lógica propia. Sigue exigiendo el cliente de la transacción, porque un evento nunca se guarda suelto.
-- [ ] **H0-20 · Repositorios compartidos.** `repositories/packages.repository.js` con `findPackageByCode(code, client)`, que usan el registro, la recogida, la ficha y los olvidados para responder `404` o `409`. `repositories/staff.repository.js` con `findFirstActiveStaff()`, y `requireStaff` lo usa en vez de llamar a Prisma; el login añadirá aquí sus búsquedas.
-- [ ] **H0-21 · Documentar la capa.** En el README, el diagrama de la arquitectura, la estructura de carpetas (`repositories/`, «Consultas a la BBDD con Prisma») y la frase de las capas pasan a `Router → Controller → Service → Repository → Prisma`.
+- [x] **H0-18 · Carpeta de repositorios y transacciones.** `server/src/repositories/` es la única carpeta que importa `prisma` de `lib/prisma.js` (el seed, que es un script aparte, también puede). Las transacciones también viven aquí: cada escritura que lleva evento abre su propio `prisma.$transaction` dentro del repositorio, así que ningún service recibe ni pasa un cliente de Prisma.
+- [x] **H0-19 · Mover `recordEvent`.** Pasarlo tal cual, con la misma firma, de `services/events.service.js` a `repositories/events.repository.js` y borrar el service, que no tiene lógica propia. Sigue exigiendo el cliente de la transacción, porque un evento nunca se guarda suelto, y por eso solo lo importan otros repositorios, nunca un service.
+- [x] **H0-20 · Repositorios compartidos.** `repositories/packages.repository.js` con `findPackageByCode(code)`, que usan el registro, la recogida, la ficha y los olvidados para responder `404` o `409`. `repositories/staff.repository.js` con `findFirstActiveStaff()`, y `requireStaff` lo usa en vez de llamar a Prisma; el login añadirá aquí sus búsquedas.
+- [x] **H0-21 · Documentar la capa.** En el README, el diagrama de la arquitectura, la estructura de carpetas (`repositories/`, «Consultas a la BBDD con Prisma») y la frase de las capas pasan a `Router → Controller → Service → Repository → Prisma`.
+- [x] **H0-22 · Errores de dominio.** `server/src/domain/errors.js` exporta `ValidationError`, `NotFoundError` y `ConflictError` (sin códigos HTTP), y `errorHandler` los traduce a `400`, `404` y `409` con un mapa en constante. Así los services lanzan errores de dominio y no conocen Express.
 
 Criterios de aceptación:
 
@@ -191,7 +193,8 @@ Criterios de aceptación:
 - [ ] `make up` sigue arrancando y `/api/v1/health` responde.
 - [x] `/recepcion/` muestra el panel con los estilos de la marca.
 - [x] El README documenta `make db-seed` y las credenciales de demo.
-- [ ] Fuera de `repositories/` y del seed, ningún fichero importa `lib/prisma.js`.
+- [x] Fuera de `repositories/` y del seed, ningún fichero importa `lib/prisma.js`.
+- [x] Ningún service abre transacciones, importa `recordEvent` ni conoce Express (`request`, `response`, `httpError.js`).
 
 ### Iteración 1 · MVP (mar 8 – mié 9)
 
