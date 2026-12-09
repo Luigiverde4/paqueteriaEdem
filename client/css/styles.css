@@ -50,6 +50,19 @@ a:hover {
   text-decoration: underline;
 }
 
+/* foco visible solo al navegar con teclado */
+a:focus-visible,
+.button:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* sobre el azul oscuro el foco azul no se ve */
+.header a:focus-visible,
+.footer a:focus-visible {
+  outline-color: #fff;
+}
+
 img {
   max-width: 100%;
   display: block;
@@ -228,6 +241,16 @@ img {
   text-decoration: none;
 }
 
+.button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* que el hover no cambie el color si esta desactivado */
+.button:disabled:hover {
+  background: var(--color-primary);
+}
+
 .button--secondary {
   background: transparent;
   color: var(--color-primary);
@@ -337,6 +360,60 @@ img {
   opacity: 0.7;
   text-align: center;
   letter-spacing: 1px;
+}
+
+/* menu del panel de recepcion */
+.panel-nav {
+  background: var(--color-primary-soft);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.panel-nav__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+  list-style: none;
+  padding-top: 14px;
+  padding-bottom: 14px;
+}
+
+.panel-nav__link {
+  color: var(--color-navy);
+  font-weight: 600;
+}
+
+.panel-nav__link--active {
+  color: var(--color-primary);
+  text-decoration: underline;
+}
+
+/* tablas */
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #fff;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.table__heading {
+  text-align: left;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--color-text-muted);
+  background: var(--color-primary-soft);
+  padding: 12px 16px;
+}
+
+.table__cell {
+  padding: 12px 16px;
+  border-top: 1px solid var(--color-border);
+}
+
+.table__row:hover {
+  background: var(--color-primary-soft);
 }
 
 /* movil */

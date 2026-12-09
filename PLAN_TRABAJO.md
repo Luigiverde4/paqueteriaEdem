@@ -19,7 +19,7 @@ Este plan es también nuestro registro de avance: lo que está hecho se marca co
 
 - [x] `H0-A` Utilidades del backend (#10)
 - [ ] `H0-B` Datos de demo y `make db-seed`
-- [ ] `H0-C` `apiRequest`, panel de recepción y estilos que faltan (la marca y los estilos base ya están en #7)
+- [x] `H0-C` `apiRequest`, panel de recepción y estilos que faltan (la marca y los estilos base ya están en #7) (#11)
 
 **Iteración 1 · MVP**
 
@@ -169,15 +169,15 @@ Tareas del frontend:
 
 - [x] **H0-13 · Colores y tipografía de la marca.** Variables CSS con los colores y la tipografía de Marina de Empresas (`--color-primary`, `--color-navy`, `--font-base`…) al principio de `client/css/styles.css` (#7).
 - [x] **H0-14 · Estilos base.** En `client/css/styles.css`, con clases BEM: cabecera y pie comunes, `.container`, `.button` y `.button--secondary`, `.form__field`, `.form__label` e `.input`, `.card`, avisos `.alert--success`, `--warning` y `--error`, y `.visually-hidden` (#7).
-- [ ] **H0-15 · `apiRequest`.** `client/js/api.js` exporta `apiRequest(path, { method, body })`: antepone `/api/v1`, envía y recibe JSON, devuelve `null` en un `204` y, si la respuesta no es correcta, lanza un `Error` con el mensaje del servidor y la propiedad `status`.
-- [ ] **H0-16 · Panel de recepción.** Ahora `client/recepcion/index.html` es la maqueta del login (#7). Mover el formulario a `client/recepcion/login.html`, que usará `LOG-8`, y convertir `index.html` en el panel: la cabecera común, un `<nav>` con enlaces a Registrar paquete (`registro.html`), Entregar paquete (`recogida.html`) y Paquetes olvidados (`olvidados.html`), y un `<main>` vacío, donde irán la búsqueda y el listado en la Iteración 2. Mientras no haya login, `/recepcion/` lleva directamente al panel.
-- [ ] **H0-17 · Completar los estilos base.** Lo que falta en `styles.css` para las pantallas de recepción: tablas (`.table`), foco visible con `:focus-visible` en botones y enlaces (ahora solo lo tiene `.input`) y el estado desactivado de `.button`.
+- [x] **H0-15 · `apiRequest`.** `client/js/api.js` exporta `apiRequest(path, { method, body })`: antepone `/api/v1`, envía y recibe JSON, devuelve `null` en un `204` y, si la respuesta no es correcta, lanza un `Error` con el mensaje del servidor y la propiedad `status`.
+- [x] **H0-16 · Panel de recepción.** Ahora `client/recepcion/index.html` es la maqueta del login (#7). Mover el formulario a `client/recepcion/login.html`, que usará `LOG-8`, y convertir `index.html` en el panel: la cabecera común, un `<nav>` con enlaces a Registrar paquete (`registro.html`), Entregar paquete (`recogida.html`) y Paquetes olvidados (`olvidados.html`), y un `<main>` vacío, donde irán la búsqueda y el listado en la Iteración 2. Mientras no haya login, `/recepcion/` lleva directamente al panel.
+- [x] **H0-17 · Completar los estilos base.** Lo que falta en `styles.css` para las pantallas de recepción: tablas (`.table`), foco visible con `:focus-visible` en botones y enlaces (ahora solo lo tiene `.input`) y el estado desactivado de `.button`.
 
 Criterios de aceptación:
 
 - [ ] `make db-seed` deja la BBDD con los datos de demo, y repetirlo no duplica nada.
 - [ ] `make up` sigue arrancando y `/api/v1/health` responde.
-- [ ] `/recepcion/` muestra el panel con los estilos de la marca.
+- [x] `/recepcion/` muestra el panel con los estilos de la marca.
 - [ ] El README documenta `make db-seed` y las credenciales de demo.
 
 ### Iteración 1 · MVP (mar 8 – mié 9)

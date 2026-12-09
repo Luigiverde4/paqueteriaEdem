@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Recepción · Paquetería Marina de Empresas</title>
+    <title>Panel de recepción · Paquetería Marina de Empresas</title>
     <link rel="stylesheet" href="/css/styles.css" />
   </head>
   <body>
@@ -29,40 +29,31 @@
       </div>
     </header>
 
-    <main>
-      <section class="section">
-        <div class="container">
-          <!-- de momento solo maqueta, falta la parte de auth en el back -->
-          <div class="card card--narrow">
-            <h2 class="section__title">Acceso recepción</h2>
-            <form id="login-form" class="form">
-              <div class="form__field">
-                <label for="username" class="form__label">Usuario</label>
-                <input
-                  type="text"
-                  id="username"
-                  name="username"
-                  class="input"
-                  autocomplete="username"
-                  required
-                />
-              </div>
-              <div class="form__field">
-                <label for="password" class="form__label">Contraseña</label>
-                <input
-                  type="password"
-                  id="password"
-                  name="password"
-                  class="input"
-                  autocomplete="current-password"
-                  required
-                />
-              </div>
-              <button type="submit" class="button">Entrar</button>
-            </form>
-          </div>
-        </div>
-      </section>
+    <nav class="panel-nav" aria-label="Recepción">
+      <ul class="container panel-nav__list">
+        <li>
+          <a href="/recepcion/registro.html" class="panel-nav__link"
+            >Registrar paquete</a
+          >
+        </li>
+        <li>
+          <a href="/recepcion/recogida.html" class="panel-nav__link"
+            >Entregar paquete</a
+          >
+        </li>
+        <li>
+          <a href="/recepcion/olvidados.html" class="panel-nav__link"
+            >Paquetes olvidados</a
+          >
+        </li>
+      </ul>
+    </nav>
+
+    <!-- aqui iran la busqueda y el listado de paquetes (iteracion 2) -->
+    <main class="section">
+      <div class="container">
+        <h1 class="section__title">Panel de recepción</h1>
+      </div>
     </main>
 
     <footer class="footer">
