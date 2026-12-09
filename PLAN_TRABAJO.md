@@ -18,7 +18,7 @@ Este plan es también nuestro registro de avance: lo que está hecho se marca co
 **H0 · Base compartida**
 
 - [x] `H0-A` Utilidades del backend (#10)
-- [ ] `H0-B` Datos de demo y `make db-seed`
+- [x] `H0-B` Datos de demo y `make db-seed` (#9)
 - [x] `H0-C` `apiRequest`, panel de recepción y estilos que faltan (la marca y los estilos base ya están en #7) (#11)
 
 **Iteración 1 · MVP**
@@ -155,15 +155,15 @@ Tareas del backend:
 - [x] **H0-4 · Normalizar el código del paquete.** `server/src/utils/packageCode.js` define las constantes `PACKAGE_CODE_PREFIX = 'MDE'` y `PACKAGE_CODE_ALPHABET` (dígitos y letras sin `0`, `O`, `1`, `I` ni `L`) y exporta `normalizePackageCode(value)`: acepta `7K4P`, `mde-7k4p`, `MDE7K4P` o `MDE-7K4P` y devuelve `MDE-7K4P`, o `null` si no tiene un formato válido. El generador lo añade el hito de registro en este mismo fichero.
 - [x] **H0-5 · Respuesta del paquete.** `server/src/utils/packageResponse.js` exporta `toPackageResponse(packageRecord)`, que quita `signature` y añade `hasSignature`. Todos los endpoints devuelven el paquete con esta función, para que la firma nunca viaje en un JSON por descuido.
 - [x] **H0-6 · Guardar eventos.** `server/src/services/events.service.js` exporta `recordEvent({ transaction, packageId, staffId, type, details })`, que crea la fila en `PackageEvent` usando el cliente de la transacción que recibe. Así el cambio del paquete y su evento se guardan juntos o no se guarda ninguno.
-- [ ] **H0-7 · Hash de contraseñas.** `server/src/utils/password.js` exporta `hashPassword(password)` y `verifyPassword(password, storedHash)` con la librería `argon2` (variante argon2id, la recomendada por OWASP y la que se vio en clase). La sal y los parámetros van dentro del propio hash (`$argon2id$…`), que se guarda tal cual en `passwordHash`. Si el hash guardado no tiene un formato válido, `verifyPassword` devuelve `false` en vez de lanzar un error.
+- [x] **H0-7 · Hash de contraseñas.** `server/src/utils/password.js` exporta `hashPassword(password)` y `verifyPassword(password, storedHash)` con la librería `argon2` (variante argon2id, la recomendada por OWASP y la que se vio en clase). La sal y los parámetros van dentro del propio hash (`$argon2id$…`), que se guarda tal cual en `passwordHash`. Si el hash guardado no tiene un formato válido, `verifyPassword` devuelve `false` en vez de lanzar un error.
 - [x] **H0-8 · Middleware `requireStaff` provisional.** `server/src/middlewares/requireStaff.js` busca el primer `Staff` activo y lo deja en `request.staff`. Si no hay ninguno, responde `500` con un mensaje que pide ejecutar `make db-seed`. Lleva un comentario que explica que es temporal hasta el hito de login, que lo sustituye sin cambiar su interfaz.
 
 Tareas de datos de demo:
 
-- [ ] **H0-9 · Seed: empleado de demo.** `server/prisma/seed.js` crea con `upsert` por email un empleado de demo (por ejemplo, `recepcion@edem.es`) con la contraseña hasheada con `hashPassword`. El `upsert` permite ejecutar el seed varias veces sin duplicar.
-- [ ] **H0-10 · Seed: paquetes y eventos.** El mismo seed crea unos 8 paquetes con código fijo (`upsert` por `code`) y sus eventos: 4 `IN_STORAGE` (2 de ellos con más de 7 días, uno con un aviso `NOTIFIED`), 2 `DELIVERED` y 1 `RETURNED`, con transportistas y ubicaciones variados y al menos dos con número de seguimiento conocido para probar la consulta pública.
-- [ ] **H0-11 · Comando `make db-seed`.** Añadir `migrations.seed: 'node prisma/seed.js'` en `server/prisma.config.js`, el script `"db:seed": "prisma db seed"` en `server/package.json` y el objetivo `db-seed` en el `Makefile` (una simple llamada a `npm --prefix server run db:seed`). Probarlo en PowerShell además de en Git Bash.
-- [ ] **H0-12 · Documentar el seed.** Añadir `make db-seed` a la tabla de comandos del README y una línea en «Base de datos» con cuándo ejecutarlo y las credenciales de demo.
+- [x] **H0-9 · Seed: empleado de demo.** `server/prisma/seed.js` crea con `upsert` por email un empleado de demo (por ejemplo, `recepcion@edem.es`) con la contraseña hasheada con `hashPassword`. El `upsert` permite ejecutar el seed varias veces sin duplicar.
+- [x] **H0-10 · Seed: paquetes y eventos.** El mismo seed crea unos 8 paquetes con código fijo (`upsert` por `code`) y sus eventos: 4 `IN_STORAGE` (2 de ellos con más de 7 días, uno con un aviso `NOTIFIED`), 2 `DELIVERED` y 1 `RETURNED`, con transportistas y ubicaciones variados y al menos dos con número de seguimiento conocido para probar la consulta pública.
+- [x] **H0-11 · Comando `make db-seed`.** Añadir `migrations.seed: 'node prisma/seed.js'` en `server/prisma.config.js`, el script `"db:seed": "prisma db seed"` en `server/package.json` y el objetivo `db-seed` en el `Makefile` (una simple llamada a `npm --prefix server run db:seed`). Probarlo en PowerShell además de en Git Bash.
+- [x] **H0-12 · Documentar el seed.** Añadir `make db-seed` a la tabla de comandos del README y una línea en «Base de datos» con cuándo ejecutarlo y las credenciales de demo.
 
 Tareas del frontend:
 
@@ -178,7 +178,7 @@ Criterios de aceptación:
 - [ ] `make db-seed` deja la BBDD con los datos de demo, y repetirlo no duplica nada.
 - [ ] `make up` sigue arrancando y `/api/v1/health` responde.
 - [x] `/recepcion/` muestra el panel con los estilos de la marca.
-- [ ] El README documenta `make db-seed` y las credenciales de demo.
+- [x] El README documenta `make db-seed` y las credenciales de demo.
 
 ### Iteración 1 · MVP (mar 8 – mié 9)
 
