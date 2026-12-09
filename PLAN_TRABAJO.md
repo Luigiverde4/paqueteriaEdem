@@ -20,6 +20,7 @@ Este plan es también nuestro registro de avance: lo que está hecho se marca co
 - [x] `H0-A` Utilidades del backend (#10)
 - [x] `H0-B` Datos de demo y `make db-seed` (#9)
 - [x] `H0-C` `apiRequest`, panel de recepción y estilos que faltan (la marca y los estilos base ya están en #7) (#11)
+- [ ] `H0-D` Capa de repositorio (se nos olvidó al planificar; se añade después)
 
 **Iteración 1 · MVP**
 
@@ -85,6 +86,7 @@ Se cumple en cada PR, así que aquí no se marca: se comprueba al revisar, junto
 - Cumple todos los criterios de aceptación del hito, y están marcados en este plan.
 - Probado en local con `make up` sobre una BBDD cargada con `make db-seed`.
 - Toda acción sobre un paquete guarda su evento (quién, cuándo y qué) en la misma transacción que el cambio.
+- Las consultas a la BBDD están en un repositorio: ningún service, controller ni middleware importa `prisma`.
 - Los datos de entrada se validan en el servidor y los errores devuelven el código HTTP correcto.
 - Textos visibles en español y HTML semántico y accesible (`<label>`, `<button>`, foco visible).
 - `make format-check` pasa.
@@ -93,7 +95,8 @@ Se cumple en cada PR, así que aquí no se marca: se comprueba al revisar, junto
 
 ### Reglas para no pisarnos
 
-- **Cada hito tiene sus propios ficheros.** En el backend, un router, un controller y un service por hito (`Router → Controller → Service → Prisma`), montados con una línea en `server/src/routes/index.js`. En el frontend, una página y su JS por pantalla. Los conflictos se quedan en esa línea de `routes/index.js`.
+- **Cada hito tiene sus propios ficheros.** En el backend, un router, un controller, un service y un repositorio por hito (`Router → Controller → Service → Repository → Prisma`), con el router montado con una línea en `server/src/routes/index.js`. En el frontend, una página y su JS por pantalla. Los conflictos se quedan en esa línea de `routes/index.js`.
+- **Las consultas van en el repositorio.** Aunque una tarea diga «el service busca…» o «en una transacción, `updateMany`…», el service decide qué hacer (validar, elegir el código HTTP, abrir la transacción con `runInTransaction`) y la consulta de Prisma va en una función del repositorio. Lo que necesitan varios hitos (`findPackageByCode`) está en `packages.repository.js` (`H0-20`); lo propio de un hito, en su repositorio.
 - **El esquema de Prisma no se toca** salvo acuerdo en el grupo. Si hace falta un cambio, va en una PR pequeña aparte que se mergea primero; después todos hacen `git pull` y `make db-migrate`. Dos migraciones en ramas distintas acaban en conflicto.
 - Si tienes que cambiar un fichero compartido (los de H0), avisa en el grupo y hazlo en un commit pequeño y separado.
 - **Estilos:** todo usa `client/css/styles.css` con clases BEM (`bloque__elemento--modificador`, como `.header__nav-link--active`). Los estilos propios de una pantalla van en su propio CSS (por ejemplo, `label.css`) y lo común, en `styles.css`.
@@ -138,18 +141,20 @@ Notas:
 
 Es el único hito del que dependen todos. Para hacerlo en paralelo se divide en **tres bloques, cada uno con su rama y su PR**, que tocan ficheros distintos:
 
-| Bloque                        | Tareas              | Rama                  | PR                                                         |
-| ----------------------------- | ------------------- | --------------------- | ---------------------------------------------------------- |
-| **A** · Utilidades de backend | H0-1 a H0-6 y H0-8  | `feat/api-base`       | `feat(api): añadir las utilidades compartidas del backend` |
-| **B** · Datos de demo         | H0-7 y H0-9 a H0-12 | `feat/datos-demo`     | `feat(db): añadir datos de demo y make db-seed`            |
-| **C** · Frontend              | H0-15 a H0-17       | `feat/base-recepcion` | `feat(front): añadir apiRequest y el panel de recepción`   |
+| Bloque                        | Tareas              | Rama                    | PR                                                         |
+| ----------------------------- | ------------------- | ----------------------- | ---------------------------------------------------------- |
+| **A** · Utilidades de backend | H0-1 a H0-6 y H0-8  | `feat/api-base`         | `feat(api): añadir las utilidades compartidas del backend` |
+| **B** · Datos de demo         | H0-7 y H0-9 a H0-12 | `feat/datos-demo`       | `feat(db): añadir datos de demo y make db-seed`            |
+| **C** · Frontend              | H0-15 a H0-17       | `feat/base-recepcion`   | `feat(front): añadir apiRequest y el panel de recepción`   |
+| **D** · Capa de repositorio   | H0-18 a H0-21       | `refactor/repositorios` | `refactor(api): añadir la capa de repositorio`             |
 
 - **Única dependencia:** el seed de B importa el cliente de Prisma de A (`H0-1`). A lo sube lo primero; mientras tanto, B empieza por `H0-7` y `H0-11`, que no lo necesitan. Para probar `requireStaff` (`H0-8`) antes de que esté el seed, se puede crear un empleado a mano con `make db-studio`.
 - **Orden de merge:** A, después B; C cuando esté lista, porque no depende de nadie.
+- **Bloque D, añadido después.** La capa de repositorio se nos olvidó al planificar y entra con A, B y C ya en `main`. Es corta y conviene mergearla antes que las PRs de la Iteración 1. Para no bloquear a nadie mientras tanto, cada hito puede crear ya su repositorio importando `prisma` de `lib/prisma.js`; cuando D esté en `main`, se cambian los imports de `recordEvent` y se usa `runInTransaction`.
 
 Tareas del backend:
 
-- [x] **H0-1 · Cliente de Prisma compartido.** `server/src/lib/prisma.js` crea y exporta una única instancia de `PrismaClient` con el adaptador `@prisma/adapter-pg` (ya está en las dependencias) y la `DATABASE_URL` del entorno. Todos los services la importan de aquí: crear un cliente por fichero abre conexiones de más.
+- [x] **H0-1 · Cliente de Prisma compartido.** `server/src/lib/prisma.js` crea y exporta una única instancia de `PrismaClient` con el adaptador `@prisma/adapter-pg` (ya está en las dependencias) y la `DATABASE_URL` del entorno. Todos los repositorios la importan de aquí (`H0-18`): crear un cliente por fichero abre conexiones de más.
 - [x] **H0-2 · Errores HTTP.** `server/src/utils/httpError.js` exporta `createHttpError(status, message)`, que devuelve un `Error` con la propiedad `status`. `errorHandler` ya lo traduce a `{ "error": mensaje }`, así que los services solo tienen que lanzarlo. Las constantes de estado (`HTTP_BAD_REQUEST`, `HTTP_NOT_FOUND`, `HTTP_CONFLICT`, `HTTP_PAYLOAD_TOO_LARGE`…) van en el mismo fichero. Además, en `errorHandler`, traducir los errores de `express.json` que hoy salen en inglés: JSON mal formado (`400`, «El cuerpo de la petición no es un JSON válido») y cuerpo demasiado grande (`413`, «La petición es demasiado grande»).
 - [x] **H0-3 · Normalizar el número de seguimiento.** `server/src/utils/normalize.js` exporta `normalizeTrackingNumber(value)`: quita espacios y guiones, pasa a mayúsculas y devuelve `null` si queda vacío. Se usa al guardar y al consultar, para que `1z 999-aa1` y `1Z999AA1` sean el mismo.
 - [x] **H0-4 · Normalizar el código del paquete.** `server/src/utils/packageCode.js` define las constantes `PACKAGE_CODE_PREFIX = 'MDE'` y `PACKAGE_CODE_ALPHABET` (dígitos y letras sin `0`, `O`, `1`, `I` ni `L`) y exporta `normalizePackageCode(value)`: acepta `7K4P`, `mde-7k4p`, `MDE7K4P` o `MDE-7K4P` y devuelve `MDE-7K4P`, o `null` si no tiene un formato válido. El generador lo añade el hito de registro en este mismo fichero.
@@ -173,12 +178,20 @@ Tareas del frontend:
 - [x] **H0-16 · Panel de recepción.** Ahora `client/recepcion/index.html` es la maqueta del login (#7). Mover el formulario a `client/recepcion/login.html`, que usará `LOG-8`, y convertir `index.html` en el panel: la cabecera común, un `<nav>` con enlaces a Registrar paquete (`registro.html`), Entregar paquete (`recogida.html`) y Paquetes olvidados (`olvidados.html`), y un `<main>` vacío, donde irán la búsqueda y el listado en la Iteración 2. Mientras no haya login, `/recepcion/` lleva directamente al panel.
 - [x] **H0-17 · Completar los estilos base.** Lo que falta en `styles.css` para las pantallas de recepción: tablas (`.table`), foco visible con `:focus-visible` en botones y enlaces (ahora solo lo tiene `.input`) y el estado desactivado de `.button`.
 
+Tareas de la capa de repositorio:
+
+- [ ] **H0-18 · Carpeta de repositorios y transacciones.** `server/src/repositories/` es la única carpeta que importa `prisma` de `lib/prisma.js` (el seed, que es un script aparte, también puede). `repositories/transaction.js` exporta `runInTransaction(callback)`, que envuelve `prisma.$transaction` y pasa al callback el cliente de la transacción: así un service abre una transacción sin importar Prisma. Cada función de un repositorio recibe como último parámetro opcional el cliente (`client = prisma`), para poder usarla dentro o fuera de una transacción.
+- [ ] **H0-19 · Mover `recordEvent`.** Pasarlo tal cual, con la misma firma, de `services/events.service.js` a `repositories/events.repository.js` y borrar el service, que no tiene lógica propia. Sigue exigiendo el cliente de la transacción, porque un evento nunca se guarda suelto.
+- [ ] **H0-20 · Repositorios compartidos.** `repositories/packages.repository.js` con `findPackageByCode(code, client)`, que usan el registro, la recogida, la ficha y los olvidados para responder `404` o `409`. `repositories/staff.repository.js` con `findFirstActiveStaff()`, y `requireStaff` lo usa en vez de llamar a Prisma; el login añadirá aquí sus búsquedas.
+- [ ] **H0-21 · Documentar la capa.** En el README, el diagrama de la arquitectura, la estructura de carpetas (`repositories/`, «Consultas a la BBDD con Prisma») y la frase de las capas pasan a `Router → Controller → Service → Repository → Prisma`.
+
 Criterios de aceptación:
 
 - [ ] `make db-seed` deja la BBDD con los datos de demo, y repetirlo no duplica nada.
 - [ ] `make up` sigue arrancando y `/api/v1/health` responde.
 - [x] `/recepcion/` muestra el panel con los estilos de la marca.
 - [x] El README documenta `make db-seed` y las credenciales de demo.
+- [ ] Fuera de `repositories/` y del seed, ningún fichero importa `lib/prisma.js`.
 
 ### Iteración 1 · MVP (mar 8 – mié 9)
 
@@ -188,7 +201,7 @@ Criterios de aceptación:
 
 - **Rama:** `feat/registro-recepcion` · **PR:** `feat(recepcion): registrar paquetes e imprimir su etiqueta`
 
-Ficheros propios: `packages.routes.js`, `packages.controller.js`, `packages.service.js`, `client/recepcion/registro.html`, `client/js/register.js`, `client/js/label.js`, `client/css/label.css`.
+Ficheros propios: `packages.routes.js`, `packages.controller.js`, `packages.service.js`, `packages.repository.js`, `client/recepcion/registro.html`, `client/js/register.js`, `client/js/label.js`, `client/css/label.css`.
 
 Tareas del backend:
 
@@ -219,7 +232,7 @@ Criterios de aceptación:
 
 - **Rama:** `feat/consulta-publica` · **PR:** `feat(front): consultar un paquete por número de seguimiento`
 
-Ficheros propios: `tracking.routes.js`, `tracking.controller.js`, `tracking.service.js`, `client/index.html`, `client/js/track.js`. La página y sus estilos ya están hechos (#7); falta el backend y conectar `track.js`, que de momento usa datos de prueba.
+Ficheros propios: `tracking.routes.js`, `tracking.controller.js`, `tracking.service.js`, `tracking.repository.js`, `client/index.html`, `client/js/track.js`. La página y sus estilos ya están hechos (#7); falta el backend y conectar `track.js`, que de momento usa datos de prueba.
 
 Tareas del backend:
 
@@ -247,7 +260,7 @@ Criterios de aceptación:
 
 - **Rama:** `feat/recogida-firma` · **PR:** `feat(recogida): registrar la recogida con la firma del destinatario`
 
-Ficheros propios: `pickup.routes.js`, `pickup.controller.js`, `pickup.service.js`, `client/recepcion/recogida.html`, `client/js/pickup.js`, `client/js/signaturePad.js`.
+Ficheros propios: `pickup.routes.js`, `pickup.controller.js`, `pickup.service.js`, `pickup.repository.js`, `client/recepcion/recogida.html`, `client/js/pickup.js`, `client/js/signaturePad.js`.
 
 Tareas del backend:
 
@@ -288,7 +301,7 @@ Criterios de aceptación:
 
 - **Rama:** `feat/busqueda-paquetes` · **PR:** `feat(recepcion): buscar paquetes en el panel`
 
-Ficheros propios: `search.routes.js`, `search.controller.js`, `search.service.js`, el `<main>` de `client/recepcion/index.html`, `client/js/search.js`.
+Ficheros propios: `search.routes.js`, `search.controller.js`, `search.service.js`, `search.repository.js`, el `<main>` de `client/recepcion/index.html`, `client/js/search.js`.
 
 Tareas del backend:
 
@@ -315,7 +328,7 @@ Criterios de aceptación:
 - **Rama:** `feat/ficha-paquete` · **PR:** `feat(recepcion): ver la ficha y el historial de un paquete`
 - **Usa:** `GET /packages/:code` de la Iteración 1.
 
-Ficheros propios: `location.routes.js`, `location.controller.js`, `location.service.js`, `client/recepcion/paquete.html`, `client/js/packageDetail.js`.
+Ficheros propios: `location.routes.js`, `location.controller.js`, `location.service.js`, `location.repository.js`, `client/recepcion/paquete.html`, `client/js/packageDetail.js`.
 
 Tareas del backend:
 
@@ -343,7 +356,7 @@ Criterios de aceptación:
 
 - **Rama:** `feat/paquetes-olvidados` · **PR:** `feat(notificaciones): listar paquetes olvidados y registrar avisos`
 
-Ficheros propios: `followUp.routes.js`, `followUp.controller.js`, `followUp.service.js`, `client/recepcion/olvidados.html`, `client/js/forgotten.js`.
+Ficheros propios: `followUp.routes.js`, `followUp.controller.js`, `followUp.service.js`, `followUp.repository.js`, `client/recepcion/olvidados.html`, `client/js/forgotten.js`.
 
 Tareas del backend:
 
@@ -389,7 +402,7 @@ Antes del punto de control, quien vaya a enseñar la demo recorre el guion en su
 
 - **Rama:** `feat/login-recepcion` · **PR:** `feat(auth): iniciar sesión en el panel de recepción`
 
-Ficheros propios: `auth.routes.js`, `auth.controller.js`, `auth.service.js`, `server/src/utils/session.js`, `client/recepcion/login.html`, `client/js/login.js`, y el cambio de `requireStaff.js`.
+Ficheros propios: `auth.routes.js`, `auth.controller.js`, `auth.service.js`, las búsquedas nuevas de `staff.repository.js`, `server/src/utils/session.js`, `client/recepcion/login.html`, `client/js/login.js`, y el cambio de `requireStaff.js`.
 
 Tareas del backend:
 
