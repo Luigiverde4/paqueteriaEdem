@@ -41,6 +41,14 @@ function resetFormKeeping(fieldNames) {
   }
 }
 
+// Si el registro siguiente falla, la etiqueta anterior no debe seguir a mano: se
+// podría imprimir y pegar en el paquete que no es.
+function hideLabel() {
+  labelPackageCode = null;
+  labelSection.hidden = true;
+  labelPreview.replaceChildren();
+}
+
 function showLabel(packageData) {
   labelPackageCode = packageData.code;
   labelPreview.replaceChildren(renderLabel(packageData));
@@ -63,6 +71,7 @@ async function markLabelPrinted(code) {
 form.addEventListener('submit', async event => {
   event.preventDefault();
   hideMessage(registerError);
+  hideLabel();
   submitButton.disabled = true;
 
   try {
