@@ -1,7 +1,9 @@
 import jwt from 'jsonwebtoken';
 import { IS_PRODUCTION, SESSION_SECRET } from '../config.js';
 
-export const SESSION_COOKIE_NAME = 'session';
+// Nombre propio y no «session»: las cookies no se separan por puerto, y otra app
+// en localhost con una cookie «session» haría que leyéramos la suya.
+export const SESSION_COOKIE_NAME = 'paqueteria_session';
 
 // Un turno de recepción: no hace falta volver a entrar a mitad de la jornada.
 const SESSION_DURATION_SECONDS = 12 * 60 * 60;
