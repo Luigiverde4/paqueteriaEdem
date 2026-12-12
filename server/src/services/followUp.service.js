@@ -6,6 +6,7 @@ import {
 import {
   createNotificationEvent,
   findForgottenPackages,
+  markPackageReturned,
 } from '../repositories/followUp.repository.js';
 import { findPackageByCode } from '../repositories/packages.repository.js';
 import { normalizePackageCode } from '../utils/packageCode.js';
@@ -23,6 +24,7 @@ const NOTIFICATION_CHANNELS = [
   'in_person',
   'other',
 ];
+const RETURN_REASON_MAX_LENGTH = 200;
 
 const PACKAGE_NOT_FOUND_MESSAGE = 'No existe ningún paquete con ese código';
 const PACKAGE_NOT_IN_STORAGE_MESSAGE = 'El paquete ya no está en almacén';
@@ -95,4 +97,33 @@ export async function notifyRecipient(rawCode, channel, staffId) {
     throw await getUnavailablePackageError(code);
   }
   return notificationEvent;
+}
+
+// El motivo es opcional: si llega vacío o solo con espacios se guarda null.
+function parseReturnReason(rawReason) {
+  if (rawReason === undefined || rawReason === null) {
+    return null;
+  }
+  if (typeof rawReason !== 'string') {
+    throw new ValidationError('El motivo tiene que ser un texto');
+  }
+
+  const reason = rawReason.trim();
+  if (reason.length > RETURN_REASON_MAX_LENGTH) {
+    throw new ValidationError(
+      `El motivo no puede tener más de ${RETURN_REASON_MAX_LENGTH} caracteres`,
+    );
+  }
+  return reason === '' ? null : reason;
+}
+
+export async function returnPackage(rawCode, rawReason, staffId) {
+  const code = parsePackageCode(rawCode);
+  const reason = parseReturnReason(rawReason);
+
+  const returnedPackage = await markPackageReturned(code, reason, staffId);
+  if (!returnedPackage) {
+    throw await getUnavailablePackageError(code);
+  }
+  return returnedPackage;
 }

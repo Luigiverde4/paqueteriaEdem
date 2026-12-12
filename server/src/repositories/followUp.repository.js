@@ -50,3 +50,30 @@ export function createNotificationEvent(code, channel, staffId) {
     return { id, type, createdAt, staffName: staff.name, details };
   });
 }
+
+// Filtrar por estado en el propio update evita que dos personas actúen a la vez
+// sobre el mismo paquete: solo una de las dos cambia la fila. Devuelve null si no
+// existe o ya no está en almacén.
+export function markPackageReturned(code, reason, staffId) {
+  return prisma.$transaction(async transaction => {
+    const { count } = await transaction.package.updateMany({
+      where: { code, status: 'IN_STORAGE' },
+      data: { status: 'RETURNED' },
+    });
+    if (count === 0) {
+      return null;
+    }
+
+    const returnedPackage = await transaction.package.findUnique({
+      where: { code },
+    });
+    await recordEvent({
+      transaction,
+      packageId: returnedPackage.id,
+      staffId,
+      type: 'RETURNED',
+      details: { reason },
+    });
+    return returnedPackage;
+  });
+}

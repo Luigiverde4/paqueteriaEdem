@@ -1,5 +1,9 @@
 import { Router } from 'express';
-import { listForgotten, notify } from '../controllers/followUp.controller.js';
+import {
+  listForgotten,
+  notify,
+  returnToCarrier,
+} from '../controllers/followUp.controller.js';
 
 // El listado va en su propia ruta y no en /packages/forgotten para que no lo
 // capture GET /packages/:code según el orden en que se monten los routers.
@@ -11,3 +15,4 @@ forgottenPackagesRouter.get('/', listForgotten);
 export const packageFollowUpRouter = Router();
 
 packageFollowUpRouter.post('/:code/notifications', notify);
+packageFollowUpRouter.post('/:code/return', returnToCarrier);
