@@ -1,6 +1,7 @@
 import {
   ConflictError,
   NotFoundError,
+  UnauthorizedError,
   ValidationError,
 } from '../domain/errors.js';
 import {
@@ -8,6 +9,7 @@ import {
   HTTP_CONFLICT,
   HTTP_INTERNAL_SERVER_ERROR,
   HTTP_NOT_FOUND,
+  HTTP_UNAUTHORIZED,
 } from '../utils/httpError.js';
 
 // Único sitio donde los errores de dominio se convierten en HTTP: así los services
@@ -16,6 +18,7 @@ const DOMAIN_ERROR_STATUSES = new Map([
   [ValidationError, HTTP_BAD_REQUEST],
   [NotFoundError, HTTP_NOT_FOUND],
   [ConflictError, HTTP_CONFLICT],
+  [UnauthorizedError, HTTP_UNAUTHORIZED],
 ]);
 
 // express.json responde a estos errores con mensajes en inglés y con detalles del
