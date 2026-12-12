@@ -32,7 +32,7 @@ Este plan es también nuestro registro de avance: lo que está hecho se marca co
 **Iteración 2 · Control del almacén**
 
 - [ ] `BUS` Búsqueda y listado
-- [ ] `FIC` Ficha e historial del paquete
+- [x] `FIC` Ficha e historial del paquete (#20)
 - [ ] `OLV` Paquetes olvidados, avisos y devolución
 - [ ] `PC` Punto de control del 11 de diciembre superado
 
@@ -335,25 +335,25 @@ Ficheros propios: `location.routes.js`, `location.controller.js`, `location.serv
 
 Tareas del backend:
 
-- [ ] **FIC-1 · Cambiar la ubicación.** `changeLocation(code, location, staffId)`, en el service, valida la nueva ubicación (obligatoria, longitud máxima) y llama al repositorio. La función del repositorio, en una transacción, lee el paquete solo si está `IN_STORAGE` (si no, devuelve `null`); si la ubicación es la misma, lo devuelve sin cambiar nada ni guardar evento, y si no, actualiza `location` y guarda `LOCATION_CHANGED` con `details: { from, to }`. Ante `null`, el service usa `findPackageByCode` para lanzar `NotFoundError` o `ConflictError`.
-- [ ] **FIC-2 · Endpoint `PATCH /packages/:code/location`.** En el router de este hito, montado bajo `/packages` con `requireStaff`. Responde `200` con el paquete actualizado.
+- [x] **FIC-1 · Cambiar la ubicación.** `changeLocation(code, location, staffId)`, en el service, valida la nueva ubicación (obligatoria, longitud máxima) y llama al repositorio. La función del repositorio, en una transacción, lee el paquete solo si está `IN_STORAGE` (si no, devuelve `null`); si la ubicación es la misma, lo devuelve sin cambiar nada ni guardar evento, y si no, actualiza `location` y guarda `LOCATION_CHANGED` con `details: { from, to }`. Ante `null`, el service usa `findPackageByCode` para lanzar `NotFoundError` o `ConflictError`.
+- [x] **FIC-2 · Endpoint `PATCH /packages/:code/location`.** En el router de este hito, montado bajo `/packages` con `requireStaff`. Responde `200` con el paquete actualizado.
 
 Tareas del frontend:
 
-- [ ] **FIC-3 · Cargar la ficha.** `client/recepcion/paquete.html` lee `?code=` con `URLSearchParams` y llama a `GET /packages/:code`. Si no existe, muestra «No existe ningún paquete con ese código» y un enlace al buscador.
-- [ ] **FIC-4 · Datos del paquete.** Un `<dl>` con código, estado, destinatario, empresa, transportista, número de seguimiento, descripción, ubicación, fecha de llegada y, si se entregó, quién lo recogió y cuándo.
-- [ ] **FIC-5 · Línea de tiempo.** Una `<ol>` con un `<template>` por evento: tipo en español (Recibido, Cambio de ubicación, Aviso, Entregado, Devuelto), fecha y hora, empleado y los detalles legibles («De A-3 a B-1», «Aviso por WhatsApp», «Recogido por Ana Pérez»).
-- [ ] **FIC-6 · Cambio de ubicación.** Solo si está `IN_STORAGE`: un formulario con la ubicación actual rellena y el botón **Guardar ubicación**. Al guardar, se recarga la ficha para que aparezca el evento nuevo.
-- [ ] **FIC-7 · Firma.** Si `hasSignature`, se muestra con `<img src="/api/v1/packages/:code/signature">` y un `alt` con el nombre de quien recogió.
-- [ ] **FIC-8 · Reimprimir la etiqueta.** El botón **Reimprimir etiqueta** reutiliza `renderLabel` y los estilos de impresión del hito de registro y, al imprimir, llama a `label-printed`.
-- [ ] **FIC-9 · Entregar desde la ficha.** El botón **Entregar** lleva a `recogida.html?code=…` y solo aparece si el paquete está `IN_STORAGE`.
+- [x] **FIC-3 · Cargar la ficha.** `client/recepcion/paquete.html` lee `?code=` con `URLSearchParams` y llama a `GET /packages/:code`. Si no existe, muestra «No existe ningún paquete con ese código» y un enlace al buscador.
+- [x] **FIC-4 · Datos del paquete.** Un `<dl>` con código, estado, destinatario, empresa, transportista, número de seguimiento, descripción, ubicación, fecha de llegada y, si se entregó, quién lo recogió y cuándo.
+- [x] **FIC-5 · Línea de tiempo.** Una `<ol>` con un `<template>` por evento: tipo en español (Recibido, Cambio de ubicación, Aviso, Entregado, Devuelto), fecha y hora, empleado y los detalles legibles («De A-3 a B-1», «Aviso por WhatsApp», «Recogido por Ana Pérez»).
+- [x] **FIC-6 · Cambio de ubicación.** Solo si está `IN_STORAGE`: un formulario con la ubicación actual rellena y el botón **Guardar ubicación**. Al guardar, se recarga la ficha para que aparezca el evento nuevo.
+- [x] **FIC-7 · Firma.** Si `hasSignature`, se muestra con `<img src="/api/v1/packages/:code/signature">` y un `alt` con el nombre de quien recogió.
+- [x] **FIC-8 · Reimprimir la etiqueta.** El botón **Reimprimir etiqueta** reutiliza `renderLabel` y los estilos de impresión del hito de registro y, al imprimir, llama a `label-printed`.
+- [x] **FIC-9 · Entregar desde la ficha.** El botón **Entregar** lleva a `recogida.html?code=…` y solo aparece si el paquete está `IN_STORAGE`.
 
 Criterios de aceptación:
 
-- [ ] La ficha de cualquier paquete del seed muestra sus datos y todos sus eventos en orden, con quién y cuándo.
-- [ ] Cambiar la ubicación guarda `LOCATION_CHANGED` con la anterior y la nueva, y aparece en la línea de tiempo.
-- [ ] Un paquete entregado muestra su firma y no deja cambiar la ubicación ni entregarlo.
-- [ ] La etiqueta reimpresa es igual que la del registro.
+- [x] La ficha de cualquier paquete del seed muestra sus datos y todos sus eventos en orden, con quién y cuándo.
+- [x] Cambiar la ubicación guarda `LOCATION_CHANGED` con la anterior y la nueva, y aparece en la línea de tiempo.
+- [x] Un paquete entregado muestra su firma y no deja cambiar la ubicación ni entregarlo.
+- [x] La etiqueta reimpresa es igual que la del registro.
 
 #### Paquetes olvidados, avisos y devolución
 

@@ -1,4 +1,5 @@
-const API_BASE_URL = '/api/v1';
+// Se exporta para las URL que no pasan por fetch, como el src de una imagen.
+export const API_BASE_URL = '/api/v1';
 const NETWORK_ERROR_STATUS = 0;
 const NETWORK_ERROR_MESSAGE = 'No se ha podido conectar con el servidor';
 const UNEXPECTED_ERROR_MESSAGE = 'Ha ocurrido un error inesperado';

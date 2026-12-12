@@ -1,4 +1,5 @@
 import { apiRequest } from './api.js';
+import { NOTIFICATION_CHANNEL_LABELS } from './notificationChannels.js';
 import { showToast } from './toast.js';
 
 const LAST_NOTIFIED_FORMATTER = new Intl.DateTimeFormat('es-ES', {
@@ -13,15 +14,6 @@ const LOADING_TEXT = 'Cargando…';
 const NO_FORGOTTEN_PACKAGES_TEXT = 'No hay paquetes olvidados con ese plazo';
 // espera tras teclear el plazo, para no pedir el listado con cada dígito
 const FILTER_DEBOUNCE_MS = 300;
-
-// las claves son los canales que acepta la API; los textos, lo que ve recepción
-const NOTIFICATION_CHANNEL_LABELS = {
-  whatsapp: 'WhatsApp',
-  email: 'Email',
-  phone: 'Teléfono',
-  in_person: 'En persona',
-  other: 'Otro',
-};
 
 const filterForm = document.getElementById('forgotten-form');
 const daysInput = document.getElementById('forgotten-days');

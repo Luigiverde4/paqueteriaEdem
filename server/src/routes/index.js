@@ -4,6 +4,7 @@ import {
   forgottenPackagesRouter,
   packageFollowUpRouter,
 } from './followUp.routes.js';
+import { locationRouter } from './location.routes.js';
 import { packagesRouter } from './packages.routes.js';
 import { pickupRouter } from './pickup.routes.js';
 
@@ -22,4 +23,5 @@ apiRouter.use(
   pickupRouter,
   packagesRouter,
   packageFollowUpRouter,
+  locationRouter,
 );

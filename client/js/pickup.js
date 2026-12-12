@@ -37,6 +37,14 @@ function showMessage(text, variant) {
   message.hidden = false;
 }
 
+// Tras entregar, enlace a la ficha para ver la firma y el historial.
+function appendDetailLink(code) {
+  const detailLink = document.createElement('a');
+  detailLink.href = `/recepcion/paquete.html?${new URLSearchParams({ code })}`;
+  detailLink.textContent = 'Ver ficha';
+  message.append(' ', detailLink);
+}
+
 function hideMessage() {
   message.hidden = true;
 }
@@ -143,6 +151,7 @@ async function confirmPickup() {
       `Paquete ${deliveredPackage.code} entregado a ${deliveredPackage.pickedUpByName} el ${dateTimeFormatter.format(new Date(deliveredPackage.deliveredAt))}.`,
       'success',
     );
+    appendDetailLink(deliveredPackage.code);
   } catch (error) {
     if (error.status === HTTP_CONFLICT) {
       // Otra persona lo ha entregado o devuelto mientras tanto.
