@@ -55,7 +55,9 @@
 
     <main class="section">
       <div class="container">
-        <h1 class="section__title">Paquetes olvidados</h1>
+        <h1 class="section__title" id="forgotten-title" tabindex="-1">
+          Paquetes olvidados
+        </h1>
         <p class="forgotten__intro">
           Paquetes que siguen en almacén después del plazo que elijas, los más
           antiguos primero. Desde aquí puedes dejar constancia de cada aviso al
@@ -124,6 +126,14 @@
                   Avisar
                   <span class="visually-hidden" data-field="actionCode"></span>
                 </button>
+                <button
+                  type="button"
+                  class="button button--secondary forgotten__action"
+                  data-action="return"
+                >
+                  Devolver
+                  <span class="visually-hidden" data-field="actionCode"></span>
+                </button>
               </div>
             </td>
           </tr>
@@ -157,6 +167,46 @@
                 Cancelar
               </button>
               <button type="submit" class="button">Registrar aviso</button>
+            </div>
+          </form>
+        </dialog>
+
+        <dialog
+          id="return-dialog"
+          class="forgotten__dialog"
+          aria-labelledby="return-title"
+        >
+          <form id="return-form">
+            <h2 id="return-title" class="card__title">
+              ¿Devolver el paquete <span data-field="dialogCode"></span> al
+              transportista?
+            </h2>
+            <p
+              class="alert alert--error forgotten__dialog-error"
+              id="return-error"
+              role="alert"
+              hidden
+            ></p>
+            <div class="form__field">
+              <label class="form__label" for="return-reason">Motivo</label>
+              <input
+                class="input"
+                id="return-reason"
+                name="reason"
+                type="text"
+                maxlength="200"
+                autocomplete="off"
+              />
+            </div>
+            <div class="forgotten__dialog-actions">
+              <button
+                type="button"
+                class="button button--secondary"
+                data-action="close-dialog"
+              >
+                Cancelar
+              </button>
+              <button type="submit" class="button">Devolver paquete</button>
             </div>
           </form>
         </dialog>

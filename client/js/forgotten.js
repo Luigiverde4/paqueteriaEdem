@@ -30,9 +30,12 @@ const rowTemplate = document.getElementById('forgotten-row-template');
 const notifyDialog = document.getElementById('notify-dialog');
 const notifyForm = document.getElementById('notify-form');
 const notifyChannels = document.getElementById('notify-channels');
+const returnDialog = document.getElementById('return-dialog');
+const returnForm = document.getElementById('return-form');
+const pageTitle = document.getElementById('forgotten-title');
 
 // cada botón de una fila abre su diálogo
-const ROW_ACTION_DIALOGS = { notify: notifyDialog };
+const ROW_ACTION_DIALOGS = { notify: notifyDialog, return: returnDialog };
 
 // fila sobre la que se ha abierto el diálogo, para actualizarla al confirmar
 let selectedRow = null;
@@ -155,9 +158,11 @@ async function submitDialogAction(dialog, sendRequest) {
   try {
     await sendRequest(selectedRow.dataset.code);
     dialog.close();
+    return true;
   } catch (error) {
     errorMessage.textContent = error.message;
     errorMessage.hidden = false;
+    return false;
   } finally {
     submitButton.disabled = false;
   }
@@ -199,3 +204,27 @@ notifyForm.addEventListener('submit', event => {
 });
 
 renderChannelOptions();
+
+returnForm.addEventListener('submit', async event => {
+  event.preventDefault();
+  const reason = new FormData(returnForm).get('reason');
+  const { code } = selectedRow.dataset;
+
+  const isReturned = await submitDialogAction(returnDialog, async () => {
+    await apiRequest(`/packages/${encodeURIComponent(code)}/return`, {
+      method: 'POST',
+      body: { reason },
+    });
+    selectedRow.remove();
+  });
+  if (!isReturned) {
+    return;
+  }
+
+  updateEmptyState();
+  if (!table.hidden) {
+    showStatus(`Paquete ${code} devuelto al transportista`);
+  }
+  // el diálogo devolvería el foco al botón de una fila que ya no existe
+  pageTitle.focus();
+});
