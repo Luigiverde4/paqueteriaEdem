@@ -4,22 +4,33 @@ import { renderLabel } from './label.js';
 // se conservan al vaciar el formulario porque suelen llegar varios paquetes juntos
 // del mismo transportista y se guardan en el mismo sitio
 const KEPT_FIELD_NAMES = ['carrier', 'location'];
+const LABEL_PRINTED_MESSAGE = 'Etiqueta marcada como impresa';
 
 const form = document.getElementById('register-form');
 const submitButton = form.querySelector('button[type="submit"]');
-const errorMessage = document.getElementById('register-error');
+const registerError = document.getElementById('register-error');
 const labelSection = document.getElementById('label-section');
 const labelPreview = document.getElementById('label-preview');
+const labelError = document.getElementById('label-error');
+const labelSuccess = document.getElementById('label-success');
 const printButton = document.getElementById('print-label-button');
 
-function showError(message) {
-  errorMessage.textContent = message;
-  errorMessage.hidden = false;
+// código del paquete cuya etiqueta se está enseñando, para marcarla al imprimir
+let labelPackageCode = null;
+
+function showMessage(element, text) {
+  element.textContent = text;
+  element.hidden = false;
 }
 
-function hideError() {
-  errorMessage.hidden = true;
-  errorMessage.textContent = '';
+function hideMessage(element) {
+  element.hidden = true;
+  element.textContent = '';
+}
+
+function hideLabelMessages() {
+  hideMessage(labelError);
+  hideMessage(labelSuccess);
 }
 
 function resetFormKeeping(fieldNames) {
@@ -31,14 +42,27 @@ function resetFormKeeping(fieldNames) {
 }
 
 function showLabel(packageData) {
+  labelPackageCode = packageData.code;
   labelPreview.replaceChildren(renderLabel(packageData));
+  hideLabelMessages();
   labelSection.hidden = false;
   printButton.focus();
 }
 
+async function markLabelPrinted(code) {
+  try {
+    await apiRequest(`/packages/${encodeURIComponent(code)}/label-printed`, {
+      method: 'POST',
+    });
+    showMessage(labelSuccess, LABEL_PRINTED_MESSAGE);
+  } catch (error) {
+    showMessage(labelError, error.message);
+  }
+}
+
 form.addEventListener('submit', async event => {
   event.preventDefault();
-  hideError();
+  hideMessage(registerError);
   submitButton.disabled = true;
 
   try {
@@ -50,8 +74,21 @@ form.addEventListener('submit', async event => {
     showLabel(registeredPackage);
     resetFormKeeping(KEPT_FIELD_NAMES);
   } catch (error) {
-    showError(error.message);
+    showMessage(registerError, error.message);
   } finally {
     submitButton.disabled = false;
   }
+});
+
+printButton.addEventListener('click', () => {
+  hideLabelMessages();
+  const code = labelPackageCode;
+
+  // afterprint también salta si se cancela el diálogo de impresión y el navegador
+  // no deja distinguirlo, así que se acepta marcarla igualmente. Se registra antes
+  // de print() porque en algunos navegadores print() no bloquea.
+  window.addEventListener('afterprint', () => markLabelPrinted(code), {
+    once: true,
+  });
+  window.print();
 });
