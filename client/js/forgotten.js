@@ -11,6 +11,15 @@ const NEVER_NOTIFIED_TEXT = 'Nunca';
 const LOADING_TEXT = 'Cargando…';
 const NO_FORGOTTEN_PACKAGES_TEXT = 'No hay paquetes olvidados con ese plazo';
 
+// las claves son los canales que acepta la API; los textos, lo que ve recepción
+const NOTIFICATION_CHANNEL_LABELS = {
+  whatsapp: 'WhatsApp',
+  email: 'Email',
+  phone: 'Teléfono',
+  in_person: 'En persona',
+  other: 'Otro',
+};
+
 const filterForm = document.getElementById('forgotten-form');
 const filterButton = filterForm.querySelector('button[type="submit"]');
 const daysInput = document.getElementById('forgotten-days');
@@ -18,6 +27,15 @@ const statusMessage = document.getElementById('forgotten-status');
 const table = document.getElementById('forgotten-table');
 const tableBody = document.getElementById('forgotten-body');
 const rowTemplate = document.getElementById('forgotten-row-template');
+const notifyDialog = document.getElementById('notify-dialog');
+const notifyForm = document.getElementById('notify-form');
+const notifyChannels = document.getElementById('notify-channels');
+
+// cada botón de una fila abre su diálogo
+const ROW_ACTION_DIALOGS = { notify: notifyDialog };
+
+// fila sobre la que se ha abierto el diálogo, para actualizarla al confirmar
+let selectedRow = null;
 
 function showStatus(text, { isError = false } = {}) {
   statusMessage.textContent = text;
@@ -46,6 +64,10 @@ function renderRow(forgottenPackage) {
   const codeLink = row.querySelector('[data-field="code"]');
   codeLink.href = getDetailUrl(forgottenPackage.code);
   codeLink.textContent = forgottenPackage.code;
+  // «Avisar» se repite en cada fila: el código oculto dice a qué paquete se refiere
+  for (const actionCode of row.querySelectorAll('[data-field="actionCode"]')) {
+    actionCode.textContent = forgottenPackage.code;
+  }
 
   setCellText(row, 'recipientName', forgottenPackage.recipientName);
   setCellText(
@@ -94,3 +116,86 @@ filterForm.addEventListener('submit', event => {
 });
 
 loadForgottenPackages(daysInput.value);
+
+function renderChannelOptions() {
+  const options = Object.entries(NOTIFICATION_CHANNEL_LABELS).map(
+    ([channel, text], index) => {
+      const option = document.createElement('label');
+      option.className = 'forgotten__channel';
+      const radio = document.createElement('input');
+      radio.type = 'radio';
+      radio.name = 'channel';
+      radio.value = channel;
+      // con un radio required el navegador ya exige elegir uno del grupo
+      radio.required = index === 0;
+      option.append(radio, text);
+      return option;
+    },
+  );
+  notifyChannels.replaceChildren(...options);
+}
+
+function openDialog(dialog, row) {
+  selectedRow = row;
+  dialog.querySelector('form').reset();
+  dialog.querySelector('[role="alert"]').hidden = true;
+  dialog.querySelector('[data-field="dialogCode"]').textContent =
+    row.dataset.code;
+  dialog.showModal();
+}
+
+// Si la petición falla, el diálogo sigue abierto con el error para poder
+// reintentarlo o cancelar.
+async function submitDialogAction(dialog, sendRequest) {
+  const errorMessage = dialog.querySelector('[role="alert"]');
+  const submitButton = dialog.querySelector('button[type="submit"]');
+  errorMessage.hidden = true;
+  submitButton.disabled = true;
+
+  try {
+    await sendRequest(selectedRow.dataset.code);
+    dialog.close();
+  } catch (error) {
+    errorMessage.textContent = error.message;
+    errorMessage.hidden = false;
+  } finally {
+    submitButton.disabled = false;
+  }
+}
+
+tableBody.addEventListener('click', event => {
+  const actionButton = event.target.closest('button[data-action]');
+  if (actionButton) {
+    openDialog(
+      ROW_ACTION_DIALOGS[actionButton.dataset.action],
+      actionButton.closest('tr'),
+    );
+  }
+});
+
+// Escape ya lo cierra el propio <dialog>; esto es para el botón «Cancelar»
+document.addEventListener('click', event => {
+  event.target
+    .closest('[data-action="close-dialog"]')
+    ?.closest('dialog')
+    .close();
+});
+
+notifyForm.addEventListener('submit', event => {
+  event.preventDefault();
+  const channel = new FormData(notifyForm).get('channel');
+
+  submitDialogAction(notifyDialog, async code => {
+    const notificationEvent = await apiRequest(
+      `/packages/${encodeURIComponent(code)}/notifications`,
+      { method: 'POST', body: { channel } },
+    );
+    setCellText(
+      selectedRow,
+      'lastNotifiedAt',
+      formatLastNotified(notificationEvent.createdAt),
+    );
+  });
+});
+
+renderChannelOptions();

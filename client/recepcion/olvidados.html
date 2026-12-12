@@ -115,10 +115,51 @@
             <td class="table__cell" data-field="daysInStorage"></td>
             <td class="table__cell" data-field="lastNotifiedAt"></td>
             <td class="table__cell">
-              <div class="forgotten__actions"></div>
+              <div class="forgotten__actions">
+                <button
+                  type="button"
+                  class="button button--secondary forgotten__action"
+                  data-action="notify"
+                >
+                  Avisar
+                  <span class="visually-hidden" data-field="actionCode"></span>
+                </button>
+              </div>
             </td>
           </tr>
         </template>
+
+        <dialog
+          id="notify-dialog"
+          class="forgotten__dialog"
+          aria-labelledby="notify-title"
+        >
+          <form id="notify-form">
+            <h2 id="notify-title" class="card__title">
+              Registrar aviso de <span data-field="dialogCode"></span>
+            </h2>
+            <p
+              class="alert alert--error forgotten__dialog-error"
+              id="notify-error"
+              role="alert"
+              hidden
+            ></p>
+            <fieldset class="forgotten__channels">
+              <legend class="form__label">Canal del aviso</legend>
+              <div id="notify-channels" class="forgotten__channel-list"></div>
+            </fieldset>
+            <div class="forgotten__dialog-actions">
+              <button
+                type="button"
+                class="button button--secondary"
+                data-action="close-dialog"
+              >
+                Cancelar
+              </button>
+              <button type="submit" class="button">Registrar aviso</button>
+            </div>
+          </form>
+        </dialog>
       </div>
     </main>
 
