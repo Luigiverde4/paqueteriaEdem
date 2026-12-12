@@ -163,14 +163,13 @@
             <button type="submit" class="button">Registrar paquete</button>
           </form>
 
-          <section
-            id="label-section"
-            class="card"
-            aria-labelledby="label-title"
-            hidden
-          >
+          <section class="card" aria-labelledby="label-title">
             <h2 id="label-title" class="card__title">Etiqueta del paquete</h2>
-            <div id="label-preview" class="register__label-preview"></div>
+            <div id="label-preview" class="register__label-preview">
+              <p id="label-placeholder" class="register__label-placeholder">
+                La etiqueta aparecerá aquí al registrar un paquete
+              </p>
+            </div>
             <p
               class="alert alert--error"
               id="label-error"
@@ -183,7 +182,12 @@
               role="status"
               hidden
             ></p>
-            <button type="button" class="button" id="print-label-button">
+            <button
+              type="button"
+              class="button"
+              id="print-label-button"
+              disabled
+            >
               Imprimir etiqueta
             </button>
           </section>

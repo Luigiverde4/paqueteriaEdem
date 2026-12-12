@@ -7,6 +7,7 @@
   --color-background: #ffffff;
   --color-border: #dde3ea;
   --color-success: #2e7d32;
+  --color-success-soft: #edf7ee;
   --color-warning: #b26a00;
   --color-warning-soft: #fff6e5;
   --color-error: #c62828;
@@ -17,7 +18,9 @@
 
   --max-width: 1100px;
   --radius: 8px;
-  --shadow: 0 2px 12px rgb(11 31 58 / 8%);
+  /* corta y con poco desenfoque: una sombra ancha deja un halo borroso alrededor
+     de las tarjetas, que ya tienen borde */
+  --shadow: 0 1px 2px rgb(11 31 58 / 6%), 0 1px 3px rgb(11 31 58 / 4%);
 }
 
 * {
@@ -284,31 +287,40 @@ img {
   width: 100%;
 }
 
+/* solo en vertical: a lo ancho se saldría de la tarjeta que lo contiene */
+textarea.input {
+  resize: vertical;
+}
+
 .input:focus {
   outline: 2px solid var(--color-primary);
   border-color: transparent;
 }
 
 /* mensajes del buscador */
+/* borde fino alrededor y no una franja lateral: con border-radius, un
+   border-left grueso se curva en las esquinas y acaba en cuña */
 .alert {
+  --alert-color: var(--color-primary);
+  border: 1px solid color-mix(in srgb, var(--alert-color) 35%, transparent);
   border-radius: var(--radius);
   padding: 20px;
   margin-bottom: 40px;
-  border-left: 5px solid;
   background: var(--color-primary-soft);
 }
 
 .alert--success {
-  border-color: var(--color-success);
+  --alert-color: var(--color-success);
+  background: var(--color-success-soft);
 }
 
 .alert--warning {
-  border-color: var(--color-warning);
+  --alert-color: var(--color-warning);
   background: var(--color-warning-soft);
 }
 
 .alert--error {
-  border-color: var(--color-error);
+  --alert-color: var(--color-error);
   background: var(--color-error-soft);
 }
 

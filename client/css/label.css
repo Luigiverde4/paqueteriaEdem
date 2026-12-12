@@ -8,7 +8,13 @@
   font-display: block;
 }
 
-/* pantalla de registro: el formulario y la etiqueta, lado a lado si caben */
+:root {
+  /* 372 px = 62 mm a 6 px por mm, un tamaño cómodo de ver en pantalla */
+  --label-screen-width: 372px;
+}
+
+/* pantalla de registro: el formulario y la etiqueta, lado a lado si caben. La
+   columna de la etiqueta es más estrecha porque esta no pasa de 372 px */
 .register {
   display: grid;
   gap: 24px;
@@ -17,8 +23,15 @@
 
 @media (min-width: 800px) {
   .register {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
   }
+}
+
+/* los avisos de .alert están pensados para el resultado del buscador; dentro de
+   las tarjetas del registro son mensajes de una línea y bastan con menos aire */
+.register .alert {
+  padding: 12px 16px;
+  margin-bottom: 16px;
 }
 
 .register__hint {
@@ -28,6 +41,22 @@
 
 .register__label-preview {
   margin: 16px 0 24px;
+}
+
+/* hueco con la forma de la etiqueta: la columna no queda vacía antes del primer
+   registro y la etiqueta aparece donde ya se espera, sin mover el resto */
+.register__label-placeholder {
+  display: grid;
+  place-items: center;
+  max-width: var(--label-screen-width);
+  aspect-ratio: 62 / 29;
+  padding: 16px;
+  border: 1px dashed
+    color-mix(in srgb, var(--color-text-muted) 40%, transparent);
+  border-radius: var(--radius);
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+  text-align: center;
 }
 
 /* etiqueta en pantalla: misma proporción que la de papel (62 × 29 mm) para que
@@ -41,9 +70,8 @@
     'recipient recipient'
     'location location';
   align-content: space-between;
-  /* 372 px = 62 mm a 6 px por mm, un tamaño cómodo de ver en pantalla */
   width: 100%;
-  max-width: 372px;
+  max-width: var(--label-screen-width);
   aspect-ratio: 62 / 29;
   /* el código de barras se ajusta al ancho de la etiqueta (unidad cqi) */
   container-type: inline-size;
@@ -51,9 +79,10 @@
   overflow: hidden;
   background: #fff;
   color: #000;
+  /* sin sombra: va dentro de una .card, que ya la tiene, y dos sombras anidadas
+     emborronan el borde; basta con el borde, como en la etiqueta de papel */
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
-  box-shadow: var(--shadow);
 }
 
 .package-label__code {
