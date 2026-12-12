@@ -416,6 +416,56 @@ img {
   background: var(--color-primary-soft);
 }
 
+/* avisos flotantes (js/toast.js): confirman una acción sin mover el contenido */
+.toast-region {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 10;
+  display: grid;
+  justify-items: end;
+  gap: 8px;
+  max-width: min(440px, calc(100% - 32px));
+}
+
+/* Azul de acción y no marino: el aviso suele caer sobre el footer marino y ahí
+   desaparecería. Sale solo con su animación de salida; al pasar el ratón se
+   pausa para que dé tiempo a leerlo. */
+.toast {
+  padding: 14px 20px;
+  border-radius: var(--radius);
+  background: var(--color-primary);
+  color: #fff;
+  box-shadow: var(--shadow);
+  animation:
+    toast-in 0.2s ease-out,
+    toast-out 0.3s ease-in 4.7s forwards;
+}
+
+.toast:hover {
+  animation-play-state: paused;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes toast-out {
+  to {
+    opacity: 0;
+  }
+}
+
+/* duración mínima y no none: toast.js quita el aviso al acabar la animación */
+@media (prefers-reduced-motion: reduce) {
+  .toast {
+    animation-duration: 0.01s;
+  }
+}
+
 /* movil */
 @media (max-width: 700px) {
   .search {
@@ -424,5 +474,10 @@ img {
 
   .header__nav {
     gap: 16px;
+  }
+
+  .toast-region {
+    right: 16px;
+    bottom: 16px;
   }
 }
