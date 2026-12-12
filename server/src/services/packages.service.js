@@ -7,7 +7,13 @@ import {
   TRACKING_NUMBER_MAX_LENGTH,
 } from '../domain/packageLimits.js';
 import { ValidationError } from '../domain/errors.js';
+import { createPackageWithEvent } from '../repositories/packages.repository.js';
 import { normalizeTrackingNumber } from '../utils/normalize.js';
+import { generatePackageCode } from '../utils/packageCode.js';
+
+// Con 31^4 códigos posibles, repetir uno cinco veces seguidas solo pasaría con el
+// almacén casi lleno; si ocurre, es un fallo interno y no algo que arregle el usuario.
+const MAX_CODE_GENERATION_ATTEMPTS = 5;
 
 // Nombre visible de cada campo en los mensajes de error, que lee recepción. Lleva
 // el artículo y el género para que concuerde «obligatorio» u «obligatoria».
@@ -88,5 +94,23 @@ function validateRegistration(input) {
       field,
       validateField(body, field),
     ]),
+  );
+}
+
+export async function createPackage(input, staffId) {
+  const packageData = validateRegistration(input);
+
+  for (let attempt = 1; attempt <= MAX_CODE_GENERATION_ATTEMPTS; attempt++) {
+    const createdPackage = await createPackageWithEvent(
+      { ...packageData, code: generatePackageCode() },
+      staffId,
+    );
+    if (createdPackage) {
+      return createdPackage;
+    }
+  }
+
+  throw new Error(
+    `No se ha generado un código libre en ${MAX_CODE_GENERATION_ATTEMPTS} intentos`,
   );
 }
