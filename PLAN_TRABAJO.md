@@ -403,26 +403,30 @@ Antes del punto de control, quien vaya a enseñar la demo recorre el guion en su
 
 #### Login y sesión
 
-- **Rama:** `feat/login-recepcion` · **PR:** `feat(auth): iniciar sesión en el panel de recepción`
+- ~~**Rama:** `feat/login-recepcion` · **PR:** `feat(auth): iniciar sesión en el panel de recepción`~~ Se divide en PRs más pequeñas, para revisarlas mejor:
+  - `feat/login-api` · `feat(auth): iniciar sesión con un jwt en una cookie` (LOG-1 a LOG-7 y LOG-11). Va la primera.
+  - `feat/login-panel` · `feat(auth): añadir la página de login y la sesión en el panel` (LOG-8 a LOG-10). Sale de `feat/login-api`.
+  - `feat/limite-login` · `feat(auth): limitar los intentos de login` (extra de seguridad). Sale de `feat/login-api`.
+  - `feat/cabeceras-seguridad` · `feat(api): añadir las cabeceras de seguridad con helmet` (extra de seguridad). Independiente.
 
-Ficheros propios: `auth.routes.js`, `auth.controller.js`, `auth.service.js`, las búsquedas nuevas de `staff.repository.js`, `server/src/utils/session.js`, `client/recepcion/login.html`, `client/js/login.js`, y el cambio de `requireStaff.js`.
+Ficheros propios: `auth.routes.js`, `auth.controller.js`, `auth.service.js`, las búsquedas nuevas de `staff.repository.js`, `server/src/config.js`, `server/src/utils/session.js`, `client/recepcion/login.html`, `client/js/login.js`, y el cambio de `requireStaff.js`.
 
 Tareas del backend:
 
-- [ ] **LOG-1 · Secreto de sesión.** Añadir `SESSION_SECRET` a `.env.example` con un comentario que explique para qué sirve y cómo generar uno largo y aleatorio. Si falta al arrancar, el servidor no arranca y lo dice.
-- [ ] **LOG-2 · Token de sesión.** `server/src/utils/session.js` exporta `createSessionToken(staffId)`, que devuelve `staffId.caducidad.firma` con la firma HMAC-SHA256 de `SESSION_SECRET`, y `verifySessionToken(token)`, que comprueba la firma con `crypto.timingSafeEqual` y la caducidad (12 horas, en constante) y devuelve el `staffId` o `null`.
-- [ ] **LOG-3 · Leer la cookie.** Una función que saca la cookie `session` de `request.headers.cookie`, sin añadir `cookie-parser`.
-- [ ] **LOG-4 · Comprobar las credenciales.** `login(email, password)` busca el empleado por email en minúsculas, comprueba que está activo y verifica la contraseña con `verifyPassword`. Cualquier fallo da el mismo `401` («Email o contraseña incorrectos»), para no revelar qué emails existen.
-- [ ] **LOG-5 · Endpoint `POST /auth/login`.** Si las credenciales son buenas, pone la cookie `session` con `HttpOnly`, `SameSite=Lax`, `Path=/`, `Max-Age` igual a la caducidad y `Secure` en producción, y responde `{ id, name, email }`.
-- [ ] **LOG-6 · Endpoints `POST /auth/logout` y `GET /auth/me`.** `logout` borra la cookie y responde `204`; `me` devuelve el empleado de la sesión o `401`.
-- [ ] **LOG-7 · `requireStaff` real.** Sustituye al provisional: lee la cookie, verifica el token, carga el empleado y comprueba que sigue activo. Si algo falla, `401`. Deja `request.staff` igual que antes, así que los demás endpoints no cambian.
+- [x] **LOG-1 · Secreto de sesión.** Añadir `SESSION_SECRET` a `.env.example` con un comentario que explique para qué sirve y cómo generar uno largo y aleatorio. Si falta al arrancar, o tiene menos de 32 caracteres, el servidor no arranca y lo dice (`server/src/config.js`).
+- [x] **LOG-2 · Token de sesión.** ~~`createSessionToken(staffId)` devuelve `staffId.caducidad.firma` con la firma HMAC-SHA256 de `SESSION_SECRET`, y `verifySessionToken(token)` comprueba la firma con `crypto.timingSafeEqual`~~: usamos un JWT con `jsonwebtoken`, como en la asignatura, en vez de un formato de token propio. `server/src/utils/session.js` exporta `createSessionToken(staffId)`, que firma un JWT HS256 con `sub` = `staffId` (como texto) y caducidad de 12 horas (en constante), y `verifySessionToken(token)`, que lo verifica fijando `algorithms: ['HS256']` y devuelve el `staffId` o `null`. El JWT viaja en la cookie `HttpOnly` de `LOG-5`, nunca en `localStorage`.
+- [x] **LOG-3 · Leer la cookie.** Una función que saca la cookie `session` de `request.headers.cookie`, sin añadir `cookie-parser`.
+- [x] **LOG-4 · Comprobar las credenciales.** `login(email, password)` busca el empleado por email en minúsculas, comprueba que está activo y verifica la contraseña con `verifyPassword`. Cualquier fallo da el mismo `401` («Email o contraseña incorrectos»), para no revelar qué emails existen. Si el email no existe se verifica igualmente contra un hash falso, para que la respuesta tarde lo mismo.
+- [x] **LOG-5 · Endpoint `POST /auth/login`.** Si las credenciales son buenas, pone la cookie `session` con `HttpOnly`, `SameSite=Lax`, `Path=/`, `Max-Age` igual a la caducidad y `Secure` en producción, y responde `{ id, name, email }`.
+- [x] **LOG-6 · Endpoints `POST /auth/logout` y `GET /auth/me`.** `logout` borra la cookie y responde `204`; `me` devuelve el empleado de la sesión o `401`.
+- [x] **LOG-7 · `requireStaff` real.** Sustituye al provisional: lee la cookie, verifica el token, carga el empleado y comprueba que sigue activo. Si algo falla, `401`. Deja `request.staff` igual que antes, así que los demás endpoints no cambian.
 
 Tareas del frontend:
 
 - [ ] **LOG-8 · Página de login.** Partir de la maqueta que `H0-16` mueve a `client/recepcion/login.html` (#7). Cambiar el campo «Usuario» por «Email» (`type="email"`, `name="email"`), porque el contrato inicia sesión con el email; añadir un aviso de error con `aria-live` y `client/js/login.js`, que llama a `POST /auth/login` y, al entrar, vuelve a la página de `?next=` o al panel.
 - [ ] **LOG-9 · Redirigir sin sesión.** En `client/js/api.js`, ante un `401` fuera de la página de login, redirige a `/recepcion/login.html?next=` con la página actual.
 - [ ] **LOG-10 · Sesión en el panel.** En la cabecera del panel, el nombre del empleado (de `GET /auth/me`) y el botón **Cerrar sesión**.
-- [ ] **LOG-11 · Segundo empleado en el seed.** Añadir otro empleado de demo, para enseñar en la defensa que cada evento queda a nombre de quien lo hizo, y documentar sus credenciales en el README.
+- [x] **LOG-11 · Segundo empleado en el seed.** Añadir otro empleado de demo, para enseñar en la defensa que cada evento queda a nombre de quien lo hizo, y documentar sus credenciales en el README.
 
 Criterios de aceptación:
 
