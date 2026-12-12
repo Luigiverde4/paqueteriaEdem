@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Registrar paquete · Paquetería Marina de Empresas</title>
+    <link rel="stylesheet" href="/css/styles.css" />
+    <link rel="stylesheet" href="/css/label.css" />
+    <script type="module" src="/js/register.js"></script>
+  </head>
+  <body>
+    <header class="header">
+      <div class="container header__inner">
+        <a href="/" class="header__logo">
+          <span class="header__logo-icon">MDE</span>
+          Paquetería Marina de Empresas
+        </a>
+        <nav aria-label="Principal">
+          <ul class="header__nav">
+            <li><a href="/" class="header__nav-link">Consultar paquete</a></li>
+            <li>
+              <a
+                href="/recepcion/"
+                class="header__nav-link header__nav-link--active"
+                >Recepción</a
+              >
+            </li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <nav class="panel-nav" aria-label="Recepción">
+      <ul class="container panel-nav__list">
+        <li>
+          <a
+            href="/recepcion/registro.html"
+            class="panel-nav__link panel-nav__link--active"
+            aria-current="page"
+            >Registrar paquete</a
+          >
+        </li>
+        <li>
+          <a href="/recepcion/recogida.html" class="panel-nav__link"
+            >Entregar paquete</a
+          >
+        </li>
+        <li>
+          <a href="/recepcion/olvidados.html" class="panel-nav__link"
+            >Paquetes olvidados</a
+          >
+        </li>
+      </ul>
+    </nav>
+
+    <main class="section">
+      <div class="container">
+        <h1 class="section__title">Registrar paquete</h1>
+
+        <div class="register">
+          <form id="register-form" class="card">
+            <p
+              class="alert alert--error"
+              id="register-error"
+              role="alert"
+              hidden
+            ></p>
+
+            <div class="form__field">
+              <label class="form__label" for="recipient-name"
+                >Destinatario</label
+              >
+              <input
+                class="input"
+                id="recipient-name"
+                name="recipientName"
+                type="text"
+                required
+                maxlength="100"
+                autocomplete="off"
+              />
+            </div>
+
+            <div class="form__field">
+              <label class="form__label" for="recipient-company">Empresa</label>
+              <input
+                class="input"
+                id="recipient-company"
+                name="recipientCompany"
+                type="text"
+                maxlength="100"
+                autocomplete="off"
+              />
+            </div>
+
+            <div class="form__field">
+              <label class="form__label" for="carrier">Transportista</label>
+              <input
+                class="input"
+                id="carrier"
+                name="carrier"
+                type="text"
+                required
+                maxlength="50"
+                list="carriers"
+              />
+              <datalist id="carriers">
+                <option value="SEUR"></option>
+                <option value="MRW"></option>
+                <option value="GLS"></option>
+                <option value="Correos"></option>
+                <option value="Correos Express"></option>
+                <option value="DHL"></option>
+                <option value="UPS"></option>
+                <option value="FedEx"></option>
+                <option value="Nacex"></option>
+                <option value="Amazon"></option>
+              </datalist>
+            </div>
+
+            <div class="form__field">
+              <label class="form__label" for="tracking-number"
+                >Número de seguimiento</label
+              >
+              <input
+                class="input"
+                id="tracking-number"
+                name="trackingNumber"
+                type="text"
+                maxlength="50"
+                autocomplete="off"
+              />
+            </div>
+
+            <div class="form__field">
+              <label class="form__label" for="location">Ubicación</label>
+              <input
+                class="input"
+                id="location"
+                name="location"
+                type="text"
+                required
+                maxlength="50"
+                autocomplete="off"
+                aria-describedby="location-hint"
+              />
+              <p class="register__hint" id="location-hint">
+                Por ejemplo, Estantería A-2
+              </p>
+            </div>
+
+            <div class="form__field">
+              <label class="form__label" for="description">Descripción</label>
+              <textarea
+                class="input"
+                id="description"
+                name="description"
+                rows="3"
+                maxlength="200"
+              ></textarea>
+            </div>
+
+            <button type="submit" class="button">Registrar paquete</button>
+          </form>
+
+          <section class="card" aria-labelledby="label-title">
+            <h2 id="label-title" class="card__title">Etiqueta del paquete</h2>
+            <div id="label-preview" class="register__label-preview">
+              <p id="label-placeholder" class="register__label-placeholder">
+                La etiqueta aparecerá aquí al registrar un paquete
+              </p>
+            </div>
+            <p
+              class="alert alert--error"
+              id="label-error"
+              role="alert"
+              hidden
+            ></p>
+            <p
+              class="alert alert--success"
+              id="label-success"
+              role="status"
+              hidden
+            ></p>
+            <button
+              type="button"
+              class="button"
+              id="print-label-button"
+              disabled
+            >
+              Imprimir etiqueta
+            </button>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <div class="footer__columns">
+          <div>
+            <strong>Marina de Empresas</strong>
+            <p>Servicio de paquetería de recepción</p>
+          </div>
+          <ul class="footer__list">
+            <li><a href="/" class="footer__link">Consultar paquete</a></li>
+            <li>
+              <a href="/recepcion/" class="footer__link">Acceso recepción</a>
+            </li>
+          </ul>
+          <ul class="footer__list">
+            <li>
+              <a
+                href="https://marinadeempresas.es/"
+                class="footer__link"
+                target="_blank"
+                rel="noopener"
+                >marinadeempresas.es</a
+              >
+            </li>
+            <li>
+              <a
+                href="https://edem.eu/"
+                class="footer__link"
+                target="_blank"
+                rel="noopener"
+                >EDEM</a
+              >
+            </li>
+          </ul>
+        </div>
+        <p class="footer__signature">PROYECTO EDEM · MADE WITH ♡ IN VALENCIA</p>
+      </div>
+    </footer>
+  </body>
+</html>

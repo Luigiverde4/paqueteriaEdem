@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ficha del paquete · Paquetería Marina de Empresas</title>
+    <link rel="stylesheet" href="/css/styles.css" />
+    <link rel="stylesheet" href="/css/label.css" />
+    <link rel="stylesheet" href="/css/package-detail.css" />
+    <script type="module" src="/js/packageDetail.js"></script>
+  </head>
+  <body>
+    <header class="header">
+      <div class="container header__inner">
+        <a href="/" class="header__logo">
+          <span class="header__logo-icon">MDE</span>
+          Paquetería Marina de Empresas
+        </a>
+        <nav aria-label="Principal">
+          <ul class="header__nav">
+            <li><a href="/" class="header__nav-link">Consultar paquete</a></li>
+            <li>
+              <a
+                href="/recepcion/"
+                class="header__nav-link header__nav-link--active"
+                aria-current="page"
+                >Recepción</a
+              >
+            </li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <nav class="panel-nav" aria-label="Recepción">
+      <ul class="container panel-nav__list">
+        <li>
+          <a href="/recepcion/registro.html" class="panel-nav__link"
+            >Registrar paquete</a
+          >
+        </li>
+        <li>
+          <a href="/recepcion/recogida.html" class="panel-nav__link"
+            >Entregar paquete</a
+          >
+        </li>
+        <li>
+          <a href="/recepcion/olvidados.html" class="panel-nav__link"
+            >Paquetes olvidados</a
+          >
+        </li>
+      </ul>
+    </nav>
+
+    <main class="section">
+      <div class="container package-detail">
+        <div id="message" class="alert" role="status" hidden></div>
+
+        <article id="detail" aria-labelledby="detail-title" hidden>
+          <header class="package-detail__header">
+            <h1 id="detail-title" class="section__title package-detail__title">
+              Paquete <span id="detail-code"></span>
+            </h1>
+            <span id="detail-status" class="package-detail__status"></span>
+          </header>
+
+          <div class="package-detail__actions">
+            <a id="deliver-link" class="button" hidden>Entregar</a>
+            <button id="reprint-button" type="button" class="button">
+              Reimprimir etiqueta
+            </button>
+          </div>
+
+          <div class="package-detail__columns">
+            <section class="card" aria-labelledby="data-title">
+              <h2 id="data-title" class="card__title">Datos</h2>
+              <dl id="detail-data" class="package-detail__data"></dl>
+            </section>
+
+            <div class="package-detail__side">
+              <form
+                id="location-form"
+                class="card"
+                aria-labelledby="location-title"
+                novalidate
+                hidden
+              >
+                <h2 id="location-title" class="card__title">Ubicación</h2>
+                <div class="form__field">
+                  <label for="location-input" class="form__label"
+                    >Nueva ubicación</label
+                  >
+                  <!-- maxlength = LOCATION_MAX_LENGTH de server/src/domain/packageLimits.js -->
+                  <input
+                    id="location-input"
+                    name="location"
+                    class="input"
+                    type="text"
+                    autocomplete="off"
+                    maxlength="50"
+                    required
+                  />
+                </div>
+                <button id="location-button" type="submit" class="button">
+                  Guardar ubicación
+                </button>
+                <p
+                  id="location-message"
+                  class="package-detail__form-message"
+                  role="status"
+                ></p>
+              </form>
+
+              <figure
+                id="signature"
+                class="card package-detail__signature"
+                hidden
+              >
+                <h2 class="card__title">Firma</h2>
+                <img
+                  id="signature-image"
+                  class="package-detail__signature-image"
+                  alt=""
+                />
+                <figcaption
+                  id="signature-caption"
+                  class="card__text"
+                ></figcaption>
+              </figure>
+            </div>
+          </div>
+
+          <!-- Solo se ve al imprimir: label.css oculta todo lo demás de la página -->
+          <div id="label-print" class="package-detail__label-print"></div>
+
+          <section class="card" aria-labelledby="history-title">
+            <h2 id="history-title" class="card__title">Historial</h2>
+            <ol id="timeline" class="timeline"></ol>
+          </section>
+        </article>
+      </div>
+    </main>
+
+    <template id="event-template">
+      <li class="timeline__item">
+        <p class="timeline__type"></p>
+        <p class="timeline__details"></p>
+        <p class="timeline__meta">
+          <time class="timeline__time"></time> ·
+          <span class="timeline__staff"></span>
+        </p>
+      </li>
+    </template>
+
+    <footer class="footer">
+      <div class="container">
+        <div class="footer__columns">
+          <div>
+            <strong>Marina de Empresas</strong>
+            <p>Servicio de paquetería de recepción</p>
+          </div>
+          <ul class="footer__list">
+            <li><a href="/" class="footer__link">Consultar paquete</a></li>
+            <li>
+              <a href="/recepcion/" class="footer__link">Acceso recepción</a>
+            </li>
+          </ul>
+          <ul class="footer__list">
+            <li>
+              <a
+                href="https://marinadeempresas.es/"
+                class="footer__link"
+                target="_blank"
+                rel="noopener"
+                >marinadeempresas.es</a
+              >
+            </li>
+            <li>
+              <a
+                href="https://edem.eu/"
+                class="footer__link"
+                target="_blank"
+                rel="noopener"
+                >EDEM</a
+              >
+            </li>
+          </ul>
+        </div>
+        <p class="footer__signature">PROYECTO EDEM</p>
+      </div>
+    </footer>
+  </body>
+</html>

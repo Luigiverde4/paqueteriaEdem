@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Entregar paquete · Paquetería Marina de Empresas</title>
+    <link rel="stylesheet" href="/css/styles.css" />
+    <link rel="stylesheet" href="/css/pickup.css" />
+    <script type="module" src="/js/pickup.js"></script>
+  </head>
+  <body>
+    <header class="header">
+      <div class="container header__inner">
+        <a href="/" class="header__logo">
+          <span class="header__logo-icon">MDE</span>
+          Paquetería Marina de Empresas
+        </a>
+        <nav aria-label="Principal">
+          <ul class="header__nav">
+            <li><a href="/" class="header__nav-link">Consultar paquete</a></li>
+            <li>
+              <a
+                href="/recepcion/"
+                class="header__nav-link header__nav-link--active"
+                aria-current="page"
+                >Recepción</a
+              >
+            </li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <nav class="panel-nav" aria-label="Recepción">
+      <ul class="container panel-nav__list">
+        <li>
+          <a href="/recepcion/registro.html" class="panel-nav__link"
+            >Registrar paquete</a
+          >
+        </li>
+        <li>
+          <a
+            href="/recepcion/recogida.html"
+            class="panel-nav__link panel-nav__link--active"
+            aria-current="page"
+            >Entregar paquete</a
+          >
+        </li>
+        <li>
+          <a href="/recepcion/olvidados.html" class="panel-nav__link"
+            >Paquetes olvidados</a
+          >
+        </li>
+      </ul>
+    </nav>
+
+    <main class="section">
+      <div class="container pickup">
+        <h1 class="section__title">Entregar paquete</h1>
+
+        <form id="search-form" class="pickup__search" novalidate>
+          <div class="form__field">
+            <label for="code-input" class="form__label"
+              >Código del paquete</label
+            >
+            <input
+              id="code-input"
+              name="code"
+              class="input"
+              type="text"
+              autocomplete="off"
+              autocapitalize="characters"
+              spellcheck="false"
+              placeholder="7K4P o MDE-7K4P"
+              required
+            />
+          </div>
+          <button type="submit" class="button">Buscar</button>
+        </form>
+
+        <div
+          id="message"
+          class="alert pickup__message"
+          role="status"
+          hidden
+        ></div>
+
+        <section
+          id="summary"
+          class="card"
+          aria-labelledby="summary-title"
+          hidden
+        >
+          <h2 id="summary-title" class="card__title">
+            Paquete <span id="summary-code"></span>
+          </h2>
+          <div class="pickup__location">
+            <p class="pickup__location-label">Ubicación</p>
+            <p id="summary-location" class="pickup__location-value"></p>
+          </div>
+          <dl class="pickup__details">
+            <dt>Destinatario</dt>
+            <dd id="summary-recipient"></dd>
+            <dt>Empresa</dt>
+            <dd id="summary-company"></dd>
+            <dt>Transportista</dt>
+            <dd id="summary-carrier"></dd>
+            <dt>Llegada</dt>
+            <dd id="summary-received"></dd>
+          </dl>
+        </section>
+
+        <form
+          id="pickup-form"
+          class="card"
+          aria-labelledby="pickup-title"
+          novalidate
+          hidden
+        >
+          <h2 id="pickup-title" class="card__title">Datos de la entrega</h2>
+
+          <div class="form__field">
+            <label for="picked-up-by-input" class="form__label">Recoge</label>
+            <div class="pickup__name-row">
+              <input
+                id="picked-up-by-input"
+                name="pickedUpByName"
+                class="input"
+                type="text"
+                autocomplete="off"
+                maxlength="100"
+                required
+              />
+              <button
+                id="fill-recipient-button"
+                type="button"
+                class="button button--secondary"
+              >
+                Es el destinatario
+              </button>
+            </div>
+          </div>
+
+          <div class="form__field">
+            <p id="signature-label" class="form__label">
+              Firma de quien recoge
+            </p>
+            <canvas
+              id="signature-canvas"
+              class="signature-pad"
+              role="img"
+              aria-labelledby="signature-label"
+            ></canvas>
+          </div>
+
+          <div class="pickup__actions">
+            <button
+              id="clear-signature-button"
+              type="button"
+              class="button button--secondary"
+            >
+              Borrar firma
+            </button>
+            <button id="confirm-button" type="submit" class="button">
+              Confirmar entrega
+            </button>
+          </div>
+        </form>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <div class="footer__columns">
+          <div>
+            <strong>Marina de Empresas</strong>
+            <p>Servicio de paquetería de recepción</p>
+          </div>
+          <ul class="footer__list">
+            <li><a href="/" class="footer__link">Consultar paquete</a></li>
+            <li>
+              <a href="/recepcion/" class="footer__link">Acceso recepción</a>
+            </li>
+          </ul>
+          <ul class="footer__list">
+            <li>
+              <a
+                href="https://marinadeempresas.es/"
+                class="footer__link"
+                target="_blank"
+                rel="noopener"
+                >marinadeempresas.es</a
+              >
+            </li>
+            <li>
+              <a
+                href="https://edem.eu/"
+                class="footer__link"
+                target="_blank"
+                rel="noopener"
+                >EDEM</a
+              >
+            </li>
+          </ul>
+        </div>
+        <p class="footer__signature">PROYECTO EDEM</p>
+      </div>
+    </footer>
+  </body>
+</html>

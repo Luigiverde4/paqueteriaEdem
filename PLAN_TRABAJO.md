@@ -26,13 +26,13 @@ Este plan es también nuestro registro de avance: lo que está hecho se marca co
 
 - [ ] `REG` Registro del paquete y etiqueta
 - [ ] `CON` Consulta pública por número de seguimiento. Página hecha en #7 con datos de prueba; falta el endpoint y conectarla
-- [ ] `REC` Recogida con firma
+- [x] `REC` Recogida con firma (#13)
 - [ ] `I1` Cierre de la iteración: ciclo probado sobre `main`
 
 **Iteración 2 · Control del almacén**
 
 - [ ] `BUS` Búsqueda y listado
-- [ ] `FIC` Ficha e historial del paquete
+- [x] `FIC` Ficha e historial del paquete (#20)
 - [ ] `OLV` Paquetes olvidados, avisos y devolución
 - [ ] `PC` Punto de control del 11 de diciembre superado
 
@@ -117,7 +117,7 @@ Se fija **antes de programar**, para que el frontend de un hito pueda avanzar co
 | GET    | `/packages/:code/signature`     | 1         | Sí     | Imagen PNG de la firma (`Content-Type: image/png`). `404` si no existe o no tiene firma                                                                                                                                                            |
 | GET    | `/packages?query=&status=`      | 2         | Sí     | `200` con un array de paquetes. Busca por código (completo o sus 4 caracteres), número de seguimiento o nombre. Máximo 50, más recientes primero. `400` si `status` no es válido                                                                   |
 | PATCH  | `/packages/:code/location`      | 2         | Sí     | `{ location }` → cambia la ubicación y guarda `LOCATION_CHANGED` con la anterior y la nueva. `200` con el paquete. `400`, `404`, `409` si no está `IN_STORAGE`                                                                                     |
-| GET    | `/forgotten-packages?days=7`    | 2         | Sí     | `200` con un array de paquetes `IN_STORAGE` con más de `days` días, los más antiguos primero, cada uno con `daysInStorage` y `lastNotifiedAt` (o `null`). `400` si `days` no es válido                                                             |
+| GET    | `/forgotten-packages?days=7`    | 2         | Sí     | `200` con un array de paquetes `IN_STORAGE` con más de `days` días, los más antiguos primero, cada uno con `daysInStorage`, `lastNotifiedAt` y `lastNotifiedChannel` (o `null`). `400` si `days` no es válido                                      |
 | POST   | `/packages/:code/notifications` | 2         | Sí     | `{ channel }` → guarda un evento `NOTIFIED` con el canal. `201` con el evento (`{ id, type, createdAt, staffName, details }`). `400`, `404`, `409` si no está `IN_STORAGE`                                                                         |
 | POST   | `/packages/:code/return`        | 2         | Sí     | `{ reason }` (opcional) → `RETURNED` y evento. `200` con el paquete. `404` si no existe, `409` si no está `IN_STORAGE`                                                                                                                             |
 | POST   | `/auth/login`                   | 3         | No     | `{ email, password }` → `200 { id, name, email }` y cookie de sesión. `401` si no coincide                                                                                                                                                         |
@@ -208,26 +208,26 @@ Ficheros propios: `packages.routes.js`, `packages.controller.js`, `packages.serv
 
 Tareas del backend:
 
-- [ ] **REG-1 · Generar el código.** En `server/src/utils/packageCode.js`, `generatePackageCode()` devuelve `MDE-` más 4 caracteres de `PACKAGE_CODE_ALPHABET` elegidos con `crypto.randomInt`, no con `Math.random`.
-- [ ] **REG-2 · Validar los datos del registro.** En el service, una función que recibe el cuerpo de la petición, recorta espacios y comprueba: `recipientName`, `carrier` y `location` obligatorios; `recipientCompany`, `trackingNumber` y `description` opcionales; longitudes máximas en constantes. Si algo falla, lanza un `400` que dice qué campo está mal.
-- [ ] **REG-3 · Crear el paquete.** `createPackage(data, staffId)`, en el service, normaliza el número de seguimiento, genera el código y llama al repositorio. La función del repositorio abre la transacción y crea el `Package` y su evento `RECEIVED` (con `details: { location }`) con `recordEvent`. Si Prisma devuelve `P2002` porque el código ya existe, el repositorio devuelve `null`; el service genera otro código y reintenta hasta un máximo en constante.
-- [ ] **REG-4 · Endpoint `POST /packages`.** Router y controller nuevos, montados en `routes/index.js` bajo `/packages` con `requireStaff`. Responde `201` con `toPackageResponse(package)`.
-- [ ] **REG-5 · Endpoint `POST /packages/:code/label-printed`.** Normaliza el código, responde `404` si no existe y, si existe, guarda `labelPrintedAt` con la hora actual y responde `204`.
+- [x] **REG-1 · Generar el código.** En `server/src/utils/packageCode.js`, `generatePackageCode()` devuelve `MDE-` más 4 caracteres de `PACKAGE_CODE_ALPHABET` elegidos con `crypto.randomInt`, no con `Math.random`.
+- [x] **REG-2 · Validar los datos del registro.** En el service, una función que recibe el cuerpo de la petición, recorta espacios y comprueba: `recipientName`, `carrier` y `location` obligatorios; `recipientCompany`, `trackingNumber` y `description` opcionales; longitudes máximas en constantes. Si algo falla, lanza un `400` que dice qué campo está mal.
+- [x] **REG-3 · Crear el paquete.** `createPackage(data, staffId)`, en el service, normaliza el número de seguimiento, genera el código y llama al repositorio. La función del repositorio abre la transacción y crea el `Package` y su evento `RECEIVED` (con `details: { location }`) con `recordEvent`. Si Prisma devuelve `P2002` porque el código ya existe, el repositorio devuelve `null`; el service genera otro código y reintenta hasta un máximo en constante.
+- [x] **REG-4 · Endpoint `POST /packages`.** Router y controller nuevos, montados en `routes/index.js` bajo `/packages` con `requireStaff`. Responde `201` con `toPackageResponse(package)`.
+- [x] **REG-5 · Endpoint `POST /packages/:code/label-printed`.** Normaliza el código, responde `404` si no existe y, si existe, guarda `labelPrintedAt` con la hora actual y responde `204`.
 
 Tareas del frontend:
 
-- [ ] **REG-6 · Formulario de registro.** `client/recepcion/registro.html` con un `<form>` y sus `<label>`: destinatario (obligatorio), empresa, transportista (obligatorio, con un `<datalist>` de los habituales: SEUR, MRW, GLS, Correos Express, DHL, UPS, Amazon…), número de seguimiento, ubicación (obligatoria) y descripción. `required` y `maxlength` iguales a los del servidor.
-- [ ] **REG-7 · Enviar el registro.** `client/js/register.js` envía el formulario con `apiRequest`, desactiva el botón mientras espera y, si falla, muestra el mensaje del servidor en una zona con `aria-live`. Si sale bien, muestra la etiqueta y vacía el formulario para el siguiente paquete, dejando el transportista y la ubicación por si llegan varios juntos.
-- [ ] **REG-8 · Fuente del código de barras.** Descargar Libre Barcode 39 en `woff2`, guardarla en `client/assets/fonts/` junto con su licencia (OFL) y declararla con `@font-face` en `client/css/label.css`. No se carga desde Google Fonts, para que funcione sin internet.
-- [ ] **REG-9 · Componente de etiqueta.** `client/js/label.js` exporta `renderLabel(package)`, que devuelve el bloque `.package-label` con el código en grande, el código de barras (`*MDE-7K4P*` con la fuente de código de barras), el destinatario, la ubicación y la fecha de llegada con `Intl.DateTimeFormat`. Va en un módulo aparte porque la ficha del paquete lo reutiliza para reimprimir.
-- [ ] **REG-10 · Estilos de impresión.** En `client/css/label.css`: `@page` con el tamaño de la etiqueta (62 × 29 mm) y `@media print` que oculta todo menos `.package-label`.
-- [ ] **REG-11 · Imprimir y marcar como impresa.** El botón **Imprimir etiqueta** llama a `window.print()` y, en el evento `afterprint`, llama a `POST /packages/:code/label-printed`.
+- [x] **REG-6 · Formulario de registro.** `client/recepcion/registro.html` con un `<form>` y sus `<label>`: destinatario (obligatorio), empresa, transportista (obligatorio, con un `<datalist>` de los habituales: SEUR, MRW, GLS, Correos Express, DHL, UPS, Amazon…), número de seguimiento, ubicación (obligatoria) y descripción. `required` y `maxlength` iguales a los del servidor.
+- [x] **REG-7 · Enviar el registro.** `client/js/register.js` envía el formulario con `apiRequest`, desactiva el botón mientras espera y, si falla, muestra el mensaje del servidor en una zona con `aria-live`. Si sale bien, muestra la etiqueta y vacía el formulario para el siguiente paquete, dejando el transportista y la ubicación por si llegan varios juntos.
+- [x] **REG-8 · Fuente del código de barras.** Descargar Libre Barcode 39 en `woff2`, guardarla en `client/assets/fonts/` junto con su licencia (OFL) y declararla con `@font-face` en `client/css/label.css`. No se carga desde Google Fonts, para que funcione sin internet.
+- [x] **REG-9 · Componente de etiqueta.** `client/js/label.js` exporta `renderLabel(package)`, que devuelve el bloque `.package-label` con el código en grande, el código de barras (`*MDE-7K4P*` con la fuente de código de barras), el destinatario, la ubicación y la fecha de llegada con `Intl.DateTimeFormat`. Va en un módulo aparte porque la ficha del paquete lo reutiliza para reimprimir.
+- [x] **REG-10 · Estilos de impresión.** En `client/css/label.css`: `@page` con el tamaño de la etiqueta (62 × 29 mm) y `@media print` que oculta todo menos `.package-label`.
+- [x] **REG-11 · Imprimir y marcar como impresa.** El botón **Imprimir etiqueta** llama a `window.print()` y, en el evento `afterprint`, llama a `POST /packages/:code/label-printed`.
 
 Criterios de aceptación:
 
-- [ ] Al registrar se guardan `receivedAt`, el evento `RECEIVED` con el empleado y el número de seguimiento normalizado (comprobado en `make db-studio`).
-- [ ] Sin los campos obligatorios no se envía el formulario y, si se fuerza la petición, el servidor responde `400` con un mensaje útil.
-- [ ] Dos registros seguidos nunca reciben el mismo código.
+- [x] Al registrar se guardan `receivedAt`, el evento `RECEIVED` con el empleado y el número de seguimiento normalizado (comprobado en `make db-studio`).
+- [x] Sin los campos obligatorios no se envía el formulario y, si se fuerza la petición, el servidor responde `400` con un mensaje útil.
+- [x] Dos registros seguidos nunca reciben el mismo código.
 - [ ] La vista de impresión solo saca la etiqueta, y el código de barras se ve como barras, no como texto.
 - [ ] Después de imprimir, el paquete tiene `labelPrintedAt`.
 
@@ -267,29 +267,29 @@ Ficheros propios: `pickup.routes.js`, `pickup.controller.js`, `pickup.service.js
 
 Tareas del backend:
 
-- [ ] **REC-1 · Leer un paquete con su historial.** `getPackageByCode(code)` normaliza el código con `normalizePackageCode` (`404` si no es válido o no existe) y devuelve el paquete con `toPackageResponse` y sus eventos ordenados por fecha, cada uno con el nombre del empleado (`include: { staff: { select: { name: true } } }`).
-- [ ] **REC-2 · Endpoint `GET /packages/:code`.** En el router de este hito, montado bajo `/packages` con `requireStaff`. Es el endpoint que luego usa también la ficha del paquete.
-- [ ] **REC-3 · Límite del cuerpo de las peticiones.** En `server/src/app.js`, pasar a `express.json` un `limit` en constante (por ejemplo, `1mb`). El límite por defecto (100 KB) se queda corto para una firma en PNG.
-- [ ] **REC-4 · Validar la recogida.** `pickedUpByName` obligatorio y con longitud máxima. `signature` tiene que empezar por `data:image/png;base64,`; se decodifica a `Buffer`, se comprueba que empieza por la firma de PNG (`89 50 4E 47`) y que no supera el tamaño máximo en constante. Si algo falla, `400`.
-- [ ] **REC-5 · Registrar la recogida.** `pickUpPackage(code, data, staffId)` en el service llama a una función del repositorio que, en una transacción, hace un `updateMany` con `where: { code, status: 'IN_STORAGE' }` para pasar a `DELIVERED` con `deliveredAt`, `pickedUpByName` y `signature`, y después `recordEvent` con `DELIVERED` y `details: { pickedUpByName }`. Si no actualiza ninguna fila, devuelve `null` y el service lanza `ConflictError` (o `NotFoundError` si el paquete no existe). Filtrar por estado en el propio `update` evita que dos personas entreguen el mismo paquete a la vez.
-- [ ] **REC-6 · Endpoint `POST /packages/:code/pickup`.** Responde `200` con el paquete actualizado.
-- [ ] **REC-7 · Endpoint `GET /packages/:code/signature`.** Responde la firma con `Content-Type: image/png`, o `404` si el paquete no existe o no tiene firma.
+- [x] **REC-1 · Leer un paquete con su historial.** `getPackageByCode(code)` normaliza el código con `normalizePackageCode` (`404` si no es válido o no existe) y devuelve el paquete con `toPackageResponse` y sus eventos ordenados por fecha, cada uno con el nombre del empleado (`include: { staff: { select: { name: true } } }`).
+- [x] **REC-2 · Endpoint `GET /packages/:code`.** En el router de este hito, montado bajo `/packages` con `requireStaff`. Es el endpoint que luego usa también la ficha del paquete.
+- [x] **REC-3 · Límite del cuerpo de las peticiones.** En `server/src/app.js`, pasar a `express.json` un `limit` en constante (por ejemplo, `1mb`). El límite por defecto (100 KB) se queda corto para una firma en PNG.
+- [x] **REC-4 · Validar la recogida.** `pickedUpByName` obligatorio y con longitud máxima. `signature` tiene que empezar por `data:image/png;base64,`; se decodifica a `Buffer`, se comprueba que empieza por la firma de PNG (`89 50 4E 47`) y que no supera el tamaño máximo en constante. Si algo falla, `400`.
+- [x] **REC-5 · Registrar la recogida.** `pickUpPackage(code, data, staffId)` en el service llama a una función del repositorio que, en una transacción, hace un `updateMany` con `where: { code, status: 'IN_STORAGE' }` para pasar a `DELIVERED` con `deliveredAt`, `pickedUpByName` y `signature`, y después `recordEvent` con `DELIVERED` y `details: { pickedUpByName }`. Si no actualiza ninguna fila, devuelve `null` y el service lanza `ConflictError` (o `NotFoundError` si el paquete no existe). Filtrar por estado en el propio `update` evita que dos personas entreguen el mismo paquete a la vez.
+- [x] **REC-6 · Endpoint `POST /packages/:code/pickup`.** Responde `200` con el paquete actualizado.
+- [x] **REC-7 · Endpoint `GET /packages/:code/signature`.** Responde la firma con `Content-Type: image/png`, o `404` si el paquete no existe o no tiene firma.
 
 Tareas del frontend:
 
-- [ ] **REC-8 · Buscar el paquete a entregar.** `client/recepcion/recogida.html` empieza con un campo «Código del paquete» (bastan los 4 caracteres) y el botón **Buscar**. Si la URL trae `?code=` (lo leerá la ficha con `URLSearchParams`), lo rellena y busca solo.
-- [ ] **REC-9 · Resumen del paquete.** Tras encontrarlo, se muestra destacada la **ubicación** (es lo que recepción necesita para ir a buscarlo), y además el destinatario, la empresa, el transportista y la fecha de llegada. Si no está `IN_STORAGE`, se explica por qué no se puede entregar y no se enseña el formulario.
-- [ ] **REC-10 · Componente de firma.** `client/js/signaturePad.js` exporta una clase sobre `<canvas>` con Pointer Events (`pointerdown`, `pointermove`, `pointerup` y `setPointerCapture`), `touch-action: none` para que el dedo no haga scroll, escala según `devicePixelRatio` para que no salga pixelada y los métodos `clear()`, `isEmpty()` y `toDataURL()`.
-- [ ] **REC-11 · Formulario de entrega.** Campo «Recoge» (con un botón para rellenar el nombre del destinatario), el canvas de la firma, **Borrar firma** y **Confirmar entrega**. No se envía sin nombre o con la firma vacía. Al confirmar, llama a `POST /packages/:code/pickup` y muestra la hora de la entrega; si responde `409`, explica que el paquete ya no está en almacén.
+- [x] **REC-8 · Buscar el paquete a entregar.** `client/recepcion/recogida.html` empieza con un campo «Código del paquete» (bastan los 4 caracteres) y el botón **Buscar**. Si la URL trae `?code=` (lo leerá la ficha con `URLSearchParams`), lo rellena y busca solo.
+- [x] **REC-9 · Resumen del paquete.** Tras encontrarlo, se muestra destacada la **ubicación** (es lo que recepción necesita para ir a buscarlo), y además el destinatario, la empresa, el transportista y la fecha de llegada. Si no está `IN_STORAGE`, se explica por qué no se puede entregar y no se enseña el formulario.
+- [x] **REC-10 · Componente de firma.** `client/js/signaturePad.js` exporta una clase sobre `<canvas>` con Pointer Events (`pointerdown`, `pointermove`, `pointerup` y `setPointerCapture`), `touch-action: none` para que el dedo no haga scroll, escala según `devicePixelRatio` para que no salga pixelada y los métodos `clear()`, `isEmpty()` y `toDataURL()`.
+- [x] **REC-11 · Formulario de entrega.** Campo «Recoge» (con un botón para rellenar el nombre del destinatario), el canvas de la firma, **Borrar firma** y **Confirmar entrega**. No se envía sin nombre o con la firma vacía. Al confirmar, llama a `POST /packages/:code/pickup` y muestra la hora de la entrega; si responde `409`, explica que el paquete ya no está en almacén.
 
 Criterios de aceptación:
 
-- [ ] Se encuentra el paquete tecleando `7K4P`, `mde-7k4p` o `MDE-7K4P`.
-- [ ] Se puede firmar con ratón, con el dedo en un móvil y con lápiz, y **Borrar firma** la limpia.
-- [ ] No se puede confirmar sin nombre ni con la firma vacía.
-- [ ] Una firma que no es PNG o que supera el tamaño máximo da `400`.
-- [ ] Tras la entrega, el paquete tiene `DELIVERED`, `deliveredAt`, la firma y el evento; si algo falla, no queda nada a medias.
-- [ ] Entregar dos veces el mismo paquete da `409` y la pantalla lo explica.
+- [x] Se encuentra el paquete tecleando `7K4P`, `mde-7k4p` o `MDE-7K4P`.
+- [x] Se puede firmar con ratón, con el dedo en un móvil y con lápiz, y **Borrar firma** la limpia.
+- [x] No se puede confirmar sin nombre ni con la firma vacía.
+- [x] Una firma que no es PNG o que supera el tamaño máximo da `400`.
+- [x] Tras la entrega, el paquete tiene `DELIVERED`, `deliveredAt`, la firma y el evento; si algo falla, no queda nada a medias.
+- [x] Entregar dos veces el mismo paquete da `409` y la pantalla lo explica.
 
 #### Cierre de la Iteración 1
 
@@ -335,25 +335,25 @@ Ficheros propios: `location.routes.js`, `location.controller.js`, `location.serv
 
 Tareas del backend:
 
-- [ ] **FIC-1 · Cambiar la ubicación.** `changeLocation(code, location, staffId)`, en el service, valida la nueva ubicación (obligatoria, longitud máxima) y llama al repositorio. La función del repositorio, en una transacción, lee el paquete solo si está `IN_STORAGE` (si no, devuelve `null`); si la ubicación es la misma, lo devuelve sin cambiar nada ni guardar evento, y si no, actualiza `location` y guarda `LOCATION_CHANGED` con `details: { from, to }`. Ante `null`, el service usa `findPackageByCode` para lanzar `NotFoundError` o `ConflictError`.
-- [ ] **FIC-2 · Endpoint `PATCH /packages/:code/location`.** En el router de este hito, montado bajo `/packages` con `requireStaff`. Responde `200` con el paquete actualizado.
+- [x] **FIC-1 · Cambiar la ubicación.** `changeLocation(code, location, staffId)`, en el service, valida la nueva ubicación (obligatoria, longitud máxima) y llama al repositorio. La función del repositorio, en una transacción, lee el paquete solo si está `IN_STORAGE` (si no, devuelve `null`); si la ubicación es la misma, lo devuelve sin cambiar nada ni guardar evento, y si no, actualiza `location` y guarda `LOCATION_CHANGED` con `details: { from, to }`. Ante `null`, el service usa `findPackageByCode` para lanzar `NotFoundError` o `ConflictError`.
+- [x] **FIC-2 · Endpoint `PATCH /packages/:code/location`.** En el router de este hito, montado bajo `/packages` con `requireStaff`. Responde `200` con el paquete actualizado.
 
 Tareas del frontend:
 
-- [ ] **FIC-3 · Cargar la ficha.** `client/recepcion/paquete.html` lee `?code=` con `URLSearchParams` y llama a `GET /packages/:code`. Si no existe, muestra «No existe ningún paquete con ese código» y un enlace al buscador.
-- [ ] **FIC-4 · Datos del paquete.** Un `<dl>` con código, estado, destinatario, empresa, transportista, número de seguimiento, descripción, ubicación, fecha de llegada y, si se entregó, quién lo recogió y cuándo.
-- [ ] **FIC-5 · Línea de tiempo.** Una `<ol>` con un `<template>` por evento: tipo en español (Recibido, Cambio de ubicación, Aviso, Entregado, Devuelto), fecha y hora, empleado y los detalles legibles («De A-3 a B-1», «Aviso por WhatsApp», «Recogido por Ana Pérez»).
-- [ ] **FIC-6 · Cambio de ubicación.** Solo si está `IN_STORAGE`: un formulario con la ubicación actual rellena y el botón **Guardar ubicación**. Al guardar, se recarga la ficha para que aparezca el evento nuevo.
-- [ ] **FIC-7 · Firma.** Si `hasSignature`, se muestra con `<img src="/api/v1/packages/:code/signature">` y un `alt` con el nombre de quien recogió.
-- [ ] **FIC-8 · Reimprimir la etiqueta.** El botón **Reimprimir etiqueta** reutiliza `renderLabel` y los estilos de impresión del hito de registro y, al imprimir, llama a `label-printed`.
-- [ ] **FIC-9 · Entregar desde la ficha.** El botón **Entregar** lleva a `recogida.html?code=…` y solo aparece si el paquete está `IN_STORAGE`.
+- [x] **FIC-3 · Cargar la ficha.** `client/recepcion/paquete.html` lee `?code=` con `URLSearchParams` y llama a `GET /packages/:code`. Si no existe, muestra «No existe ningún paquete con ese código» y un enlace al buscador.
+- [x] **FIC-4 · Datos del paquete.** Un `<dl>` con código, estado, destinatario, empresa, transportista, número de seguimiento, descripción, ubicación, fecha de llegada y, si se entregó, quién lo recogió y cuándo.
+- [x] **FIC-5 · Línea de tiempo.** Una `<ol>` con un `<template>` por evento: tipo en español (Recibido, Cambio de ubicación, Aviso, Entregado, Devuelto), fecha y hora, empleado y los detalles legibles («De A-3 a B-1», «Aviso por WhatsApp», «Recogido por Ana Pérez»).
+- [x] **FIC-6 · Cambio de ubicación.** Solo si está `IN_STORAGE`: un formulario con la ubicación actual rellena y el botón **Guardar ubicación**. Al guardar, se recarga la ficha para que aparezca el evento nuevo.
+- [x] **FIC-7 · Firma.** Si `hasSignature`, se muestra con `<img src="/api/v1/packages/:code/signature">` y un `alt` con el nombre de quien recogió.
+- [x] **FIC-8 · Reimprimir la etiqueta.** El botón **Reimprimir etiqueta** reutiliza `renderLabel` y los estilos de impresión del hito de registro y, al imprimir, llama a `label-printed`.
+- [x] **FIC-9 · Entregar desde la ficha.** El botón **Entregar** lleva a `recogida.html?code=…` y solo aparece si el paquete está `IN_STORAGE`.
 
 Criterios de aceptación:
 
-- [ ] La ficha de cualquier paquete del seed muestra sus datos y todos sus eventos en orden, con quién y cuándo.
-- [ ] Cambiar la ubicación guarda `LOCATION_CHANGED` con la anterior y la nueva, y aparece en la línea de tiempo.
-- [ ] Un paquete entregado muestra su firma y no deja cambiar la ubicación ni entregarlo.
-- [ ] La etiqueta reimpresa es igual que la del registro.
+- [x] La ficha de cualquier paquete del seed muestra sus datos y todos sus eventos en orden, con quién y cuándo.
+- [x] Cambiar la ubicación guarda `LOCATION_CHANGED` con la anterior y la nueva, y aparece en la línea de tiempo.
+- [x] Un paquete entregado muestra su firma y no deja cambiar la ubicación ni entregarlo.
+- [x] La etiqueta reimpresa es igual que la del registro.
 
 #### Paquetes olvidados, avisos y devolución
 
@@ -363,24 +363,24 @@ Ficheros propios: `followUp.routes.js`, `followUp.controller.js`, `followUp.serv
 
 Tareas del backend:
 
-- [ ] **OLV-1 · Plazo y canales en constantes.** `FORGOTTEN_AFTER_DAYS = 7`, a la espera de lo que diga recepción ([propuesta, sección 15](docs/propuesta.md#15-decisiones-pendientes-del-equipo)), y la lista de canales de aviso válidos (`whatsapp`, `email`, `phone`, `in_person`, `other`).
-- [ ] **OLV-2 · Listar los olvidados.** `listForgottenPackages(days)` valida que `days` sea un entero entre 1 y 365 y devuelve los paquetes `IN_STORAGE` con `receivedAt` anterior a hoy menos `days`, los más antiguos primero, cada uno con los días que lleva en almacén y la fecha de su último evento `NOTIFIED` (o `null`).
-- [ ] **OLV-3 · Endpoint `GET /forgotten-packages`.** Router montado en `routes/index.js` bajo `/forgotten-packages` con `requireStaff`.
-- [ ] **OLV-4 · Registrar un aviso.** `notifyRecipient(code, channel, staffId)`, en el service, valida el canal y llama al repositorio. La función del repositorio, en una transacción, comprueba que el paquete está `IN_STORAGE` y guarda un evento `NOTIFIED` con `details: { channel }`, o devuelve `null`; ante `null`, el service lanza `NotFoundError` o `ConflictError` con `findPackageByCode`. Endpoint `POST /packages/:code/notifications`, que responde `201` con el evento.
-- [ ] **OLV-5 · Devolver un paquete.** `returnPackage(code, reason, staffId)` en el service llama a una función del repositorio que, en una transacción, hace un `updateMany` con `where: { code, status: 'IN_STORAGE' }` para pasar a `RETURNED` y guarda el evento `RETURNED` con `details: { reason }` (motivo opcional). Si no actualiza nada, devuelve `null` y el service lanza `ConflictError` (o `NotFoundError` si no existe). Endpoint `POST /packages/:code/return`, que responde `200` con el paquete.
+- [x] **OLV-1 · Plazo y canales en constantes.** `FORGOTTEN_AFTER_DAYS = 7`, a la espera de lo que diga recepción ([propuesta, sección 15](docs/propuesta.md#15-decisiones-pendientes-del-equipo)), y la lista de canales de aviso válidos (`whatsapp`, `email`, `phone`, `in_person`, `other`).
+- [x] **OLV-2 · Listar los olvidados.** `listForgottenPackages(days)` valida que `days` sea un entero entre 1 y 365 y devuelve los paquetes `IN_STORAGE` con `receivedAt` anterior a hoy menos `days`, los más antiguos primero, cada uno con los días que lleva en almacén y la fecha de su último evento `NOTIFIED` (o `null`).
+- [x] **OLV-3 · Endpoint `GET /forgotten-packages`.** Router montado en `routes/index.js` bajo `/forgotten-packages` con `requireStaff`.
+- [x] **OLV-4 · Registrar un aviso.** `notifyRecipient(code, channel, staffId)`, en el service, valida el canal y llama al repositorio. La función del repositorio, en una transacción, comprueba que el paquete está `IN_STORAGE` y guarda un evento `NOTIFIED` con `details: { channel }`, o devuelve `null`; ante `null`, el service lanza `NotFoundError` o `ConflictError` con `findPackageByCode`. Endpoint `POST /packages/:code/notifications`, que responde `201` con el evento.
+- [x] **OLV-5 · Devolver un paquete.** `returnPackage(code, reason, staffId)` en el service llama a una función del repositorio que, en una transacción, hace un `updateMany` con `where: { code, status: 'IN_STORAGE' }` para pasar a `RETURNED` y guarda el evento `RETURNED` con `details: { reason }` (motivo opcional). Si no actualiza nada, devuelve `null` y el service lanza `ConflictError` (o `NotFoundError` si no existe). Endpoint `POST /packages/:code/return`, que responde `200` con el paquete.
 
 Tareas del frontend:
 
-- [ ] **OLV-6 · Listado de olvidados.** `client/recepcion/olvidados.html` con una tabla hecha con `<template>`: código (enlace a la ficha), destinatario, empresa, días en almacén y último aviso («Nunca» si no hay), con un `<input type="number">` para cambiar el plazo (7 por defecto).
-- [ ] **OLV-7 · Registrar un aviso.** El botón **Avisar** de cada fila abre un `<dialog>` para elegir el canal (radios con los textos en español) y, al confirmar, llama al endpoint y actualiza el último aviso de esa fila.
-- [ ] **OLV-8 · Devolver.** El botón **Devolver** abre un `<dialog>` de confirmación con un campo de motivo opcional y, al confirmar, llama al endpoint y quita la fila del listado.
+- [x] **OLV-6 · Listado de olvidados.** `client/recepcion/olvidados.html` con una tabla hecha con `<template>`: código (enlace a la ficha), destinatario, empresa, días en almacén y último aviso («Nunca» si no hay), con un `<input type="number">` para cambiar el plazo (7 por defecto).
+- [x] **OLV-7 · Registrar un aviso.** El botón **Avisar** de cada fila abre un `<dialog>` para elegir el canal (radios con los textos en español) y, al confirmar, llama al endpoint y actualiza el último aviso de esa fila.
+- [x] **OLV-8 · Devolver.** El botón **Devolver** abre un `<dialog>` de confirmación con un campo de motivo opcional y, al confirmar, llama al endpoint y quita la fila del listado.
 
 Criterios de aceptación:
 
-- [ ] Con el seed salen solo los paquetes en almacén con más de 7 días, los más antiguos primero, y cambiar el plazo cambia el listado.
-- [ ] Cada aviso guarda un evento `NOTIFIED` con su canal, y la columna «Último aviso» se actualiza.
-- [ ] Devolver pide confirmación, cambia el estado a `RETURNED` y guarda el evento.
-- [ ] Avisar o devolver un paquete entregado da `409`.
+- [x] Con el seed salen solo los paquetes en almacén con más de 7 días, los más antiguos primero, y cambiar el plazo cambia el listado.
+- [x] Cada aviso guarda un evento `NOTIFIED` con su canal, y la columna «Último aviso» se actualiza.
+- [x] Devolver pide confirmación, cambia el estado a `RETURNED` y guarda el evento.
+- [x] Avisar o devolver un paquete entregado da `409`.
 
 ### Punto de control (vie 11)
 

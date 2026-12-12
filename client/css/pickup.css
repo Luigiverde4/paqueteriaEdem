@@ -1,0 +1,87 @@
+/* pantalla de recogida con firma */
+.pickup {
+  display: grid;
+  gap: 24px;
+  max-width: 720px;
+}
+
+.pickup__search {
+  display: flex;
+  gap: 10px;
+  align-items: flex-end;
+
+  & .form__field {
+    flex: 1;
+    margin-bottom: 0;
+  }
+}
+
+/* la ubicacion es lo que recepcion necesita para ir a buscar el paquete */
+.pickup__location {
+  background: var(--color-primary-soft);
+  border-radius: var(--radius);
+  padding: 16px 20px;
+  margin-bottom: 20px;
+}
+
+.pickup__location-label {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.pickup__location-value {
+  font-size: clamp(1.8rem, 6vw, 2.6rem);
+  font-weight: 800;
+  color: var(--color-navy);
+  line-height: 1.1;
+}
+
+.pickup__details {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 6px 16px;
+
+  & dt {
+    font-weight: 600;
+    color: var(--color-text-muted);
+  }
+}
+
+.pickup__name-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+
+  & .input {
+    flex: 1;
+    min-width: 200px;
+  }
+}
+
+.pickup__actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.pickup__message {
+  margin-bottom: 0;
+}
+
+/* firma */
+.signature-pad {
+  width: 100%;
+  height: 200px;
+  border: 2px dashed var(--color-border);
+  border-radius: var(--radius);
+  background: #fff;
+  cursor: crosshair;
+  /* sin esto el dedo hace scroll en vez de dibujar */
+  touch-action: none;
+}
+
+.signature-pad:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
