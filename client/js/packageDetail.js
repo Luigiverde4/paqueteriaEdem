@@ -176,7 +176,8 @@ function renderSignature(packageData) {
     `${packageData.pickedUpByName} · ${formatDate(packageData.deliveredAt)}`;
 }
 
-// Solo un paquete en almacén se puede mover o entregar.
+// Solo un paquete en almacén se puede mover, entregar o reetiquetar: la etiqueta
+// sirve para encontrarlo en la estantería.
 function renderActions(packageData) {
   const isInStorage = packageData.status === IN_STORAGE;
 
@@ -185,12 +186,19 @@ function renderActions(packageData) {
   // La recogida lee ?code= y busca el paquete sola.
   deliverLink.href = `/recepcion/recogida.html?${new URLSearchParams({ code: packageData.code })}`;
 
+  reprintButton.hidden = !isInStorage;
   locationForm.hidden = !isInStorage;
   locationInput.value = packageData.location;
 }
 
-// Se vuelve a pintar con cada carga para que lleve la ubicación actual.
+// Se vuelve a pintar con cada carga para que lleve la ubicación actual. Si ya no
+// está en almacén no hay etiqueta, así que Ctrl+P tampoco marca label-printed.
 function renderPrintableLabel(packageData) {
+  if (packageData.status !== IN_STORAGE) {
+    labelPrint.replaceChildren();
+    labelPackageCode = null;
+    return;
+  }
   labelPrint.replaceChildren(renderLabel(packageData));
   labelPackageCode = packageData.code;
 }
