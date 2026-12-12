@@ -208,26 +208,26 @@ Ficheros propios: `packages.routes.js`, `packages.controller.js`, `packages.serv
 
 Tareas del backend:
 
-- [ ] **REG-1 · Generar el código.** En `server/src/utils/packageCode.js`, `generatePackageCode()` devuelve `MDE-` más 4 caracteres de `PACKAGE_CODE_ALPHABET` elegidos con `crypto.randomInt`, no con `Math.random`.
-- [ ] **REG-2 · Validar los datos del registro.** En el service, una función que recibe el cuerpo de la petición, recorta espacios y comprueba: `recipientName`, `carrier` y `location` obligatorios; `recipientCompany`, `trackingNumber` y `description` opcionales; longitudes máximas en constantes. Si algo falla, lanza un `400` que dice qué campo está mal.
-- [ ] **REG-3 · Crear el paquete.** `createPackage(data, staffId)`, en el service, normaliza el número de seguimiento, genera el código y llama al repositorio. La función del repositorio abre la transacción y crea el `Package` y su evento `RECEIVED` (con `details: { location }`) con `recordEvent`. Si Prisma devuelve `P2002` porque el código ya existe, el repositorio devuelve `null`; el service genera otro código y reintenta hasta un máximo en constante.
-- [ ] **REG-4 · Endpoint `POST /packages`.** Router y controller nuevos, montados en `routes/index.js` bajo `/packages` con `requireStaff`. Responde `201` con `toPackageResponse(package)`.
-- [ ] **REG-5 · Endpoint `POST /packages/:code/label-printed`.** Normaliza el código, responde `404` si no existe y, si existe, guarda `labelPrintedAt` con la hora actual y responde `204`.
+- [x] **REG-1 · Generar el código.** En `server/src/utils/packageCode.js`, `generatePackageCode()` devuelve `MDE-` más 4 caracteres de `PACKAGE_CODE_ALPHABET` elegidos con `crypto.randomInt`, no con `Math.random`.
+- [x] **REG-2 · Validar los datos del registro.** En el service, una función que recibe el cuerpo de la petición, recorta espacios y comprueba: `recipientName`, `carrier` y `location` obligatorios; `recipientCompany`, `trackingNumber` y `description` opcionales; longitudes máximas en constantes. Si algo falla, lanza un `400` que dice qué campo está mal.
+- [x] **REG-3 · Crear el paquete.** `createPackage(data, staffId)`, en el service, normaliza el número de seguimiento, genera el código y llama al repositorio. La función del repositorio abre la transacción y crea el `Package` y su evento `RECEIVED` (con `details: { location }`) con `recordEvent`. Si Prisma devuelve `P2002` porque el código ya existe, el repositorio devuelve `null`; el service genera otro código y reintenta hasta un máximo en constante.
+- [x] **REG-4 · Endpoint `POST /packages`.** Router y controller nuevos, montados en `routes/index.js` bajo `/packages` con `requireStaff`. Responde `201` con `toPackageResponse(package)`.
+- [x] **REG-5 · Endpoint `POST /packages/:code/label-printed`.** Normaliza el código, responde `404` si no existe y, si existe, guarda `labelPrintedAt` con la hora actual y responde `204`.
 
 Tareas del frontend:
 
-- [ ] **REG-6 · Formulario de registro.** `client/recepcion/registro.html` con un `<form>` y sus `<label>`: destinatario (obligatorio), empresa, transportista (obligatorio, con un `<datalist>` de los habituales: SEUR, MRW, GLS, Correos Express, DHL, UPS, Amazon…), número de seguimiento, ubicación (obligatoria) y descripción. `required` y `maxlength` iguales a los del servidor.
-- [ ] **REG-7 · Enviar el registro.** `client/js/register.js` envía el formulario con `apiRequest`, desactiva el botón mientras espera y, si falla, muestra el mensaje del servidor en una zona con `aria-live`. Si sale bien, muestra la etiqueta y vacía el formulario para el siguiente paquete, dejando el transportista y la ubicación por si llegan varios juntos.
-- [ ] **REG-8 · Fuente del código de barras.** Descargar Libre Barcode 39 en `woff2`, guardarla en `client/assets/fonts/` junto con su licencia (OFL) y declararla con `@font-face` en `client/css/label.css`. No se carga desde Google Fonts, para que funcione sin internet.
-- [ ] **REG-9 · Componente de etiqueta.** `client/js/label.js` exporta `renderLabel(package)`, que devuelve el bloque `.package-label` con el código en grande, el código de barras (`*MDE-7K4P*` con la fuente de código de barras), el destinatario, la ubicación y la fecha de llegada con `Intl.DateTimeFormat`. Va en un módulo aparte porque la ficha del paquete lo reutiliza para reimprimir.
-- [ ] **REG-10 · Estilos de impresión.** En `client/css/label.css`: `@page` con el tamaño de la etiqueta (62 × 29 mm) y `@media print` que oculta todo menos `.package-label`.
-- [ ] **REG-11 · Imprimir y marcar como impresa.** El botón **Imprimir etiqueta** llama a `window.print()` y, en el evento `afterprint`, llama a `POST /packages/:code/label-printed`.
+- [x] **REG-6 · Formulario de registro.** `client/recepcion/registro.html` con un `<form>` y sus `<label>`: destinatario (obligatorio), empresa, transportista (obligatorio, con un `<datalist>` de los habituales: SEUR, MRW, GLS, Correos Express, DHL, UPS, Amazon…), número de seguimiento, ubicación (obligatoria) y descripción. `required` y `maxlength` iguales a los del servidor.
+- [x] **REG-7 · Enviar el registro.** `client/js/register.js` envía el formulario con `apiRequest`, desactiva el botón mientras espera y, si falla, muestra el mensaje del servidor en una zona con `aria-live`. Si sale bien, muestra la etiqueta y vacía el formulario para el siguiente paquete, dejando el transportista y la ubicación por si llegan varios juntos.
+- [x] **REG-8 · Fuente del código de barras.** Descargar Libre Barcode 39 en `woff2`, guardarla en `client/assets/fonts/` junto con su licencia (OFL) y declararla con `@font-face` en `client/css/label.css`. No se carga desde Google Fonts, para que funcione sin internet.
+- [x] **REG-9 · Componente de etiqueta.** `client/js/label.js` exporta `renderLabel(package)`, que devuelve el bloque `.package-label` con el código en grande, el código de barras (`*MDE-7K4P*` con la fuente de código de barras), el destinatario, la ubicación y la fecha de llegada con `Intl.DateTimeFormat`. Va en un módulo aparte porque la ficha del paquete lo reutiliza para reimprimir.
+- [x] **REG-10 · Estilos de impresión.** En `client/css/label.css`: `@page` con el tamaño de la etiqueta (62 × 29 mm) y `@media print` que oculta todo menos `.package-label`.
+- [x] **REG-11 · Imprimir y marcar como impresa.** El botón **Imprimir etiqueta** llama a `window.print()` y, en el evento `afterprint`, llama a `POST /packages/:code/label-printed`.
 
 Criterios de aceptación:
 
-- [ ] Al registrar se guardan `receivedAt`, el evento `RECEIVED` con el empleado y el número de seguimiento normalizado (comprobado en `make db-studio`).
-- [ ] Sin los campos obligatorios no se envía el formulario y, si se fuerza la petición, el servidor responde `400` con un mensaje útil.
-- [ ] Dos registros seguidos nunca reciben el mismo código.
+- [x] Al registrar se guardan `receivedAt`, el evento `RECEIVED` con el empleado y el número de seguimiento normalizado (comprobado en `make db-studio`).
+- [x] Sin los campos obligatorios no se envía el formulario y, si se fuerza la petición, el servidor responde `400` con un mensaje útil.
+- [x] Dos registros seguidos nunca reciben el mismo código.
 - [ ] La vista de impresión solo saca la etiqueta, y el código de barras se ve como barras, no como texto.
 - [ ] Después de imprimir, el paquete tiene `labelPrintedAt`.
 
