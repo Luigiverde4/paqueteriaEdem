@@ -29,7 +29,7 @@
   color: var(--color-primary);
 
   &[data-status='DELIVERED'] {
-    background: #e8f5e9;
+    background: var(--color-success-soft);
     color: var(--color-success);
   }
 
