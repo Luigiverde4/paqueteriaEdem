@@ -20,11 +20,11 @@ Este plan es también nuestro registro de avance: lo que está hecho se marca co
 - [x] `H0-A` Utilidades del backend (#10)
 - [x] `H0-B` Datos de demo y `make db-seed` (#9)
 - [x] `H0-C` `apiRequest`, panel de recepción y estilos que faltan (la marca y los estilos base ya están en #7) (#11)
-- [x] `H0-D` Capa de repositorio (se nos olvidó al planificar; se añade después)
+- [x] `H0-D` Capa de repositorio (se nos olvidó al planificar; se añade después) (#12)
 
 **Iteración 1 · MVP**
 
-- [ ] `REG` Registro del paquete y etiqueta
+- [ ] `REG` Registro del paquete y etiqueta (#15). Falta comprobar a mano la vista de impresión y `labelPrintedAt`
 - [ ] `CON` Consulta pública por número de seguimiento. Página hecha en #7 con datos de prueba; falta el endpoint y conectarla
 - [x] `REC` Recogida con firma (#13)
 - [ ] `I1` Cierre de la iteración: ciclo probado sobre `main`
@@ -33,7 +33,7 @@ Este plan es también nuestro registro de avance: lo que está hecho se marca co
 
 - [ ] `BUS` Búsqueda y listado
 - [x] `FIC` Ficha e historial del paquete (#20)
-- [ ] `OLV` Paquetes olvidados, avisos y devolución
+- [x] `OLV` Paquetes olvidados, avisos y devolución (#16)
 - [ ] `PC` Punto de control del 11 de diciembre superado
 
 **Iteración 3 · Acceso de recepción y extras**
@@ -189,8 +189,8 @@ Tareas de la capa de repositorio:
 
 Criterios de aceptación:
 
-- [ ] `make db-seed` deja la BBDD con los datos de demo, y repetirlo no duplica nada.
-- [ ] `make up` sigue arrancando y `/api/v1/health` responde.
+- [x] `make db-seed` deja la BBDD con los datos de demo, y repetirlo no duplica nada.
+- [x] `make up` sigue arrancando y `/api/v1/health` responde.
 - [x] `/recepcion/` muestra el panel con los estilos de la marca.
 - [x] El README documenta `make db-seed` y las credenciales de demo.
 - [x] Fuera de `repositories/` y del seed, ningún fichero importa `lib/prisma.js`.
