@@ -5,6 +5,9 @@ import { renderLabel } from './label.js';
 // del mismo transportista y se guardan en el mismo sitio
 const KEPT_FIELD_NAMES = ['carrier', 'location'];
 const LABEL_PRINTED_MESSAGE = 'Etiqueta marcada como impresa';
+// el navegador solo descarga la fuente de las barras al usarla; si se imprime
+// antes de que llegue, el código saldría como texto y no como barras
+const BARCODE_FONT = "10mm 'Libre Barcode 39'";
 
 const form = document.getElementById('register-form');
 const submitButton = form.querySelector('button[type="submit"]');
@@ -89,15 +92,18 @@ form.addEventListener('submit', async event => {
   }
 });
 
-printButton.addEventListener('click', () => {
+printButton.addEventListener('click', async () => {
   hideLabelMessages();
-  const code = labelPackageCode;
-
-  // afterprint también salta si se cancela el diálogo de impresión y el navegador
-  // no deja distinguirlo, así que se acepta marcarla igualmente. Se registra antes
-  // de print() porque en algunos navegadores print() no bloquea.
-  window.addEventListener('afterprint', () => markLabelPrinted(code), {
-    once: true,
-  });
+  await document.fonts.load(BARCODE_FONT);
   window.print();
+});
+
+// Un único listener para toda la página: así también se marca si se imprime con
+// Ctrl+P y dos clics seguidos no acumulan peticiones. afterprint salta aunque se
+// cancele el diálogo de impresión y el navegador no deja distinguirlo, así que se
+// acepta marcarla igualmente.
+window.addEventListener('afterprint', () => {
+  if (labelPackageCode) {
+    markLabelPrinted(labelPackageCode);
+  }
 });
