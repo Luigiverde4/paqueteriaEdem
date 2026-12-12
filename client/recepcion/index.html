@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Panel de recepción · Paquetería Marina de Empresas</title>
     <link rel="stylesheet" href="/css/styles.css" />
+    <script type="module" src="/js/session.js"></script>
   </head>
   <body>
     <header class="header">
@@ -23,6 +24,12 @@
                 aria-current="page"
                 >Recepción</a
               >
+            </li>
+            <li id="session-staff" class="header__session" hidden>
+              <span id="session-name" class="header__session-name"></span>
+              <button type="button" id="logout-button" class="header__logout">
+                Cerrar sesión
+              </button>
             </li>
           </ul>
         </nav>
