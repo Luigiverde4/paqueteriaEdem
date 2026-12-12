@@ -1,4 +1,4 @@
-// Datos de demo: un empleado de recepción y 12 paquetes en distintos estados.
+// Datos de demo: dos empleados de recepción y 12 paquetes en distintos estados.
 
 import { prisma } from '../src/lib/prisma.js';
 import { hashPassword } from '../src/utils/password.js';
