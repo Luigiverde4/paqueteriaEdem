@@ -9,7 +9,9 @@ const JSON_BODY_LIMIT = '1mb';
 export const app = express();
 
 app.use(express.json({ limit: JSON_BODY_LIMIT }));
-app.use(express.static('../client'));
+// Con extensions, /recepcion/olvidados sirve olvidados.html: así funcionan también
+// las direcciones que se escriben a mano o se comparten sin la extensión.
+app.use(express.static('../client', { extensions: ['html'] }));
 
 app.use('/api/v1', apiRouter);
 
