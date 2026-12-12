@@ -2,9 +2,13 @@ import express from 'express';
 import { notFoundHandler, errorHandler } from './middlewares/errorHandler.js';
 import { apiRouter } from './routes/index.js';
 
+// El límite por defecto (100 KB) se queda corto para la firma de la recogida,
+// que viaja como PNG en base64 dentro del JSON.
+const JSON_BODY_LIMIT = '1mb';
+
 export const app = express();
 
-app.use(express.json());
+app.use(express.json({ limit: JSON_BODY_LIMIT }));
 app.use(express.static('../client'));
 
 app.use('/api/v1', apiRouter);
