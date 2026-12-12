@@ -363,24 +363,24 @@ Ficheros propios: `followUp.routes.js`, `followUp.controller.js`, `followUp.serv
 
 Tareas del backend:
 
-- [ ] **OLV-1 · Plazo y canales en constantes.** `FORGOTTEN_AFTER_DAYS = 7`, a la espera de lo que diga recepción ([propuesta, sección 15](docs/propuesta.md#15-decisiones-pendientes-del-equipo)), y la lista de canales de aviso válidos (`whatsapp`, `email`, `phone`, `in_person`, `other`).
-- [ ] **OLV-2 · Listar los olvidados.** `listForgottenPackages(days)` valida que `days` sea un entero entre 1 y 365 y devuelve los paquetes `IN_STORAGE` con `receivedAt` anterior a hoy menos `days`, los más antiguos primero, cada uno con los días que lleva en almacén y la fecha de su último evento `NOTIFIED` (o `null`).
-- [ ] **OLV-3 · Endpoint `GET /forgotten-packages`.** Router montado en `routes/index.js` bajo `/forgotten-packages` con `requireStaff`.
-- [ ] **OLV-4 · Registrar un aviso.** `notifyRecipient(code, channel, staffId)`, en el service, valida el canal y llama al repositorio. La función del repositorio, en una transacción, comprueba que el paquete está `IN_STORAGE` y guarda un evento `NOTIFIED` con `details: { channel }`, o devuelve `null`; ante `null`, el service lanza `NotFoundError` o `ConflictError` con `findPackageByCode`. Endpoint `POST /packages/:code/notifications`, que responde `201` con el evento.
-- [ ] **OLV-5 · Devolver un paquete.** `returnPackage(code, reason, staffId)` en el service llama a una función del repositorio que, en una transacción, hace un `updateMany` con `where: { code, status: 'IN_STORAGE' }` para pasar a `RETURNED` y guarda el evento `RETURNED` con `details: { reason }` (motivo opcional). Si no actualiza nada, devuelve `null` y el service lanza `ConflictError` (o `NotFoundError` si no existe). Endpoint `POST /packages/:code/return`, que responde `200` con el paquete.
+- [x] **OLV-1 · Plazo y canales en constantes.** `FORGOTTEN_AFTER_DAYS = 7`, a la espera de lo que diga recepción ([propuesta, sección 15](docs/propuesta.md#15-decisiones-pendientes-del-equipo)), y la lista de canales de aviso válidos (`whatsapp`, `email`, `phone`, `in_person`, `other`).
+- [x] **OLV-2 · Listar los olvidados.** `listForgottenPackages(days)` valida que `days` sea un entero entre 1 y 365 y devuelve los paquetes `IN_STORAGE` con `receivedAt` anterior a hoy menos `days`, los más antiguos primero, cada uno con los días que lleva en almacén y la fecha de su último evento `NOTIFIED` (o `null`).
+- [x] **OLV-3 · Endpoint `GET /forgotten-packages`.** Router montado en `routes/index.js` bajo `/forgotten-packages` con `requireStaff`.
+- [x] **OLV-4 · Registrar un aviso.** `notifyRecipient(code, channel, staffId)`, en el service, valida el canal y llama al repositorio. La función del repositorio, en una transacción, comprueba que el paquete está `IN_STORAGE` y guarda un evento `NOTIFIED` con `details: { channel }`, o devuelve `null`; ante `null`, el service lanza `NotFoundError` o `ConflictError` con `findPackageByCode`. Endpoint `POST /packages/:code/notifications`, que responde `201` con el evento.
+- [x] **OLV-5 · Devolver un paquete.** `returnPackage(code, reason, staffId)` en el service llama a una función del repositorio que, en una transacción, hace un `updateMany` con `where: { code, status: 'IN_STORAGE' }` para pasar a `RETURNED` y guarda el evento `RETURNED` con `details: { reason }` (motivo opcional). Si no actualiza nada, devuelve `null` y el service lanza `ConflictError` (o `NotFoundError` si no existe). Endpoint `POST /packages/:code/return`, que responde `200` con el paquete.
 
 Tareas del frontend:
 
-- [ ] **OLV-6 · Listado de olvidados.** `client/recepcion/olvidados.html` con una tabla hecha con `<template>`: código (enlace a la ficha), destinatario, empresa, días en almacén y último aviso («Nunca» si no hay), con un `<input type="number">` para cambiar el plazo (7 por defecto).
-- [ ] **OLV-7 · Registrar un aviso.** El botón **Avisar** de cada fila abre un `<dialog>` para elegir el canal (radios con los textos en español) y, al confirmar, llama al endpoint y actualiza el último aviso de esa fila.
-- [ ] **OLV-8 · Devolver.** El botón **Devolver** abre un `<dialog>` de confirmación con un campo de motivo opcional y, al confirmar, llama al endpoint y quita la fila del listado.
+- [x] **OLV-6 · Listado de olvidados.** `client/recepcion/olvidados.html` con una tabla hecha con `<template>`: código (enlace a la ficha), destinatario, empresa, días en almacén y último aviso («Nunca» si no hay), con un `<input type="number">` para cambiar el plazo (7 por defecto).
+- [x] **OLV-7 · Registrar un aviso.** El botón **Avisar** de cada fila abre un `<dialog>` para elegir el canal (radios con los textos en español) y, al confirmar, llama al endpoint y actualiza el último aviso de esa fila.
+- [x] **OLV-8 · Devolver.** El botón **Devolver** abre un `<dialog>` de confirmación con un campo de motivo opcional y, al confirmar, llama al endpoint y quita la fila del listado.
 
 Criterios de aceptación:
 
-- [ ] Con el seed salen solo los paquetes en almacén con más de 7 días, los más antiguos primero, y cambiar el plazo cambia el listado.
-- [ ] Cada aviso guarda un evento `NOTIFIED` con su canal, y la columna «Último aviso» se actualiza.
-- [ ] Devolver pide confirmación, cambia el estado a `RETURNED` y guarda el evento.
-- [ ] Avisar o devolver un paquete entregado da `409`.
+- [x] Con el seed salen solo los paquetes en almacén con más de 7 días, los más antiguos primero, y cambiar el plazo cambia el listado.
+- [x] Cada aviso guarda un evento `NOTIFIED` con su canal, y la columna «Último aviso» se actualiza.
+- [x] Devolver pide confirmación, cambia el estado a `RETURNED` y guarda el evento.
+- [x] Avisar o devolver un paquete entregado da `409`.
 
 ### Punto de control (vie 11)
 
