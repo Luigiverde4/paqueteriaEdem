@@ -41,9 +41,12 @@
     'recipient recipient'
     'location location';
   align-content: space-between;
+  /* 372 px = 62 mm a 6 px por mm, un tamaño cómodo de ver en pantalla */
   width: 100%;
   max-width: 372px;
   aspect-ratio: 62 / 29;
+  /* el código de barras se ajusta al ancho de la etiqueta (unidad cqi) */
+  container-type: inline-size;
   padding: 10px 14px;
   overflow: hidden;
   background: #fff;
@@ -68,11 +71,12 @@
   font-size: 0.75rem;
 }
 
-/* por debajo de unos 32 px las barras son demasiado finas para el lector */
+/* la fuente ocupa 4,8 veces su tamaño de ancho con «*MDE-XXXX*»: con 14cqi
+   las barras ocupan dos tercios de la etiqueta y no se salen en el móvil */
 .package-label__barcode {
   grid-area: barcode;
   font-family: 'Libre Barcode 39';
-  font-size: 52px;
+  font-size: clamp(32px, 14cqi, 52px);
   line-height: 1;
   text-align: center;
   white-space: nowrap;
@@ -94,6 +98,13 @@
 .package-label__location {
   grid-area: location;
   font-size: 0.8rem;
+}
+
+/* en pantallas estrechas la proporción fija dejaría sin sitio a la ubicación */
+@media (max-width: 400px) {
+  .package-label {
+    aspect-ratio: auto;
+  }
 }
 
 /* impresora de etiquetas: una etiqueta de 62 × 29 mm por página */
