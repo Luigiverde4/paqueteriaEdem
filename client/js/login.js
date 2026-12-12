@@ -1,0 +1,47 @@
+import { apiRequest } from './api.js';
+
+const PANEL_PATH = '/recepcion/';
+
+const loginForm = document.getElementById('login-form');
+const loginError = document.getElementById('login-error');
+const submitButton = document.getElementById('login-button');
+
+// Solo se vuelve a páginas de esta misma web: si next apuntara a otra, alguien
+// podría mandar un enlace de login que, al entrar, lleve a una web falsa.
+function getNextPath() {
+  const next = new URLSearchParams(location.search).get('next');
+  if (!next) {
+    return PANEL_PATH;
+  }
+
+  const nextUrl = new URL(next, location.origin);
+  return nextUrl.origin === location.origin
+    ? `${nextUrl.pathname}${nextUrl.search}${nextUrl.hash}`
+    : PANEL_PATH;
+}
+
+function showError(message) {
+  loginError.textContent = message;
+  loginError.hidden = false;
+}
+
+loginForm.addEventListener('submit', async event => {
+  event.preventDefault();
+  loginError.hidden = true;
+  submitButton.disabled = true;
+
+  const formData = new FormData(loginForm);
+  try {
+    await apiRequest('/auth/login', {
+      method: 'POST',
+      body: {
+        email: formData.get('email'),
+        password: formData.get('password'),
+      },
+    });
+    location.assign(getNextPath());
+  } catch (error) {
+    showError(error.message);
+    submitButton.disabled = false;
+  }
+});
