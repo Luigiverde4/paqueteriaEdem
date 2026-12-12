@@ -4,6 +4,7 @@ import {
   forgottenPackagesRouter,
   packageFollowUpRouter,
 } from './followUp.routes.js';
+import { pickupRouter } from './pickup.routes.js';
 
 export const apiRouter = Router();
 
@@ -13,3 +14,4 @@ apiRouter.get('/health', (request, response) => {
 
 apiRouter.use('/forgotten-packages', requireStaff, forgottenPackagesRouter);
 apiRouter.use('/packages', requireStaff, packageFollowUpRouter);
+apiRouter.use('/packages', requireStaff, pickupRouter);

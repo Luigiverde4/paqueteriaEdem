@@ -26,7 +26,7 @@ Este plan es también nuestro registro de avance: lo que está hecho se marca co
 
 - [ ] `REG` Registro del paquete y etiqueta
 - [ ] `CON` Consulta pública por número de seguimiento. Página hecha en #7 con datos de prueba; falta el endpoint y conectarla
-- [ ] `REC` Recogida con firma
+- [x] `REC` Recogida con firma (#13)
 - [ ] `I1` Cierre de la iteración: ciclo probado sobre `main`
 
 **Iteración 2 · Control del almacén**
@@ -267,29 +267,29 @@ Ficheros propios: `pickup.routes.js`, `pickup.controller.js`, `pickup.service.js
 
 Tareas del backend:
 
-- [ ] **REC-1 · Leer un paquete con su historial.** `getPackageByCode(code)` normaliza el código con `normalizePackageCode` (`404` si no es válido o no existe) y devuelve el paquete con `toPackageResponse` y sus eventos ordenados por fecha, cada uno con el nombre del empleado (`include: { staff: { select: { name: true } } }`).
-- [ ] **REC-2 · Endpoint `GET /packages/:code`.** En el router de este hito, montado bajo `/packages` con `requireStaff`. Es el endpoint que luego usa también la ficha del paquete.
-- [ ] **REC-3 · Límite del cuerpo de las peticiones.** En `server/src/app.js`, pasar a `express.json` un `limit` en constante (por ejemplo, `1mb`). El límite por defecto (100 KB) se queda corto para una firma en PNG.
-- [ ] **REC-4 · Validar la recogida.** `pickedUpByName` obligatorio y con longitud máxima. `signature` tiene que empezar por `data:image/png;base64,`; se decodifica a `Buffer`, se comprueba que empieza por la firma de PNG (`89 50 4E 47`) y que no supera el tamaño máximo en constante. Si algo falla, `400`.
-- [ ] **REC-5 · Registrar la recogida.** `pickUpPackage(code, data, staffId)` en el service llama a una función del repositorio que, en una transacción, hace un `updateMany` con `where: { code, status: 'IN_STORAGE' }` para pasar a `DELIVERED` con `deliveredAt`, `pickedUpByName` y `signature`, y después `recordEvent` con `DELIVERED` y `details: { pickedUpByName }`. Si no actualiza ninguna fila, devuelve `null` y el service lanza `ConflictError` (o `NotFoundError` si el paquete no existe). Filtrar por estado en el propio `update` evita que dos personas entreguen el mismo paquete a la vez.
-- [ ] **REC-6 · Endpoint `POST /packages/:code/pickup`.** Responde `200` con el paquete actualizado.
-- [ ] **REC-7 · Endpoint `GET /packages/:code/signature`.** Responde la firma con `Content-Type: image/png`, o `404` si el paquete no existe o no tiene firma.
+- [x] **REC-1 · Leer un paquete con su historial.** `getPackageByCode(code)` normaliza el código con `normalizePackageCode` (`404` si no es válido o no existe) y devuelve el paquete con `toPackageResponse` y sus eventos ordenados por fecha, cada uno con el nombre del empleado (`include: { staff: { select: { name: true } } }`).
+- [x] **REC-2 · Endpoint `GET /packages/:code`.** En el router de este hito, montado bajo `/packages` con `requireStaff`. Es el endpoint que luego usa también la ficha del paquete.
+- [x] **REC-3 · Límite del cuerpo de las peticiones.** En `server/src/app.js`, pasar a `express.json` un `limit` en constante (por ejemplo, `1mb`). El límite por defecto (100 KB) se queda corto para una firma en PNG.
+- [x] **REC-4 · Validar la recogida.** `pickedUpByName` obligatorio y con longitud máxima. `signature` tiene que empezar por `data:image/png;base64,`; se decodifica a `Buffer`, se comprueba que empieza por la firma de PNG (`89 50 4E 47`) y que no supera el tamaño máximo en constante. Si algo falla, `400`.
+- [x] **REC-5 · Registrar la recogida.** `pickUpPackage(code, data, staffId)` en el service llama a una función del repositorio que, en una transacción, hace un `updateMany` con `where: { code, status: 'IN_STORAGE' }` para pasar a `DELIVERED` con `deliveredAt`, `pickedUpByName` y `signature`, y después `recordEvent` con `DELIVERED` y `details: { pickedUpByName }`. Si no actualiza ninguna fila, devuelve `null` y el service lanza `ConflictError` (o `NotFoundError` si el paquete no existe). Filtrar por estado en el propio `update` evita que dos personas entreguen el mismo paquete a la vez.
+- [x] **REC-6 · Endpoint `POST /packages/:code/pickup`.** Responde `200` con el paquete actualizado.
+- [x] **REC-7 · Endpoint `GET /packages/:code/signature`.** Responde la firma con `Content-Type: image/png`, o `404` si el paquete no existe o no tiene firma.
 
 Tareas del frontend:
 
-- [ ] **REC-8 · Buscar el paquete a entregar.** `client/recepcion/recogida.html` empieza con un campo «Código del paquete» (bastan los 4 caracteres) y el botón **Buscar**. Si la URL trae `?code=` (lo leerá la ficha con `URLSearchParams`), lo rellena y busca solo.
-- [ ] **REC-9 · Resumen del paquete.** Tras encontrarlo, se muestra destacada la **ubicación** (es lo que recepción necesita para ir a buscarlo), y además el destinatario, la empresa, el transportista y la fecha de llegada. Si no está `IN_STORAGE`, se explica por qué no se puede entregar y no se enseña el formulario.
-- [ ] **REC-10 · Componente de firma.** `client/js/signaturePad.js` exporta una clase sobre `<canvas>` con Pointer Events (`pointerdown`, `pointermove`, `pointerup` y `setPointerCapture`), `touch-action: none` para que el dedo no haga scroll, escala según `devicePixelRatio` para que no salga pixelada y los métodos `clear()`, `isEmpty()` y `toDataURL()`.
-- [ ] **REC-11 · Formulario de entrega.** Campo «Recoge» (con un botón para rellenar el nombre del destinatario), el canvas de la firma, **Borrar firma** y **Confirmar entrega**. No se envía sin nombre o con la firma vacía. Al confirmar, llama a `POST /packages/:code/pickup` y muestra la hora de la entrega; si responde `409`, explica que el paquete ya no está en almacén.
+- [x] **REC-8 · Buscar el paquete a entregar.** `client/recepcion/recogida.html` empieza con un campo «Código del paquete» (bastan los 4 caracteres) y el botón **Buscar**. Si la URL trae `?code=` (lo leerá la ficha con `URLSearchParams`), lo rellena y busca solo.
+- [x] **REC-9 · Resumen del paquete.** Tras encontrarlo, se muestra destacada la **ubicación** (es lo que recepción necesita para ir a buscarlo), y además el destinatario, la empresa, el transportista y la fecha de llegada. Si no está `IN_STORAGE`, se explica por qué no se puede entregar y no se enseña el formulario.
+- [x] **REC-10 · Componente de firma.** `client/js/signaturePad.js` exporta una clase sobre `<canvas>` con Pointer Events (`pointerdown`, `pointermove`, `pointerup` y `setPointerCapture`), `touch-action: none` para que el dedo no haga scroll, escala según `devicePixelRatio` para que no salga pixelada y los métodos `clear()`, `isEmpty()` y `toDataURL()`.
+- [x] **REC-11 · Formulario de entrega.** Campo «Recoge» (con un botón para rellenar el nombre del destinatario), el canvas de la firma, **Borrar firma** y **Confirmar entrega**. No se envía sin nombre o con la firma vacía. Al confirmar, llama a `POST /packages/:code/pickup` y muestra la hora de la entrega; si responde `409`, explica que el paquete ya no está en almacén.
 
 Criterios de aceptación:
 
-- [ ] Se encuentra el paquete tecleando `7K4P`, `mde-7k4p` o `MDE-7K4P`.
-- [ ] Se puede firmar con ratón, con el dedo en un móvil y con lápiz, y **Borrar firma** la limpia.
-- [ ] No se puede confirmar sin nombre ni con la firma vacía.
-- [ ] Una firma que no es PNG o que supera el tamaño máximo da `400`.
-- [ ] Tras la entrega, el paquete tiene `DELIVERED`, `deliveredAt`, la firma y el evento; si algo falla, no queda nada a medias.
-- [ ] Entregar dos veces el mismo paquete da `409` y la pantalla lo explica.
+- [x] Se encuentra el paquete tecleando `7K4P`, `mde-7k4p` o `MDE-7K4P`.
+- [x] Se puede firmar con ratón, con el dedo en un móvil y con lápiz, y **Borrar firma** la limpia.
+- [x] No se puede confirmar sin nombre ni con la firma vacía.
+- [x] Una firma que no es PNG o que supera el tamaño máximo da `400`.
+- [x] Tras la entrega, el paquete tiene `DELIVERED`, `deliveredAt`, la firma y el evento; si algo falla, no queda nada a medias.
+- [x] Entregar dos veces el mismo paquete da `409` y la pantalla lo explica.
 
 #### Cierre de la Iteración 1
 
