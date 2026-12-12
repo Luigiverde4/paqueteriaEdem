@@ -7,15 +7,13 @@ const loginError = document.getElementById('login-error');
 const submitButton = document.getElementById('login-button');
 
 // Solo se vuelve a páginas de esta misma web: si next apuntara a otra, alguien
-// podría mandar un enlace de login que, al entrar, lleve a una web falsa.
+// podría mandar un enlace de login que, al entrar, lleve a una web falsa. URL.parse
+// devuelve null con un next mal formado, que también lleva al panel.
 function getNextPath() {
   const next = new URLSearchParams(location.search).get('next');
-  if (!next) {
-    return PANEL_PATH;
-  }
+  const nextUrl = next ? URL.parse(next, location.origin) : null;
 
-  const nextUrl = new URL(next, location.origin);
-  return nextUrl.origin === location.origin
+  return nextUrl?.origin === location.origin
     ? `${nextUrl.pathname}${nextUrl.search}${nextUrl.hash}`
     : PANEL_PATH;
 }
