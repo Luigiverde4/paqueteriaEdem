@@ -161,11 +161,6 @@ img {
   align-items: center;
   gap: 12px;
   font-size: 0.95rem;
-
-  /* el display de arriba anularía el atributo hidden mientras no hay sesión */
-  &[hidden] {
-    display: none;
-  }
 }
 
 .header__session-name {
