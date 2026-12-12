@@ -1,0 +1,134 @@
+/* ficha del paquete */
+.package-detail {
+  display: grid;
+  gap: 24px;
+
+  & .card {
+    margin-bottom: 24px;
+  }
+}
+
+.package-detail__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  margin-bottom: 16px;
+}
+
+.package-detail__title {
+  margin-bottom: 0;
+}
+
+.package-detail__status {
+  border-radius: 999px;
+  padding: 4px 14px;
+  font-weight: 700;
+  font-size: 0.9rem;
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+
+  &[data-status='DELIVERED'] {
+    background: #e8f5e9;
+    color: var(--color-success);
+  }
+
+  &[data-status='RETURNED'] {
+    background: var(--color-warning-soft);
+    color: var(--color-warning);
+  }
+}
+
+.package-detail__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 24px;
+
+  &:not(:has(> :not([hidden]))) {
+    display: none;
+  }
+}
+
+.package-detail__columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 0 24px;
+}
+
+.package-detail__data {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 6px 16px;
+
+  & dt {
+    font-weight: 600;
+    color: var(--color-text-muted);
+  }
+
+  & dd {
+    overflow-wrap: anywhere;
+  }
+}
+
+.package-detail__form-message {
+  margin-top: 12px;
+  color: var(--color-text-muted);
+
+  &:empty {
+    display: none;
+  }
+}
+
+.package-detail__signature-image {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: #fff;
+  margin: 8px 0;
+}
+
+/* linea de tiempo del historial */
+.timeline {
+  list-style: none;
+  border-left: 2px solid var(--color-border);
+  margin-left: 8px;
+  padding-left: 24px;
+  display: grid;
+  gap: 20px;
+}
+
+.timeline__item {
+  position: relative;
+
+  &::before {
+    content: '';
+    position: absolute;
+    left: -32px;
+    top: 6px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--color-primary);
+    border: 3px solid #fff;
+  }
+}
+
+.timeline__type {
+  font-weight: 700;
+  color: var(--color-navy);
+}
+
+.timeline__details:empty {
+  display: none;
+}
+
+.timeline__meta {
+  font-size: 0.9rem;
+  color: var(--color-text-muted);
+}
+
+/* oculta en pantalla con una clase y no con hidden: label.css la vuelve a mostrar
+   al imprimir, y [hidden] lleva !important */
+.package-detail__label-print {
+  display: none;
+}
