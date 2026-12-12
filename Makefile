@@ -1,4 +1,4 @@
-.PHONY: install format format-check up down logs dev db-migrate db-generate db-studio db-seed
+.PHONY: install format format-check up down logs dev db-migrate db-generate db-studio db-seed db-reset
 
 install: ## Instala las dependencias (incluida la versión fija de Prettier)
 	npm ci
@@ -26,6 +26,10 @@ db-migrate: ## Aplica las migraciones de Prisma
 	npm --prefix server run db:migrate
 
 db-seed: ## Semilla la base de datos con datos de prueba
+	npm --prefix server run db:seed
+
+db-reset: ## Borra todos los datos de la BBDD local, reaplica las migraciones y carga el seed
+	npm --prefix server run db:reset
 	npm --prefix server run db:seed
 
 db-generate: ## Genera el cliente de Prisma a partir del esquema
