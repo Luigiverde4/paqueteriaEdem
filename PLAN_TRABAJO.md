@@ -285,7 +285,7 @@ Tareas del frontend:
 Criterios de aceptación:
 
 - [x] Se encuentra el paquete tecleando `7K4P`, `mde-7k4p` o `MDE-7K4P`.
-- [ ] Se puede firmar con ratón, con el dedo en un móvil y con lápiz, y **Borrar firma** la limpia.
+- [x] Se puede firmar con ratón, con el dedo en un móvil y con lápiz, y **Borrar firma** la limpia.
 - [x] No se puede confirmar sin nombre ni con la firma vacía.
 - [x] Una firma que no es PNG o que supera el tamaño máximo da `400`.
 - [x] Tras la entrega, el paquete tiene `DELIVERED`, `deliveredAt`, la firma y el evento; si algo falla, no queda nada a medias.
