@@ -1,19 +1,27 @@
 import { ipKeyGenerator, rateLimit } from 'express-rate-limit';
+import { EMAIL_MAX_LENGTH } from '../domain/authLimits.js';
+import { normalizeEmail } from '../utils/normalize.js';
 
 const LOGIN_WINDOW_MINUTES = 15;
 const MS_PER_MINUTE = 60 * 1000;
 const LOGIN_MAX_FAILED_ATTEMPTS = 5;
 
-// Se cuenta por IP y email, no solo por IP: dentro de Docker todas las peticiones
-// llegan con la misma IP, y cinco fallos de cualquiera bloquearían a toda la
-// recepción. Así se frena probar contraseñas contra una cuenta sin que un error
-// al teclear el email de uno deje fuera a los demás. ipKeyGenerator agrupa las
-// IPv6 de una misma red, que si no podrían cambiar de IP en cada intento.
+// Se cuenta por IP y email, no solo por IP: con Docker Desktop (Windows y macOS)
+// o detrás de un proxy todas las peticiones llegan con la misma IP, y cinco
+// fallos de cualquiera bloquearían a toda la recepción. Así se frena probar
+// contraseñas contra una cuenta sin que un error al teclear el email de uno deje
+// fuera a los demás. ipKeyGenerator agrupa las IPv6 de una misma red, que si no
+// podrían cambiar de IP en cada intento.
+//
+// El limitador va antes de validar el login, así que el email llega tal cual: uno
+// más largo que el máximo no puede ser de nadie y cuenta como si no hubiera email.
+// Si entrara en la clave, cada email de 1 MB distinto sería una clave nueva en
+// memoria y el límite no saltaría nunca.
 function getLoginAttemptKey(request) {
-  const { email } = request.body ?? {};
-  const normalizedEmail =
-    typeof email === 'string' ? email.trim().toLowerCase() : '';
-  return `${ipKeyGenerator(request.ip)}:${normalizedEmail}`;
+  const email = normalizeEmail(request.body?.email);
+  const emailKey =
+    email !== null && email.length <= EMAIL_MAX_LENGTH ? email : '';
+  return `${ipKeyGenerator(request.ip)}:${emailKey}`;
 }
 
 // Sin límite, se pueden probar contraseñas sin parar. Solo cuentan los intentos
