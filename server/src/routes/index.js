@@ -1,6 +1,9 @@
 import { Router } from 'express';
 import { requireStaff } from '../middlewares/requireStaff.js';
-import { forgottenPackagesRouter } from './followUp.routes.js';
+import {
+  forgottenPackagesRouter,
+  packageFollowUpRouter,
+} from './followUp.routes.js';
 
 export const apiRouter = Router();
 
@@ -9,3 +12,4 @@ apiRouter.get('/health', (request, response) => {
 });
 
 apiRouter.use('/forgotten-packages', requireStaff, forgottenPackagesRouter);
+apiRouter.use('/packages', requireStaff, packageFollowUpRouter);

@@ -1,4 +1,5 @@
 import { prisma } from '../lib/prisma.js';
+import { recordEvent } from './events.repository.js';
 
 // Devuelve cada paquete sin events y con lastNotifiedAt, para que el service no
 // dependa de la forma en que Prisma devuelve las relaciones.
@@ -20,4 +21,32 @@ export async function findForgottenPackages(receivedBefore) {
     ...packageFields,
     lastNotifiedAt: events[0]?.createdAt ?? null,
   }));
+}
+
+// Devuelve null si el paquete no existe o ya no está en almacén: el service decide
+// cuál de los dos casos es. Devuelve el evento con la forma del contrato de la API.
+export function createNotificationEvent(code, channel, staffId) {
+  return prisma.$transaction(async transaction => {
+    const storedPackage = await transaction.package.findFirst({
+      where: { code, status: 'IN_STORAGE' },
+      select: { id: true },
+    });
+    if (!storedPackage) {
+      return null;
+    }
+
+    const { id } = await recordEvent({
+      transaction,
+      packageId: storedPackage.id,
+      staffId,
+      type: 'NOTIFIED',
+      details: { channel },
+    });
+    const { type, createdAt, details, staff } =
+      await transaction.packageEvent.findUnique({
+        where: { id },
+        include: { staff: { select: { name: true } } },
+      });
+    return { id, type, createdAt, staffName: staff.name, details };
+  });
 }

@@ -1,5 +1,14 @@
-import { ValidationError } from '../domain/errors.js';
-import { findForgottenPackages } from '../repositories/followUp.repository.js';
+import {
+  ConflictError,
+  NotFoundError,
+  ValidationError,
+} from '../domain/errors.js';
+import {
+  createNotificationEvent,
+  findForgottenPackages,
+} from '../repositories/followUp.repository.js';
+import { findPackageByCode } from '../repositories/packages.repository.js';
+import { normalizePackageCode } from '../utils/packageCode.js';
 
 // A la espera de lo que diga recepción (propuesta, sección 15): mientras tanto, un
 // paquete está olvidado si lleva más de una semana en almacén.
@@ -7,6 +16,16 @@ const FORGOTTEN_AFTER_DAYS = 7;
 const MIN_FORGOTTEN_DAYS = 1;
 const MAX_FORGOTTEN_DAYS = 365;
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
+const NOTIFICATION_CHANNELS = [
+  'whatsapp',
+  'email',
+  'phone',
+  'in_person',
+  'other',
+];
+
+const PACKAGE_NOT_FOUND_MESSAGE = 'No existe ningún paquete con ese código';
+const PACKAGE_NOT_IN_STORAGE_MESSAGE = 'El paquete ya no está en almacén';
 
 // El plazo llega de la query como texto; sin plazo se usa el de por defecto.
 function parseForgottenDays(rawDays) {
@@ -41,4 +60,39 @@ export async function listForgottenPackages(rawDays) {
       (now - forgottenPackage.receivedAt.getTime()) / MS_PER_DAY,
     ),
   }));
+}
+
+// Un código con formato no válido no puede existir, así que es un 404 como el resto.
+function parsePackageCode(rawCode) {
+  const code = normalizePackageCode(rawCode);
+  if (code === null) {
+    throw new NotFoundError(PACKAGE_NOT_FOUND_MESSAGE);
+  }
+  return code;
+}
+
+// El repositorio devuelve null tanto si el paquete no existe como si ya no está en
+// almacén; aquí se distinguen para responder 404 o 409.
+async function getUnavailablePackageError(code) {
+  const existingPackage = await findPackageByCode(code);
+  return existingPackage
+    ? new ConflictError(PACKAGE_NOT_IN_STORAGE_MESSAGE)
+    : new NotFoundError(PACKAGE_NOT_FOUND_MESSAGE);
+}
+
+export async function notifyRecipient(rawCode, channel, staffId) {
+  const code = parsePackageCode(rawCode);
+  if (!NOTIFICATION_CHANNELS.includes(channel)) {
+    throw new ValidationError('El canal del aviso no es válido');
+  }
+
+  const notificationEvent = await createNotificationEvent(
+    code,
+    channel,
+    staffId,
+  );
+  if (!notificationEvent) {
+    throw await getUnavailablePackageError(code);
+  }
+  return notificationEvent;
 }
