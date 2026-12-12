@@ -23,6 +23,12 @@
   --shadow: 0 1px 2px rgb(11 31 58 / 6%), 0 1px 3px rgb(11 31 58 / 4%);
 }
 
+/* el atributo hidden tiene que ganar siempre: si no, una clase con display
+   (como .button) vuelve a mostrar lo que el JS ha ocultado */
+[hidden] {
+  display: none !important;
+}
+
 * {
   box-sizing: border-box;
   margin: 0;
