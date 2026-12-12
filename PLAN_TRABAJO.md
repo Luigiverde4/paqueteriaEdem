@@ -482,7 +482,7 @@ Los extras 3 y 4 casi se excluyen entre sí ([propuesta, sección 15, punto 6](d
 
 Antes de la congelación (sábado):
 
-- [ ] **DEF-1 · Datos de demo creíbles.** Ajustar el seed con nombres, empresas, transportistas y ubicaciones realistas, para que la demo no enseñe «Test 1» o «asdf».
+- [x] **DEF-1 · Datos de demo creíbles.** Ajustar el seed con nombres, empresas, transportistas y ubicaciones realistas, para que la demo no enseñe «Test 1» o «asdf».
 - [ ] **DEF-2 · README al día.** Puesta en marcha desde cero, credenciales de demo, todos los comandos de `make` y una captura de cada pantalla.
 
 Domingo:
