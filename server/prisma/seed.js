@@ -1,4 +1,4 @@
-// Datos de demo: un empleado de recepción y 8 paquetes en distintos estados.
+// Datos de demo: un empleado de recepción y 12 paquetes en distintos estados.
 
 import { prisma } from '../src/lib/prisma.js';
 import { hashPassword } from '../src/utils/password.js';
@@ -64,6 +64,74 @@ const DEMO_PACKAGES = [
         type: 'LOCATION_CHANGED',
         daysAgo: 0.2,
         details: { from: 'Mostrador', to: 'Almacén' },
+      },
+    ],
+  },
+
+  {
+    code: 'MDE-T5KR',
+    status: 'IN_STORAGE',
+    recipientName: 'Javier Ortega',
+    recipientCompany: 'EDEM',
+    carrier: 'FedEx',
+    trackingNumber: '771234567890',
+    description: 'Sobre',
+    location: 'Mostrador',
+    receivedDaysAgo: 0.1,
+    events: [
+      { type: 'RECEIVED', daysAgo: 0.1, details: { location: 'Mostrador' } },
+    ],
+  },
+  {
+    code: 'MDE-Q7HM',
+    status: 'IN_STORAGE',
+    recipientName: 'Sofía Ramírez',
+    recipientCompany: 'Angels',
+    carrier: 'Correos',
+    trackingNumber: 'PK4AB12345678946001X',
+    description: 'Paquete mediano',
+    location: 'Estantería B-3',
+    receivedDaysAgo: 3,
+    events: [
+      { type: 'RECEIVED', daysAgo: 3, details: { location: 'Estantería B-3' } },
+    ],
+  },
+
+  // En almacén, envío de varios bultos: comparten número de seguimiento y la
+  // consulta pública tiene que devolver los dos
+  {
+    code: 'MDE-B6YS',
+    status: 'IN_STORAGE',
+    recipientName: 'Elena Navarro',
+    recipientCompany: 'Lanzadera',
+    carrier: 'Nacex',
+    trackingNumber: 'NX0045127893',
+    description: 'Caja 1 de 2',
+    location: 'Estantería C-2',
+    receivedDaysAgo: 1.5,
+    events: [
+      {
+        type: 'RECEIVED',
+        daysAgo: 1.5,
+        details: { location: 'Estantería C-2' },
+      },
+    ],
+  },
+  {
+    code: 'MDE-B6YT',
+    status: 'IN_STORAGE',
+    recipientName: 'Elena Navarro',
+    recipientCompany: 'Lanzadera',
+    carrier: 'Nacex',
+    trackingNumber: 'NX0045127893',
+    description: 'Caja 2 de 2',
+    location: 'Estantería C-2',
+    receivedDaysAgo: 1.5,
+    events: [
+      {
+        type: 'RECEIVED',
+        daysAgo: 1.5,
+        details: { location: 'Estantería C-2' },
       },
     ],
   },
@@ -190,9 +258,12 @@ async function seedStaff() {
 function toPackageCreateData(demoPackage, staffId) {
   const { receivedDaysAgo, deliveredDaysAgo, events, ...packageFields } =
     demoPackage;
+  const receivedAt = daysAgo(receivedDaysAgo);
   return {
     ...packageFields,
-    receivedAt: daysAgo(receivedDaysAgo),
+    receivedAt,
+    // en recepción la etiqueta se imprime nada más recibirlo
+    labelPrintedAt: receivedAt,
     deliveredAt:
       deliveredDaysAgo === undefined ? null : daysAgo(deliveredDaysAgo),
     events: {
