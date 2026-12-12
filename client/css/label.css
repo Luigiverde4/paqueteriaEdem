@@ -71,7 +71,7 @@
 .package-label__barcode {
   grid-area: barcode;
   font-family: 'Libre Barcode 39';
-  font-size: 44px;
+  font-size: 52px;
   line-height: 1;
   text-align: center;
   white-space: nowrap;
@@ -93,4 +93,65 @@
 .package-label__location {
   grid-area: location;
   font-size: 0.8rem;
+}
+
+/* impresora de etiquetas: una etiqueta de 62 × 29 mm por página */
+@page {
+  size: 62mm 29mm;
+  margin: 0;
+}
+
+@media print {
+  /* se quita todo lo que no lleva la etiqueta; con visibility: hidden seguiría
+     ocupando sitio y saldrían páginas en blanco detrás de la etiqueta */
+  body *:not(.package-label, .package-label *, :has(.package-label)) {
+    display: none;
+  }
+
+  /* los contenedores de la etiqueta no deben añadir márgenes ni altura */
+  body,
+  body :has(.package-label) {
+    display: block;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+  }
+
+  .package-label {
+    position: absolute;
+    inset: 0;
+    width: 62mm;
+    height: 29mm;
+    max-width: none;
+    aspect-ratio: auto;
+    /* 3 mm a los lados: el lector necesita una zona en blanco junto a las barras */
+    padding: 1.5mm 3mm;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .package-label__code {
+    font-size: 13pt;
+  }
+
+  .package-label__date {
+    font-size: 6.5pt;
+  }
+
+  /* la fuente ocupa 4,8 veces su tamaño de ancho con «*MDE-XXXX*»: con 10 mm
+     son 48 mm, que caben en los 56 mm útiles */
+  .package-label__barcode {
+    font-size: 10mm;
+  }
+
+  .package-label__recipient {
+    font-size: 7.5pt;
+  }
+
+  .package-label__location {
+    font-size: 7pt;
+  }
 }
