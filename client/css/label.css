@@ -28,3 +28,69 @@
 .register__label-preview {
   margin: 16px 0 24px;
 }
+
+/* etiqueta en pantalla: misma proporción que la de papel (62 × 29 mm) para que
+   lo que se ve sea lo que se imprime */
+.package-label {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas:
+    'code date'
+    'barcode barcode'
+    'recipient recipient'
+    'location location';
+  align-content: space-between;
+  width: 100%;
+  max-width: 372px;
+  aspect-ratio: 62 / 29;
+  padding: 10px 14px;
+  overflow: hidden;
+  background: #fff;
+  color: #000;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.package-label__code {
+  grid-area: code;
+  font-family: var(--font-mono);
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 1px;
+}
+
+.package-label__date {
+  grid-area: date;
+  align-self: center;
+  font-size: 0.75rem;
+}
+
+/* por debajo de unos 32 px las barras son demasiado finas para el lector */
+.package-label__barcode {
+  grid-area: barcode;
+  font-family: 'Libre Barcode 39';
+  font-size: 44px;
+  line-height: 1;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.package-label__recipient,
+.package-label__location {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.package-label__recipient {
+  grid-area: recipient;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.package-label__location {
+  grid-area: location;
+  font-size: 0.8rem;
+}

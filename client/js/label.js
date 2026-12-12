@@ -1,0 +1,52 @@
+// Va en un módulo aparte porque la ficha del paquete (FIC-8) lo reutiliza para
+// reimprimir la etiqueta igual que en el registro.
+
+// con la zona de Madrid y no la del navegador, para que la etiqueta diga la hora de
+// recepción aunque el equipo esté mal configurado
+const LABEL_DATE_FORMATTER = new Intl.DateTimeFormat('es-ES', {
+  dateStyle: 'short',
+  timeStyle: 'short',
+  timeZone: 'Europe/Madrid',
+});
+
+// Code 39 necesita un asterisco al principio y al final para que el lector sepa
+// dónde empieza y acaba el código
+const BARCODE_DELIMITER = '*';
+
+function createLabelLine(element, text) {
+  const line = document.createElement('p');
+  line.className = `package-label__${element}`;
+  line.textContent = text;
+  return line;
+}
+
+function formatRecipient({ recipientName, recipientCompany }) {
+  return recipientCompany
+    ? `${recipientName} · ${recipientCompany}`
+    : recipientName;
+}
+
+export function renderLabel(packageData) {
+  const { code, location, receivedAt } = packageData;
+
+  const label = document.createElement('article');
+  label.className = 'package-label';
+  label.setAttribute('aria-label', `Etiqueta del paquete ${code}`);
+
+  // el lector de pantalla leería las barras como texto suelto; el código ya está arriba
+  const barcode = createLabelLine(
+    'barcode',
+    `${BARCODE_DELIMITER}${code}${BARCODE_DELIMITER}`,
+  );
+  barcode.setAttribute('aria-hidden', 'true');
+
+  label.append(
+    createLabelLine('code', code),
+    barcode,
+    createLabelLine('recipient', formatRecipient(packageData)),
+    createLabelLine('location', location),
+    createLabelLine('date', LABEL_DATE_FORMATTER.format(new Date(receivedAt))),
+  );
+
+  return label;
+}
