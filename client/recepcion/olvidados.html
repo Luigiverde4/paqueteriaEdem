@@ -55,32 +55,33 @@
 
     <main class="section">
       <div class="container">
-        <h1 class="section__title" id="forgotten-title" tabindex="-1">
-          Paquetes olvidados
-        </h1>
-        <p class="forgotten__intro">
-          Paquetes que siguen en almacén después del plazo que elijas, los más
-          antiguos primero. Desde aquí puedes dejar constancia de cada aviso al
-          destinatario o devolver el paquete al transportista.
-        </p>
+        <div class="forgotten__header">
+          <h1
+            class="section__title forgotten__title"
+            id="forgotten-title"
+            tabindex="-1"
+          >
+            Paquetes olvidados
+          </h1>
 
-        <form id="forgotten-form" class="forgotten__filter">
-          <label class="form__label" for="forgotten-days">
-            Más de
-            <input
-              class="input forgotten__days"
-              type="number"
-              id="forgotten-days"
-              name="days"
-              min="1"
-              max="365"
-              value="7"
-              required
-            />
-            días en almacén
-          </label>
-          <button type="submit" class="button">Actualizar</button>
-        </form>
+          <!-- sin botón: el listado se actualiza al cambiar el plazo -->
+          <form id="forgotten-form" class="forgotten__filter">
+            <label class="form__label forgotten__filter-label">
+              Más de
+              <input
+                class="input forgotten__days"
+                type="number"
+                id="forgotten-days"
+                name="days"
+                min="1"
+                max="365"
+                value="7"
+                required
+              />
+              días en almacén
+            </label>
+          </form>
+        </div>
 
         <p
           id="forgotten-status"
@@ -115,7 +116,13 @@
             <td class="table__cell" data-field="recipientName"></td>
             <td class="table__cell" data-field="recipientCompany"></td>
             <td class="table__cell" data-field="daysInStorage"></td>
-            <td class="table__cell" data-field="lastNotifiedAt"></td>
+            <td class="table__cell">
+              <span data-field="lastNotifiedAt"></span>
+              <span
+                class="forgotten__notified-channel"
+                data-field="lastNotifiedChannel"
+              ></span>
+            </td>
             <td class="table__cell">
               <div class="forgotten__actions">
                 <button
