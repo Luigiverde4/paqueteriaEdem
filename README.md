@@ -72,7 +72,9 @@ Una sola aplicación de Express sirve la API y el frontend, con dos zonas que co
                                       ▼
                     ┌──────────────────────────────────────┐
                     │  Express (contenedor "api")          │
-                    │  Router → Controller → Service        │
+                    │  Router → Controller → Service       │
+                    │                    │                 │
+                    │               Repository             │
                     │                    │                 │
                     │                  Prisma              │
                     └────────────────────┬─────────────────┘
@@ -308,7 +310,9 @@ paqueteriaEdem/
 │   ├── prisma/
 │   ├── src/
 │   │   ├── controllers/ # Leen la petición, llaman al service y construyen la respuesta
+│   │   ├── domain/      # Errores de dominio (sin HTTP ni Prisma)
 │   │   ├── middlewares/ # 404 y traducción de errores a respuestas JSON
+│   │   ├── repositories/ # Consultas a la BBDD con Prisma
 │   │   ├── routes/      # URL + verbo → controller
 │   │   ├── services/    # Lógica de negocio
 │   │   ├── app.js       # La app de Express, sin arrancar (la usan los tests)
@@ -321,7 +325,7 @@ paqueteriaEdem/
 └── .env.example
 ```
 
-El backend va por capas: `Router → Controller → Service → Prisma`. Cada recurso tiene un fichero por capa (por ejemplo, `packages.routes.js`, `packages.controller.js` y `packages.service.js`) y su router se monta en `routes/index.js`, que cuelga de `/api/v1`.
+El backend va por capas: `Router → Controller → Service → Repository → Prisma`. El service solo trabaja con dominio: no conoce Express (recibe datos planos y lanza los errores de `domain/`, que `errorHandler` traduce a HTTP) ni Prisma (las consultas y las transacciones van en el repositorio). Cada recurso tiene un fichero por capa (por ejemplo, `packages.routes.js`, `packages.controller.js`, `packages.service.js` y `packages.repository.js`) y su router se monta en `routes/index.js`, que cuelga de `/api/v1`.
 
 ## Metodología de trabajo
 
