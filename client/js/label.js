@@ -13,9 +13,9 @@ const LABEL_DATE_FORMATTER = new Intl.DateTimeFormat('es-ES', {
 // dónde empieza y acaba el código
 const BARCODE_DELIMITER = '*';
 
-function createLabelLine(element, text) {
+function createLabelLine(elementName, text) {
   const line = document.createElement('p');
-  line.className = `package-label__${element}`;
+  line.className = `package-label__${elementName}`;
   line.textContent = text;
   return line;
 }

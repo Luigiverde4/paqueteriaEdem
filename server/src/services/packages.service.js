@@ -17,8 +17,9 @@ import {
   normalizePackageCode,
 } from '../utils/packageCode.js';
 
-// Con 31^4 códigos posibles, repetir uno cinco veces seguidas solo pasaría con el
-// almacén casi lleno; si ocurre, es un fallo interno y no algo que arregle el usuario.
+// Hay 31^4 códigos posibles y no se reutilizan (son únicos en todo el histórico):
+// repetir uno cinco veces seguidas solo pasaría con cientos de miles de paquetes
+// registrados. Si ocurre, es un fallo interno y no algo que arregle el usuario.
 const MAX_CODE_GENERATION_ATTEMPTS = 5;
 
 // Nombre visible de cada campo en los mensajes de error, que lee recepción. Lleva
