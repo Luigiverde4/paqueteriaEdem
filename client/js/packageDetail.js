@@ -4,6 +4,7 @@ import {
   isBarcodeFontReady,
   renderLabel,
 } from './label.js';
+import { NOTIFICATION_CHANNEL_LABELS } from './notificationChannels.js';
 import { showToast } from './toast.js';
 
 const HTTP_NOT_FOUND = 404;
@@ -25,15 +26,6 @@ const EVENT_LABELS = {
   NOTIFIED: 'Aviso',
   DELIVERED: 'Entregado',
   RETURNED: 'Devuelto',
-};
-
-// Los mismos canales que acepta el aviso de los olvidados (OLV-1).
-const CHANNEL_LABELS = {
-  whatsapp: 'WhatsApp',
-  email: 'email',
-  phone: 'teléfono',
-  in_person: 'en persona',
-  other: 'otro canal',
 };
 
 const dateTimeFormatter = new Intl.DateTimeFormat('es-ES', {
@@ -131,7 +123,7 @@ function describeEventDetails({ type, details }) {
     case 'LOCATION_CHANGED':
       return `De ${details?.from ?? EMPTY_VALUE} a ${details?.to ?? EMPTY_VALUE}`;
     case 'NOTIFIED':
-      return `Aviso por ${CHANNEL_LABELS[details?.channel] ?? details?.channel ?? 'un canal desconocido'}`;
+      return `Canal: ${NOTIFICATION_CHANNEL_LABELS[details?.channel] ?? details?.channel ?? EMPTY_VALUE}`;
     case 'DELIVERED':
       return details?.pickedUpByName
         ? `Recogido por ${details.pickedUpByName}`
