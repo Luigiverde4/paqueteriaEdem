@@ -1,0 +1,92 @@
+import {
+  CARRIER_MAX_LENGTH,
+  DESCRIPTION_MAX_LENGTH,
+  LOCATION_MAX_LENGTH,
+  RECIPIENT_COMPANY_MAX_LENGTH,
+  RECIPIENT_NAME_MAX_LENGTH,
+  TRACKING_NUMBER_MAX_LENGTH,
+} from '../domain/packageLimits.js';
+import { ValidationError } from '../domain/errors.js';
+import { normalizeTrackingNumber } from '../utils/normalize.js';
+
+// Nombre visible de cada campo en los mensajes de error, que lee recepción. Lleva
+// el artículo y el género para que concuerde «obligatorio» u «obligatoria».
+const FIELD_LABELS = {
+  recipientName: { label: 'El destinatario', isFeminine: false },
+  recipientCompany: { label: 'La empresa', isFeminine: true },
+  carrier: { label: 'El transportista', isFeminine: false },
+  trackingNumber: { label: 'El número de seguimiento', isFeminine: false },
+  location: { label: 'La ubicación', isFeminine: true },
+  description: { label: 'La descripción', isFeminine: true },
+};
+
+// El número de seguimiento se normaliza antes de medirlo, porque es así como se
+// guarda y como se compara en la consulta pública.
+const REGISTRATION_RULES = {
+  recipientName: { isRequired: true, maxLength: RECIPIENT_NAME_MAX_LENGTH },
+  recipientCompany: {
+    isRequired: false,
+    maxLength: RECIPIENT_COMPANY_MAX_LENGTH,
+  },
+  carrier: { isRequired: true, maxLength: CARRIER_MAX_LENGTH },
+  trackingNumber: {
+    isRequired: false,
+    maxLength: TRACKING_NUMBER_MAX_LENGTH,
+    normalize: normalizeTrackingNumber,
+  },
+  location: { isRequired: true, maxLength: LOCATION_MAX_LENGTH },
+  description: { isRequired: false, maxLength: DESCRIPTION_MAX_LENGTH },
+};
+
+// Un campo vacío o solo con espacios cuenta como no enviado, para que un opcional
+// se guarde como null y no como cadena vacía.
+function readTextField(body, field) {
+  const value = body[field];
+  if (value === undefined || value === null) {
+    return null;
+  }
+
+  if (typeof value !== 'string') {
+    throw new ValidationError(
+      `${FIELD_LABELS[field].label} tiene que ser un texto`,
+    );
+  }
+
+  const trimmed = value.trim();
+  return trimmed === '' ? null : trimmed;
+}
+
+function validateField(body, field) {
+  const { isRequired, maxLength, normalize } = REGISTRATION_RULES[field];
+  const { label, isFeminine } = FIELD_LABELS[field];
+  const text = readTextField(body, field);
+  const value = text === null || !normalize ? text : normalize(text);
+
+  if (value === null) {
+    if (isRequired) {
+      const requiredWord = isFeminine ? 'obligatoria' : 'obligatorio';
+      throw new ValidationError(`${label} es ${requiredWord}`);
+    }
+    return null;
+  }
+
+  if (value.length > maxLength) {
+    throw new ValidationError(
+      `${label} no puede tener más de ${maxLength} caracteres`,
+    );
+  }
+
+  return value;
+}
+
+// Solo se copian los campos conocidos: así el cuerpo no puede fijar el código,
+// el estado ni las fechas del paquete.
+function validateRegistration(input) {
+  const body = input ?? {};
+  return Object.fromEntries(
+    Object.keys(REGISTRATION_RULES).map(field => [
+      field,
+      validateField(body, field),
+    ]),
+  );
+}
