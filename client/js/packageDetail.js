@@ -1,4 +1,4 @@
-import { apiRequest } from './api.js';
+import { API_BASE_URL, apiRequest } from './api.js';
 import {
   BARCODE_FONT_ERROR_MESSAGE,
   isBarcodeFontReady,
@@ -162,7 +162,7 @@ function renderSignature(packageData) {
   }
 
   const image = document.getElementById('signature-image');
-  image.src = `/api/v1${packagePath(packageData.code, '/signature')}`;
+  image.src = `${API_BASE_URL}${packagePath(packageData.code, '/signature')}`;
   image.alt = `Firma de ${packageData.pickedUpByName}`;
   document.getElementById('signature-caption').textContent =
     `${packageData.pickedUpByName} · ${formatDate(packageData.deliveredAt)}`;
