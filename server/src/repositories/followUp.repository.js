@@ -1,8 +1,8 @@
 import { prisma } from '../lib/prisma.js';
 import { recordEvent } from './events.repository.js';
 
-// Devuelve cada paquete sin events y con lastNotifiedAt, para que el service no
-// dependa de la forma en que Prisma devuelve las relaciones.
+// Devuelve cada paquete sin events y con lastNotifiedAt y lastNotifiedChannel, para
+// que el service no dependa de la forma en que Prisma devuelve las relaciones.
 export async function findForgottenPackages(receivedBefore) {
   const forgottenPackages = await prisma.package.findMany({
     where: { status: 'IN_STORAGE', receivedAt: { lt: receivedBefore } },
@@ -12,7 +12,7 @@ export async function findForgottenPackages(receivedBefore) {
         where: { type: 'NOTIFIED' },
         orderBy: { createdAt: 'desc' },
         take: 1,
-        select: { createdAt: true },
+        select: { createdAt: true, details: true },
       },
     },
   });
@@ -20,6 +20,7 @@ export async function findForgottenPackages(receivedBefore) {
   return forgottenPackages.map(({ events, ...packageFields }) => ({
     ...packageFields,
     lastNotifiedAt: events[0]?.createdAt ?? null,
+    lastNotifiedChannel: events[0]?.details?.channel ?? null,
   }));
 }
 
