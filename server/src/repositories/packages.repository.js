@@ -34,3 +34,13 @@ export async function createPackageWithEvent(packageData, staffId) {
     throw error;
   }
 }
+
+// Devuelve cuántas filas ha cambiado (0 si el código no existe). No guarda evento:
+// imprimir la etiqueta no cambia el estado del paquete.
+export async function markLabelPrinted(code) {
+  const { count } = await prisma.package.updateMany({
+    where: { code },
+    data: { labelPrintedAt: new Date() },
+  });
+  return count;
+}
