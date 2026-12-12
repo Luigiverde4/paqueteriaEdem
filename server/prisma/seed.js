@@ -58,6 +58,7 @@ const DEMO_PACKAGES = [
     description: 'Paquete grande',
     location: 'Almacén',
     receivedDaysAgo: 0.25,
+    isLabelPending: true,
     events: [
       { type: 'RECEIVED', daysAgo: 0.25, details: { location: 'Mostrador' } },
       {
@@ -78,6 +79,7 @@ const DEMO_PACKAGES = [
     description: 'Sobre',
     location: 'Mostrador',
     receivedDaysAgo: 0.1,
+    isLabelPending: true,
     events: [
       { type: 'RECEIVED', daysAgo: 0.1, details: { location: 'Mostrador' } },
     ],
@@ -256,14 +258,20 @@ async function seedStaff() {
 
 // Datos de paquetes con eventos
 function toPackageCreateData(demoPackage, staffId) {
-  const { receivedDaysAgo, deliveredDaysAgo, events, ...packageFields } =
-    demoPackage;
+  const {
+    receivedDaysAgo,
+    deliveredDaysAgo,
+    isLabelPending,
+    events,
+    ...packageFields
+  } = demoPackage;
   const receivedAt = daysAgo(receivedDaysAgo);
   return {
     ...packageFields,
     receivedAt,
-    // en recepción la etiqueta se imprime nada más recibirlo
-    labelPrintedAt: receivedAt,
+    // en recepción la etiqueta se imprime nada más recibirlo; algunos se dejan
+    // pendientes para que la pantalla de etiquetas por imprimir tenga contenido
+    labelPrintedAt: isLabelPending ? null : receivedAt,
     deliveredAt:
       deliveredDaysAgo === undefined ? null : daysAgo(deliveredDaysAgo),
     events: {
