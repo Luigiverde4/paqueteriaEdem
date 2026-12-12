@@ -6,14 +6,24 @@ const loginForm = document.getElementById('login-form');
 const loginError = document.getElementById('login-error');
 const submitButton = document.getElementById('login-button');
 
+// new URL lanza un error con un next mal formado; se trata como si no hubiera.
+// (URL.parse lo haría sin try, pero solo existe en navegadores de 2024 en adelante.)
+function parseSameOriginUrl(value) {
+  try {
+    const url = new URL(value, location.origin);
+    return url.origin === location.origin ? url : null;
+  } catch {
+    return null;
+  }
+}
+
 // Solo se vuelve a páginas de esta misma web: si next apuntara a otra, alguien
-// podría mandar un enlace de login que, al entrar, lleve a una web falsa. URL.parse
-// devuelve null con un next mal formado, que también lleva al panel.
+// podría mandar un enlace de login que, al entrar, lleve a una web falsa.
 function getNextPath() {
   const next = new URLSearchParams(location.search).get('next');
-  const nextUrl = next ? URL.parse(next, location.origin) : null;
+  const nextUrl = next ? parseSameOriginUrl(next) : null;
 
-  return nextUrl?.origin === location.origin
+  return nextUrl
     ? `${nextUrl.pathname}${nextUrl.search}${nextUrl.hash}`
     : PANEL_PATH;
 }
