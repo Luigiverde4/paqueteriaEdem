@@ -1,15 +1,14 @@
 import { apiRequest } from './api.js';
-import { renderLabel } from './label.js';
+import {
+  BARCODE_FONT_ERROR_MESSAGE,
+  isBarcodeFontReady,
+  renderLabel,
+} from './label.js';
 
 // se conservan al vaciar el formulario porque suelen llegar varios paquetes juntos
 // del mismo transportista y se guardan en el mismo sitio
 const KEPT_FIELD_NAMES = ['carrier', 'location'];
 const LABEL_PRINTED_MESSAGE = 'Etiqueta marcada como impresa';
-// el navegador solo descarga la fuente de las barras al usarla; si se imprime
-// antes de que llegue, el código saldría como texto y no como barras
-const BARCODE_FONT = "10mm 'Libre Barcode 39'";
-const BARCODE_FONT_ERROR_MESSAGE =
-  'No se ha podido cargar la fuente del código de barras. Recarga la página e inténtalo de nuevo.';
 
 const form = document.getElementById('register-form');
 const submitButton = form.querySelector('button[type="submit"]');
@@ -124,18 +123,6 @@ form.addEventListener('submit', async event => {
     submitButton.disabled = false;
   }
 });
-
-// Sin la fuente las barras saldrían como texto y la etiqueta no se podría escanear,
-// así que es mejor no imprimir y avisar. load() rechaza si falla la descarga y
-// resuelve vacío si ninguna @font-face coincide.
-async function isBarcodeFontReady() {
-  try {
-    const loadedFonts = await document.fonts.load(BARCODE_FONT);
-    return loadedFonts.length > 0;
-  } catch {
-    return false;
-  }
-}
 
 printButton.addEventListener('click', async () => {
   hideLabelMessages();
