@@ -257,7 +257,7 @@ PostgreSQL corre en Docker (servicio `db`) y el esquema está en `server/prisma/
 
 Para cambiar el esquema, edita `schema.prisma` y ejecuta `make db-migrate`: Prisma pide un nombre y crea la migración en `server/prisma/migrations/`, que se sube al repo.
 
-**Datos de demo:** con las migraciones aplicadas, ejecuta `make db-seed` (desde Prisma 7 no se lanza solo después de `make db-migrate`). Crea un empleado y 8 paquetes en distintos estados (en almacén, olvidados, entregados y devuelto), con fechas relativas al momento de ejecutarlo. Se puede repetir sin duplicar nada, pero no refresca lo que ya existe: para empezar de cero, ejecuta `make db-reset` (borra todos los datos, reaplica las migraciones y vuelve a cargar el seed). Las credenciales de demo son `recepcion@edem.es` / `recepcion2026`; son solo para desarrollo.
+**Datos de demo:** con las migraciones aplicadas, ejecuta `make db-seed` (desde Prisma 7 no se lanza solo después de `make db-migrate`). Crea un empleado y 12 paquetes en distintos estados (en almacén, olvidados, entregados y devuelto), entre ellos un envío de dos bultos con el mismo número de seguimiento (`NX0045127893`), todos con la etiqueta ya impresa salvo dos recientes (`MDE-T5KR` y `MDE-9H3T`), para que se vea la lista de etiquetas por imprimir, y con fechas relativas al momento de ejecutarlo. Se puede repetir sin duplicar nada, pero no refresca lo que ya existe: para empezar de cero, ejecuta `make db-reset` (borra todos los datos, reaplica las migraciones y vuelve a cargar el seed). Las credenciales de demo son `recepcion@edem.es` / `recepcion2026`; son solo para desarrollo.
 
 ### Comandos (`make`)
 
