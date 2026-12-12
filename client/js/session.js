@@ -24,10 +24,21 @@ logoutButton.addEventListener('click', async () => {
   logoutButton.disabled = true;
   try {
     await apiRequest('/auth/logout', { method: 'POST' });
-    location.assign(LOGIN_PATH);
+    // replace y no assign: así «Atrás» no vuelve a esta página con sus datos.
+    location.replace(LOGIN_PATH);
   } catch {
     showToast(LOGOUT_ERROR_MESSAGE);
     logoutButton.disabled = false;
+  }
+});
+
+// Al volver con «Atrás», el navegador puede restaurar la página de su caché con
+// los datos ya pintados y sin pedir nada al servidor. En un ordenador compartido
+// de recepción, eso enseñaría los paquetes después de cerrar sesión: se vuelve a
+// comprobar la sesión, y sin ella se va al login.
+window.addEventListener('pageshow', event => {
+  if (event.persisted) {
+    showSessionStaff();
   }
 });
 
