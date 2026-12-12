@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Paquetes olvidados · Paquetería Marina de Empresas</title>
+    <link rel="stylesheet" href="/css/styles.css" />
+    <link rel="stylesheet" href="/css/forgotten.css" />
+    <script type="module" src="/js/forgotten.js"></script>
+  </head>
+  <body>
+    <header class="header">
+      <div class="container header__inner">
+        <a href="/" class="header__logo">
+          <span class="header__logo-icon">MDE</span>
+          Paquetería Marina de Empresas
+        </a>
+        <nav aria-label="Principal">
+          <ul class="header__nav">
+            <li><a href="/" class="header__nav-link">Consultar paquete</a></li>
+            <li>
+              <a
+                href="/recepcion/"
+                class="header__nav-link header__nav-link--active"
+                >Recepción</a
+              >
+            </li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <nav class="panel-nav" aria-label="Recepción">
+      <ul class="container panel-nav__list">
+        <li>
+          <a href="/recepcion/registro.html" class="panel-nav__link"
+            >Registrar paquete</a
+          >
+        </li>
+        <li>
+          <a href="/recepcion/recogida.html" class="panel-nav__link"
+            >Entregar paquete</a
+          >
+        </li>
+        <li>
+          <a
+            href="/recepcion/olvidados.html"
+            class="panel-nav__link panel-nav__link--active"
+            aria-current="page"
+            >Paquetes olvidados</a
+          >
+        </li>
+      </ul>
+    </nav>
+
+    <main class="section">
+      <div class="container">
+        <h1 class="section__title">Paquetes olvidados</h1>
+        <p class="forgotten__intro">
+          Paquetes que siguen en almacén después del plazo que elijas, los más
+          antiguos primero. Desde aquí puedes dejar constancia de cada aviso al
+          destinatario o devolver el paquete al transportista.
+        </p>
+
+        <form id="forgotten-form" class="forgotten__filter">
+          <label class="form__label" for="forgotten-days">
+            Más de
+            <input
+              class="input forgotten__days"
+              type="number"
+              id="forgotten-days"
+              name="days"
+              min="1"
+              max="365"
+              value="7"
+              required
+            />
+            días en almacén
+          </label>
+          <button type="submit" class="button">Actualizar</button>
+        </form>
+
+        <p
+          id="forgotten-status"
+          class="forgotten__status"
+          aria-live="polite"
+        ></p>
+
+        <div class="forgotten__table-wrapper">
+          <table class="table" id="forgotten-table" hidden>
+            <caption class="visually-hidden">
+              Paquetes olvidados
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col" class="table__heading">Código</th>
+                <th scope="col" class="table__heading">Destinatario</th>
+                <th scope="col" class="table__heading">Empresa</th>
+                <th scope="col" class="table__heading">Días en almacén</th>
+                <th scope="col" class="table__heading">Último aviso</th>
+                <th scope="col" class="table__heading">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="forgotten-body"></tbody>
+          </table>
+        </div>
+
+        <template id="forgotten-row-template">
+          <tr class="table__row">
+            <td class="table__cell">
+              <a class="forgotten__code" data-field="code"></a>
+            </td>
+            <td class="table__cell" data-field="recipientName"></td>
+            <td class="table__cell" data-field="recipientCompany"></td>
+            <td class="table__cell" data-field="daysInStorage"></td>
+            <td class="table__cell" data-field="lastNotifiedAt"></td>
+            <td class="table__cell">
+              <div class="forgotten__actions"></div>
+            </td>
+          </tr>
+        </template>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <div class="footer__columns">
+          <div>
+            <strong>Marina de Empresas</strong>
+            <p>Servicio de paquetería de recepción</p>
+          </div>
+          <ul class="footer__list">
+            <li><a href="/" class="footer__link">Consultar paquete</a></li>
+            <li>
+              <a href="/recepcion/" class="footer__link">Acceso recepción</a>
+            </li>
+          </ul>
+          <ul class="footer__list">
+            <li>
+              <a
+                href="https://marinadeempresas.es/"
+                class="footer__link"
+                target="_blank"
+                rel="noopener"
+                >marinadeempresas.es</a
+              >
+            </li>
+            <li>
+              <a
+                href="https://edem.eu/"
+                class="footer__link"
+                target="_blank"
+                rel="noopener"
+                >EDEM</a
+              >
+            </li>
+          </ul>
+        </div>
+        <p class="footer__signature">PROYECTO EDEM · MADE WITH ♡ IN VALENCIA</p>
+      </div>
+    </footer>
+  </body>
+</html>
