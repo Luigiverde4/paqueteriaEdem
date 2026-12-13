@@ -105,8 +105,9 @@
 .stats__x-axis {
   display: grid;
   grid-template-columns: repeat(var(--day-count), minmax(0, 1fr));
-  /* 2 px entre barras para que no se peguen aunque haya muchos días */
-  gap: 2px;
+  /* sin gap: con un intervalo de un año, 2 px por hueco ya ocupan más que el
+     gráfico en el móvil y las barras se quedan a 0. La separación la da el
+     ancho de la barra dentro de su columna */
   list-style: none;
 }
 
@@ -129,9 +130,10 @@
 }
 
 /* finas aunque haya pocos días (24 px como mucho) y con la punta redondeada;
-   la base queda recta sobre la línea del 0 */
+   la base queda recta sobre la línea del 0. El 80 % deja hueco entre barras
+   que encoge con ellas, sea cual sea el número de días */
 .stats__bar {
-  width: 100%;
+  width: 80%;
   max-width: 24px;
   height: calc(var(--bar-value) * 100%);
   background: var(--color-primary);
