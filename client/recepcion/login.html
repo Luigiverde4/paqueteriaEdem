@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Recepción · Paquetería Marina de Empresas</title>
     <link rel="stylesheet" href="/css/styles.css" />
+    <script type="module" src="/js/login.js"></script>
   </head>
   <body>
     <header class="header">
@@ -32,16 +33,21 @@
     <main>
       <section class="section">
         <div class="container">
-          <!-- de momento solo maqueta, falta la parte de auth en el back -->
           <div class="card card--narrow">
             <h2 class="section__title">Acceso recepción</h2>
+            <p
+              id="login-error"
+              class="alert alert--error"
+              role="alert"
+              hidden
+            ></p>
             <form id="login-form" class="form" method="post">
               <div class="form__field">
-                <label for="username" class="form__label">Usuario</label>
+                <label for="email" class="form__label">Email</label>
                 <input
-                  type="text"
-                  id="username"
-                  name="username"
+                  type="email"
+                  id="email"
+                  name="email"
                   class="input"
                   autocomplete="username"
                   required
@@ -58,7 +64,9 @@
                   required
                 />
               </div>
-              <button type="submit" class="button">Entrar</button>
+              <button type="submit" id="login-button" class="button">
+                Entrar
+              </button>
             </form>
           </div>
         </div>
