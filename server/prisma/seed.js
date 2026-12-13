@@ -1,4 +1,4 @@
-// Datos de demo: un empleado de recepción y 12 paquetes en distintos estados.
+// Datos de demo: dos empleados de recepción y 12 paquetes en distintos estados.
 
 import { prisma } from '../src/lib/prisma.js';
 import { hashPassword } from '../src/utils/password.js';
@@ -10,12 +10,20 @@ const daysAgo = days => new Date(SEED_TIME - days * MS_PER_DAY);
 
 ////////////////////////// DATOS
 
-// Staff
-const DEMO_STAFF = {
-  name: 'Recepción Marina de Empresas',
-  email: 'recepcion@edem.es',
-  password: 'recepcion2026',
-};
+// Staff. Hay dos para enseñar que cada evento queda a nombre de quien lo hizo;
+// los eventos de los paquetes de demo van a nombre del primero.
+const DEMO_STAFF = [
+  {
+    name: 'Recepción Marina de Empresas',
+    email: 'recepcion@edem.es',
+    password: 'recepcion2026',
+  },
+  {
+    name: 'Recepción Turno de Tarde',
+    email: 'tarde@edem.es',
+    password: 'tarde2026',
+  },
+];
 
 // Paquetes
 const DEMO_PACKAGES = [
@@ -247,13 +255,20 @@ const DEMO_PACKAGES = [
 ////////////////////////// Funciones
 
 //  si el empleado ya existe no se toca, así repetir el seed no cambia nada.
-async function seedStaff() {
-  const { name, email, password } = DEMO_STAFF;
+async function seedOneStaff({ name, email, password }) {
   return prisma.staff.upsert({
     where: { email },
     update: {},
     create: { name, email, passwordHash: await hashPassword(password) },
   });
+}
+
+async function seedStaff() {
+  const staffMembers = [];
+  for (const demoStaff of DEMO_STAFF) {
+    staffMembers.push(await seedOneStaff(demoStaff));
+  }
+  return staffMembers;
 }
 
 // Datos de paquetes con eventos
@@ -296,10 +311,11 @@ async function seedPackages(staffId) {
 }
 
 try {
-  const staff = await seedStaff();
-  await seedPackages(staff.id);
+  const staffMembers = await seedStaff();
+  await seedPackages(staffMembers[0].id);
+  const staffEmails = staffMembers.map(staff => staff.email).join(', ');
   console.log(
-    `Seed completado: empleado ${staff.email} y ${DEMO_PACKAGES.length} paquetes de demo.`,
+    `Seed completado: empleados ${staffEmails} y ${DEMO_PACKAGES.length} paquetes de demo.`,
   );
 } catch (error) {
   console.error('Error al ejecutar el seed:', error);
