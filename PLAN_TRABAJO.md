@@ -136,7 +136,7 @@ Notas:
 - **`:code` acepta cualquier formato** (`7K4P`, `mde-7k4p`, `MDE7K4P` o `MDE-7K4P`) y se normaliza con `normalizePackageCode`; las respuestas devuelven siempre `MDE-XXXX`.
 - **`/tracking` no devuelve nunca** el nombre del destinatario ni la ubicación ([propuesta, sección 5](docs/propuesta.md#5-flujo-del-destinatario)), y solo devuelve el código mientras el paquete está en almacén. Devuelve un array porque los envíos de varios bultos comparten número de seguimiento.
 - **Olvidados en su propia ruta** (`/forgotten-packages`) y no en `/packages/forgotten`, para que no la capture `/packages/:code` según el orden en que se monten los routers.
-- **Códigos de estado:** `201` al crear, `204` sin cuerpo, `400` datos no válidos (o JSON mal formado), `401` sin sesión, `404` no existe, `409` el estado del paquete no permite la acción, `413` el cuerpo supera el límite de `express.json`. Todos los mensajes, en español.
+- **Códigos de estado:** `201` al crear, `204` sin cuerpo, `400` datos no válidos (o JSON mal formado), `401` sin sesión, `404` no existe, `409` el estado del paquete no permite la acción, `413` el cuerpo supera el límite de `express.json` (100 KB, y 1 MB solo en la recogida, por la firma), `429` demasiados intentos. Todos los mensajes, en español.
 
 ## 4. Hitos
 
