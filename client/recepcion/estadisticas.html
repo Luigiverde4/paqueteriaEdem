@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Estadísticas · Paquetería Marina de Empresas</title>
+    <link rel="stylesheet" href="/css/styles.css" />
+    <script type="module" src="/js/session.js"></script>
+    <link rel="stylesheet" href="/css/stats.css" />
+    <script type="module" src="/js/stats.js"></script>
+  </head>
+  <body>
+    <header class="header">
+      <div class="container header__inner">
+        <a href="/" class="header__logo">
+          <span class="header__logo-icon">MDE</span>
+          Paquetería Marina de Empresas
+        </a>
+        <nav aria-label="Principal">
+          <ul class="header__nav">
+            <li><a href="/" class="header__nav-link">Consultar paquete</a></li>
+            <li>
+              <a
+                href="/recepcion/"
+                class="header__nav-link header__nav-link--active"
+                >Recepción</a
+              >
+            </li>
+            <li id="session-staff" class="header__session" hidden>
+              <span id="session-name" class="header__session-name"></span>
+              <button type="button" id="logout-button" class="header__logout">
+                Cerrar sesión
+              </button>
+            </li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <nav class="panel-nav" aria-label="Recepción">
+      <ul class="container panel-nav__list">
+        <li>
+          <a href="/recepcion/registro.html" class="panel-nav__link"
+            >Registrar paquete</a
+          >
+        </li>
+        <li>
+          <a href="/recepcion/recogida.html" class="panel-nav__link"
+            >Entregar paquete</a
+          >
+        </li>
+        <li>
+          <a href="/recepcion/olvidados.html" class="panel-nav__link"
+            >Paquetes olvidados</a
+          >
+        </li>
+        <li>
+          <a href="/recepcion/etiquetas.html" class="panel-nav__link"
+            >Etiquetas por imprimir</a
+          >
+        </li>
+        <li>
+          <a
+            href="/recepcion/estadisticas.html"
+            class="panel-nav__link panel-nav__link--active"
+            aria-current="page"
+            >Estadísticas</a
+          >
+        </li>
+      </ul>
+    </nav>
+
+    <main class="section">
+      <div class="container">
+        <div class="stats__header">
+          <h1 class="section__title stats__title">Estadísticas</h1>
+
+          <form id="stats-form" class="stats__filter">
+            <div class="stats__filter-field">
+              <label class="form__label" for="stats-from">Desde</label>
+              <input class="input" type="date" id="stats-from" name="from" />
+            </div>
+            <div class="stats__filter-field">
+              <label class="form__label" for="stats-to">Hasta</label>
+              <input class="input" type="date" id="stats-to" name="to" />
+            </div>
+            <button type="submit" class="button">Actualizar</button>
+          </form>
+        </div>
+
+        <p id="stats-status" class="stats__status" aria-live="polite"></p>
+
+        <div id="stats-content" hidden>
+          <dl class="stats__figures">
+            <div class="card stats__figure">
+              <dt class="stats__figure-label">En almacén ahora</dt>
+              <dd class="stats__figure-value" id="stat-in-storage"></dd>
+            </div>
+            <div class="card stats__figure">
+              <dt class="stats__figure-label">Recibidos en el intervalo</dt>
+              <dd class="stats__figure-value" id="stat-received"></dd>
+            </div>
+            <div class="card stats__figure">
+              <dt class="stats__figure-label">
+                Tiempo medio hasta la recogida
+              </dt>
+              <dd class="stats__figure-value" id="stat-pickup-time"></dd>
+            </div>
+          </dl>
+
+          <figure class="card stats__chart">
+            <figcaption class="card__title" id="chart-title">
+              Paquetes recibidos por día
+            </figcaption>
+
+            <div class="stats__plot">
+              <ol
+                class="stats__y-axis"
+                id="chart-y-axis"
+                aria-hidden="true"
+              ></ol>
+              <ol
+                class="stats__bars"
+                id="chart-bars"
+                aria-labelledby="chart-title"
+              ></ol>
+              <p class="stats__tooltip" id="chart-tooltip" hidden></p>
+            </div>
+            <ol class="stats__x-axis" id="chart-x-axis" aria-hidden="true"></ol>
+
+            <details class="stats__table-view">
+              <summary>Ver como tabla</summary>
+              <table class="table">
+                <caption class="visually-hidden">
+                  Paquetes recibidos por día
+                </caption>
+                <thead>
+                  <tr>
+                    <th scope="col" class="table__heading">Día</th>
+                    <th scope="col" class="table__heading">Paquetes</th>
+                  </tr>
+                </thead>
+                <tbody id="chart-table-body"></tbody>
+              </table>
+            </details>
+          </figure>
+        </div>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <div class="footer__columns">
+          <div>
+            <strong>Marina de Empresas</strong>
+            <p>Servicio de paquetería de recepción</p>
+          </div>
+          <ul class="footer__list">
+            <li><a href="/" class="footer__link">Consultar paquete</a></li>
+            <li>
+              <a href="/recepcion/" class="footer__link">Acceso recepción</a>
+            </li>
+          </ul>
+          <ul class="footer__list">
+            <li>
+              <a
+                href="https://marinadeempresas.es/"
+                class="footer__link"
+                target="_blank"
+                rel="noopener"
+                >marinadeempresas.es</a
+              >
+            </li>
+            <li>
+              <a
+                href="https://edem.eu/"
+                class="footer__link"
+                target="_blank"
+                rel="noopener"
+                >EDEM</a
+              >
+            </li>
+          </ul>
+        </div>
+        <p class="footer__signature">PROYECTO EDEM · MADE WITH ♡ IN VALENCIA</p>
+      </div>
+    </footer>
+  </body>
+</html>

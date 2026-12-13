@@ -103,12 +103,17 @@ img {
   z-index: 10;
 }
 
+/* Si el logo, los enlaces y la sesión no caben en una línea, bajan a la
+   siguiente en vez de salirse por la derecha o apretar el texto. */
 .header__inner {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   min-height: 70px;
-  gap: 16px;
+  gap: 8px 16px;
+  padding-top: 12px;
+  padding-bottom: 12px;
 }
 
 .header__logo {
@@ -136,7 +141,9 @@ img {
 
 .header__nav {
   display: flex;
-  gap: 28px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 28px;
   list-style: none;
 }
 
@@ -492,6 +499,73 @@ textarea.input {
   background: var(--color-primary-soft);
 }
 
+/* En el móvil y en una tablet en vertical una fila no cabe a lo ancho y, al
+   desplazar la tabla, se pierde de vista el código o los botones. Cada fila pasa a ser una tarjeta y cada dato
+   lleva delante su nombre, que la celda trae en data-label. Solo en pantalla: al
+   imprimir, el papel es igual de estrecho y se quiere la tabla. */
+@media screen and (max-width: 800px) {
+  .table,
+  .table thead,
+  .table tbody,
+  .table tr,
+  .table__cell {
+    display: block;
+  }
+
+  .table {
+    border: none;
+    background: none;
+    overflow: visible;
+  }
+
+  /* los nombres de las columnas ya van en cada dato; solo se queda la cabecera
+     que lleva un control, como «Seleccionar todas» */
+  .table__heading {
+    display: none;
+  }
+
+  .table__heading:has(input) {
+    display: block;
+    padding: 0 0 12px;
+    background: none;
+    color: var(--color-text);
+    font-size: 1rem;
+    text-transform: none;
+    letter-spacing: normal;
+  }
+
+  .table__row {
+    padding: 8px 16px;
+    background: #fff;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+  }
+
+  .table__row + .table__row {
+    margin-top: 12px;
+  }
+
+  .table__cell {
+    padding: 6px 0;
+    border-top: none;
+  }
+
+  /* minmax(0, …) para que un texto largo sin espacios no ensanche la tarjeta */
+  .table__cell[data-label] {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: 12px;
+    overflow-wrap: anywhere;
+  }
+
+  .table__cell[data-label]::before {
+    content: attr(data-label);
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--color-text-muted);
+  }
+}
+
 /* avisos flotantes (js/toast.js): confirman una acción sin mover el contenido */
 .toast-region {
   position: fixed;
@@ -548,8 +622,21 @@ textarea.input {
     flex-direction: column;
   }
 
+  /* fija, la cabecera en varias líneas ocupa un trozo grande de la pantalla */
+  .header {
+    position: static;
+  }
+
+  .header__inner {
+    min-height: 0;
+  }
+
+  .header__logo {
+    font-size: 1rem;
+  }
+
   .header__nav {
-    gap: 16px;
+    gap: 8px 16px;
   }
 
   .toast-region {

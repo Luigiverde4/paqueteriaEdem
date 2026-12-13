@@ -63,6 +63,11 @@
             >Etiquetas por imprimir</a
           >
         </li>
+        <li>
+          <a href="/recepcion/estadisticas.html" class="panel-nav__link"
+            >Estadísticas</a
+          >
+        </li>
       </ul>
     </nav>
 
@@ -96,12 +101,14 @@
             <thead>
               <tr>
                 <th scope="col" class="table__heading pending-labels__check">
-                  <input
-                    type="checkbox"
-                    id="select-all"
-                    aria-label="Seleccionar todas"
-                    checked
-                  />
+                  <!-- el texto solo se ve en el móvil, donde las filas son
+                       tarjetas y la casilla se queda sola encima de ellas -->
+                  <label class="pending-labels__select-all">
+                    <input type="checkbox" id="select-all" checked />
+                    <span class="pending-labels__select-all-text"
+                      >Seleccionar todas</span
+                    >
+                  </label>
                 </th>
                 <th scope="col" class="table__heading">Código</th>
                 <th scope="col" class="table__heading">Destinatario</th>
@@ -116,16 +123,32 @@
 
         <template id="pending-label-row-template">
           <tr class="table__row">
-            <td class="table__cell pending-labels__check">
+            <td class="table__cell pending-labels__check" data-label="Imprimir">
               <input type="checkbox" data-field="selected" />
             </td>
-            <td class="table__cell">
+            <td class="table__cell" data-label="Código">
               <a class="pending-labels__code" data-field="code"></a>
             </td>
-            <td class="table__cell" data-field="recipientName"></td>
-            <td class="table__cell" data-field="recipientCompany"></td>
-            <td class="table__cell" data-field="location"></td>
-            <td class="table__cell" data-field="receivedAt"></td>
+            <td
+              class="table__cell"
+              data-label="Destinatario"
+              data-field="recipientName"
+            ></td>
+            <td
+              class="table__cell"
+              data-label="Empresa"
+              data-field="recipientCompany"
+            ></td>
+            <td
+              class="table__cell"
+              data-label="Ubicación"
+              data-field="location"
+            ></td>
+            <td
+              class="table__cell"
+              data-label="Llegada"
+              data-field="receivedAt"
+            ></td>
           </tr>
         </template>
 
