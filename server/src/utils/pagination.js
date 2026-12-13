@@ -5,6 +5,10 @@ const FIRST_PAGE = 1;
 const DEFAULT_PAGE_SIZE = 20;
 // Sin máximo, un pageSize enorme volvería a traer la tabla entera de una vez.
 const MAX_PAGE_SIZE = 50;
+// Prisma rechaza un skip que no quepa en 64 bits. Sin tope, que (page - 1) * pageSize
+// no se pase dependería de que MAX_PAGE_SIZE siga siendo pequeño; un millón de
+// páginas sobra para cualquier listado real.
+const MAX_PAGE = 1_000_000;
 // Aislamiento de la transacción que lee una página y el total (ver repositorios).
 export const PAGE_ISOLATION_LEVEL = 'RepeatableRead';
 
@@ -28,8 +32,8 @@ export function parsePagination({ page, pageSize }) {
   return {
     page: parsePositiveInteger(page, {
       defaultValue: FIRST_PAGE,
-      max: Number.MAX_SAFE_INTEGER,
-      errorMessage: 'La página tiene que ser un número entero positivo',
+      max: MAX_PAGE,
+      errorMessage: `La página tiene que ser un número entero entre 1 y ${MAX_PAGE}`,
     }),
     pageSize: parsePositiveInteger(pageSize, {
       defaultValue: DEFAULT_PAGE_SIZE,

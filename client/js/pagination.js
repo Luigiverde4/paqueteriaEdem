@@ -1,4 +1,6 @@
 export const FIRST_PAGE = 1;
+// El mismo máximo que acepta el servidor (server/src/utils/pagination.js).
+const MAX_PAGE = 1_000_000;
 
 const NUMBER_FORMATTER = new Intl.NumberFormat('es-ES');
 
@@ -16,7 +18,9 @@ export function isPageOutOfRange(pageResult) {
 // por la primera. Un número enorme tampoco, porque el servidor lo rechazaría.
 export function readPageParam(params) {
   const page = Number(params.get('page'));
-  return Number.isSafeInteger(page) && page >= FIRST_PAGE ? page : FIRST_PAGE;
+  return Number.isInteger(page) && page >= FIRST_PAGE && page <= MAX_PAGE
+    ? page
+    : FIRST_PAGE;
 }
 
 // Controles «Anterior · Página X de Y · Siguiente» de un listado paginado. Solo
