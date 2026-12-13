@@ -450,7 +450,7 @@ Los extras 3 y 4 casi se excluyen entre sí ([propuesta, sección 15, punto 6](d
 
 - [x] **EXT1-1 · Endpoint `GET /pending-labels`.** Paquetes `IN_STORAGE` con `labelPrintedAt` vacío, los más antiguos primero.
 - [x] **EXT1-2 · Pantalla de pendientes.** `client/recepcion/etiquetas.html` con la lista de etiquetas pendientes y una casilla por paquete (todas marcadas por defecto), y su enlace en el panel.
-- [x] **EXT1-3 · Imprimir todas.** **Imprimir seleccionadas** pinta una `.package-label` por paquete con `renderLabel` y un salto de página entre ellas, llama a `window.print()` y, en `afterprint`, marca cada una con `label-printed`.
+- [x] **EXT1-3 · Imprimir todas.** **Imprimir seleccionadas** pinta una `.package-label` por paquete con `renderLabel` y un salto de página entre ellas, llama a `window.print()` y, en `afterprint`, pregunta si salieron bien: solo si se contesta que sí marca cada una con `label-printed`, porque el navegador no dice si se canceló la impresión.
 
 **Extra 2 · Estadísticas** (rama `feat/estadisticas`). No necesita nada antes.
 
