@@ -423,19 +423,19 @@ Tareas del backend:
 
 Tareas del frontend:
 
-- [ ] **LOG-8 · Página de login.** Partir de la maqueta que `H0-16` mueve a `client/recepcion/login.html` (#7). Cambiar el campo «Usuario» por «Email» (`type="email"`, `name="email"`), porque el contrato inicia sesión con el email; añadir un aviso de error con `aria-live` y `client/js/login.js`, que llama a `POST /auth/login` y, al entrar, vuelve a la página de `?next=` o al panel.
-- [ ] **LOG-9 · Redirigir sin sesión.** En `client/js/api.js`, ante un `401` fuera de la página de login, redirige a `/recepcion/login.html?next=` con la página actual.
-- [ ] **LOG-10 · Sesión en el panel.** En la cabecera del panel, el nombre del empleado (de `GET /auth/me`) y el botón **Cerrar sesión**.
+- [x] **LOG-8 · Página de login.** Partir de la maqueta que `H0-16` mueve a `client/recepcion/login.html` (#7). Cambiar el campo «Usuario» por «Email» (`type="email"`, `name="email"`), porque el contrato inicia sesión con el email; añadir un aviso de error con `aria-live` y `client/js/login.js`, que llama a `POST /auth/login` y, al entrar, vuelve a la página de `?next=` o al panel.
+- [x] **LOG-9 · Redirigir sin sesión.** En `client/js/api.js`, ante un `401` fuera de la página de login, redirige a `/recepcion/login?next=` con la página actual. `login.js` solo vuelve a páginas de esta web, para que un enlace con `next` no pueda llevar a otra.
+- [x] **LOG-10 · Sesión en el panel.** En la cabecera del panel, el nombre del empleado (de `GET /auth/me`) y el botón **Cerrar sesión**. Va en todas las páginas de recepción con `client/js/session.js`, que además lleva al login las páginas que no llaman a la API al cargar. Al cerrar sesión, «Atrás» no vuelve a enseñar los datos: la página comprueba otra vez la sesión.
 - [x] **LOG-11 · Segundo empleado en el seed.** Añadir otro empleado de demo, para enseñar en la defensa que cada evento queda a nombre de quien lo hizo, y documentar sus credenciales en el README.
 
 Criterios de aceptación:
 
-- [ ] Con las credenciales de demo se entra al panel; con otras aparece un error que no dice si falla el email o la contraseña.
-- [ ] Sin sesión, los endpoints de recepción responden `401` y las páginas de `/recepcion/` llevan al login; tras entrar, se vuelve a la página en la que estabas.
+- [x] Con las credenciales de demo se entra al panel; con otras aparece un error que no dice si falla el email o la contraseña.
+- [x] Sin sesión, los endpoints de recepción responden `401` y las páginas de `/recepcion/` llevan al login; tras entrar, se vuelve a la página en la que estabas.
 - [ ] La consulta pública sigue funcionando sin sesión.
-- [ ] Con dos empleados, los eventos nuevos se guardan a nombre del que tiene la sesión iniciada.
-- [ ] Una cookie modificada a mano o caducada da `401`.
-- [ ] La contraseña nunca se guarda ni aparece en los logs en claro.
+- [x] Con dos empleados, los eventos nuevos se guardan a nombre del que tiene la sesión iniciada.
+- [x] Una cookie modificada a mano o caducada da `401`.
+- [x] La contraseña nunca se guarda ni aparece en los logs en claro.
 
 #### Backlog de extras
 

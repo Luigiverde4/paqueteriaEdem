@@ -1,4 +1,5 @@
 import express from 'express';
+import helmet from 'helmet';
 import { notFoundHandler, errorHandler } from './middlewares/errorHandler.js';
 import { apiRouter } from './routes/index.js';
 
@@ -6,8 +7,21 @@ import { apiRouter } from './routes/index.js';
 // que viaja como PNG en base64 dentro del JSON.
 const JSON_BODY_LIMIT = '1mb';
 
+// Cabeceras de seguridad para la API y las páginas: CSP que solo deja cargar
+// scripts y estilos propios, nosniff, sin iframes de otras webs y sin
+// X-Powered-By. Se quita upgrade-insecure-requests porque la app se sirve por
+// http (en local o en la red del edificio) y el navegador intentaría pedir los
+// ficheros por https, que no existe.
+const HELMET_OPTIONS = {
+  contentSecurityPolicy: {
+    directives: { upgradeInsecureRequests: null },
+  },
+};
+
 export const app = express();
 
+// La primera, para que las cabeceras vayan también en las respuestas de error.
+app.use(helmet(HELMET_OPTIONS));
 app.use(express.json({ limit: JSON_BODY_LIMIT }));
 // Con extensions, /recepcion/olvidados sirve olvidados.html: así funcionan también
 // las direcciones que se escriben a mano o se comparten sin la extensión.
