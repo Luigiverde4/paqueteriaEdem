@@ -25,13 +25,13 @@ Este plan es también nuestro registro de avance: lo que está hecho se marca co
 **Iteración 1 · MVP**
 
 - [ ] `REG` Registro del paquete y etiqueta (#15). Falta comprobar a mano la vista de impresión y `labelPrintedAt`
-- [ ] `CON` Consulta pública por número de seguimiento. Página hecha en #7 con datos de prueba; falta el endpoint y conectarla
+- [x] `CON` Consulta pública por número de seguimiento (#27)
 - [x] `REC` Recogida con firma (#13)
 - [ ] `I1` Cierre de la iteración: ciclo probado sobre `main`
 
 **Iteración 2 · Control del almacén**
 
-- [ ] `BUS` Búsqueda y listado
+- [x] `BUS` Búsqueda y listado (#28)
 - [x] `FIC` Ficha e historial del paquete (#20)
 - [x] `OLV` Paquetes olvidados, avisos y devolución (#16)
 - [ ] `PC` Punto de control del 11 de diciembre superado
@@ -120,6 +120,7 @@ Se fija **antes de programar**, para que el frontend de un hito pueda avanzar co
 | GET    | `/forgotten-packages?days=7`    | 2         | Sí     | `200` con un array de paquetes `IN_STORAGE` con más de `days` días, los más antiguos primero, cada uno con `daysInStorage`, `lastNotifiedAt` y `lastNotifiedChannel` (o `null`). `400` si `days` no es válido                                                                                                                                                                                                                        |
 | POST   | `/packages/:code/notifications` | 2         | Sí     | `{ channel }` → guarda un evento `NOTIFIED` con el canal. `201` con el evento (`{ id, type, createdAt, staffName, details }`). `400`, `404`, `409` si no está `IN_STORAGE`                                                                                                                                                                                                                                                           |
 | POST   | `/packages/:code/return`        | 2         | Sí     | `{ reason }` (opcional) → `RETURNED` y evento. `200` con el paquete. `404` si no existe, `409` si no está `IN_STORAGE`                                                                                                                                                                                                                                                                                                               |
+| GET    | `/pending-labels`               | 3         | Sí     | `200` con un array de paquetes `IN_STORAGE` con `labelPrintedAt` vacío, los más antiguos primero. Para imprimirlos se usa `POST /packages/:code/label-printed` con cada uno                                                                                                                                                                                                                                                          |
 | GET    | `/stats?from=&to=`              | 3         | Sí     | `200` con `{ from, to, inStorageCount, receivedCount, averagePickupMinutes, receivedPerDay: [{ date, count }] }`. Fechas `AAAA-MM-DD` en hora de Madrid, ambas incluidas; sin ellas, los últimos 30 días. `receivedPerDay` trae todos los días del intervalo; `averagePickupMinutes` es la media de las entregas del intervalo o `null`. `400` si una fecha no es válida, `from` es posterior a `to` o el intervalo pasa de 366 días |
 | POST   | `/auth/login`                   | 3         | No     | `{ email, password }` → `200 { id, name, email }` y cookie de sesión. `401` si no coincide                                                                                                                                                                                                                                                                                                                                           |
 | POST   | `/auth/logout`                  | 3         | No     | Borra la cookie. `204`                                                                                                                                                                                                                                                                                                                                                                                                               |
@@ -240,15 +241,15 @@ Ficheros propios: `tracking.routes.js`, `tracking.controller.js`, `tracking.serv
 
 Tareas del backend:
 
-- [ ] **CON-1 · Buscar por número de seguimiento.** `findPackagesByTrackingNumber(trackingNumber)` en `tracking.service.js` normaliza el número y busca todos los paquetes con ese número, los más recientes primero (`orderBy: { receivedAt: 'desc' }`), hasta un máximo en constante: los envíos de varios bultos comparten número. Usa `select` con solo `code`, `status` y `receivedAt`, para que el nombre y la ubicación no puedan salir aunque alguien toque el controller, y deja `code` a `null` en los paquetes que no están `IN_STORAGE`.
-- [ ] **CON-2 · Endpoint `GET /tracking/:trackingNumber`.** Router montado en `routes/index.js` bajo `/tracking`, **sin** `requireStaff`. Responde `400` si, normalizado, el número está vacío o supera la longitud máxima, `404` si no hay ningún paquete y `200` con el array `[{ code, status, receivedAt }]` si hay alguno.
+- [x] **CON-1 · Buscar por número de seguimiento.** `findPackagesByTrackingNumber(trackingNumber)` en `tracking.service.js` normaliza el número y busca todos los paquetes con ese número, los más recientes primero (`orderBy: { receivedAt: 'desc' }`), hasta un máximo en constante: los envíos de varios bultos comparten número. Usa `select` con solo `code`, `status` y `receivedAt`, para que el nombre y la ubicación no puedan salir aunque alguien toque el controller, y deja `code` a `null` en los paquetes que no están `IN_STORAGE`.
+- [x] **CON-2 · Endpoint `GET /tracking/:trackingNumber`.** Router montado en `routes/index.js` bajo `/tracking`, **sin** `requireStaff`. Responde `400` si, normalizado, el número está vacío o supera la longitud máxima, `404` si no hay ningún paquete y `200` con el array `[{ code, status, receivedAt }]` si hay alguno.
 
 Tareas del frontend:
 
 - [x] **CON-3 · Página de consulta.** `client/index.html` con la cabecera de la marca, la explicación, el `<form>` con su `<label>` y el botón **Buscar**, los avisos de resultado con `role="status"` y la sección «¿Cómo funciona?» (#7).
-- [ ] **CON-4 · Conectar con el backend.** En `client/js/track.js`, sustituir `MOCK_PACKAGES` y `findPackage` por la llamada a `GET /tracking/:trackingNumber` (con `apiRequest` si `H0-15` ya está en `main`). El contrato devuelve un array (uno por bulto) y el campo `code`, no un único paquete con `pickupCode` como los datos de prueba; si hay varios, se muestra un aviso por paquete. Mostrar un aviso con un mensaje de error si la petición falla por algo distinto de un `404`.
-- [ ] **CON-5 · Mensajes de entregado y devuelto.** Ahora solo hay dos avisos, encontrado (`#result-found`) y no encontrado (`#result-not-found`). Añadir uno para `DELIVERED` («Este paquete ya se recogió») y otro para `RETURNED` («Este paquete se devolvió; pregunta en recepción»), En esos casos la API ya devuelve `code: null`, así que no hay código que enseñar.
-- [ ] **CON-6 · Formato de fecha.** `track.js` usa `dateStyle: 'short'` y la zona horaria del navegador. Cambiarlo a `Intl.DateTimeFormat('es-ES', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Europe/Madrid' })`, para que se lea «28 de noviembre de 2026, 10:15» y salga la hora de recepción aunque el servidor esté en UTC.
+- [x] **CON-4 · Conectar con el backend.** En `client/js/track.js`, sustituir `MOCK_PACKAGES` y `findPackage` por la llamada a `GET /tracking/:trackingNumber` (con `apiRequest` si `H0-15` ya está en `main`). El contrato devuelve un array (uno por bulto) y el campo `code`, no un único paquete con `pickupCode` como los datos de prueba; si hay varios, se muestra un aviso por paquete. Mostrar un aviso con un mensaje de error si la petición falla por algo distinto de un `404`.
+- [x] **CON-5 · Mensajes de entregado y devuelto.** Ahora solo hay dos avisos, encontrado (`#result-found`) y no encontrado (`#result-not-found`). Añadir uno para `DELIVERED` («Este paquete ya se recogió») y otro para `RETURNED` («Este paquete se devolvió; pregunta en recepción»), En esos casos la API ya devuelve `code: null`, así que no hay código que enseñar.
+- [x] **CON-6 · Formato de fecha.** `track.js` usa `dateStyle: 'short'` y la zona horaria del navegador. Cambiarlo a `Intl.DateTimeFormat('es-ES', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Europe/Madrid' })`, para que se lea «28 de noviembre de 2026, 10:15» y salga la hora de recepción aunque el servidor esté en UTC.
 - [x] **CON-7 · Estilos de la página pública.** En `client/css/styles.css`, con un `@media` para pantallas estrechas, porque el destinatario lo abrirá desde el móvil (#7).
 
 Criterios de aceptación:
@@ -309,16 +310,16 @@ Ficheros propios: `search.routes.js`, `search.controller.js`, `search.service.js
 
 Tareas del backend:
 
-- [ ] **BUS-1 · Validar los filtros.** `query` opcional con longitud máxima; `status` opcional, uno de `IN_STORAGE`, `DELIVERED`, `RETURNED` o `ALL`, y `IN_STORAGE` si no viene. Valores fuera de la lista dan `400`.
-- [ ] **BUS-2 · Buscar paquetes.** `searchPackages({ query, status })` construye un `where` con `OR`: código igual a `normalizePackageCode(query)` si es un código válido, `trackingNumber` igual al número normalizado, y `recipientName` o `recipientCompany` que contengan el texto (`mode: 'insensitive'`). Máximo 50 resultados, los más recientes primero, sin la firma (`toPackageResponse`).
-- [ ] **BUS-3 · Endpoint `GET /packages`.** En el router de este hito, montado bajo `/packages` con `requireStaff`.
+- [x] **BUS-1 · Validar los filtros.** `query` opcional con longitud máxima; `status` opcional, uno de `IN_STORAGE`, `DELIVERED`, `RETURNED` o `ALL`, y `IN_STORAGE` si no viene. Valores fuera de la lista dan `400`.
+- [x] **BUS-2 · Buscar paquetes.** `searchPackages({ query, status })` construye un `where` con `OR`: código igual a `normalizePackageCode(query)` si es un código válido, `trackingNumber` igual al número normalizado, y `recipientName` o `recipientCompany` que contengan el texto (`mode: 'insensitive'`). Máximo 50 resultados, los más recientes primero, sin la firma (`toPackageResponse`).
+- [x] **BUS-3 · Endpoint `GET /packages`.** En el router de este hito, montado bajo `/packages` con `requireStaff`.
 
 Tareas del frontend:
 
-- [ ] **BUS-4 · Buscador del panel.** En el `<main>` de `client/recepcion/index.html`: un `<input type="search">` con su `<label>` («Código, número de seguimiento o nombre»), un `<select>` de estado (En almacén, Entregados, Devueltos, Todos) y el botón **Buscar**.
-- [ ] **BUS-5 · Listado con `<template>`.** `client/js/search.js` pinta una tabla con código, destinatario, empresa, ubicación, fecha de llegada y estado, clonando un `<template>` por fila. El código enlaza a `paquete.html?code=…`. Los estados se muestran en español con un mapa en constante (`IN_STORAGE` → «En almacén»…).
-- [ ] **BUS-6 · Búsqueda en la URL.** Al buscar, la consulta y el estado se guardan en la URL con `URLSearchParams` y `history.replaceState`, para que al volver de una ficha o recargar se mantenga la búsqueda.
-- [ ] **BUS-7 · Estados de la pantalla.** Al abrir el panel se cargan los paquetes en almacén; mientras carga, un aviso de «Cargando…»; sin resultados, «No hay paquetes que coincidan»; si falla la petición, el mensaje de error.
+- [x] **BUS-4 · Buscador del panel.** En el `<main>` de `client/recepcion/index.html`: un `<input type="search">` con su `<label>` («Código, número de seguimiento o nombre»), un `<select>` de estado (En almacén, Entregados, Devueltos, Todos) y el botón **Buscar**.
+- [x] **BUS-5 · Listado con `<template>`.** `client/js/search.js` pinta una tabla con código, destinatario, empresa, ubicación, fecha de llegada y estado, clonando un `<template>` por fila. El código enlaza a `paquete.html?code=…`. Los estados se muestran en español con un mapa en constante (`IN_STORAGE` → «En almacén»…).
+- [x] **BUS-6 · Búsqueda en la URL.** Al buscar, la consulta y el estado se guardan en la URL con `URLSearchParams` y `history.replaceState`, para que al volver de una ficha o recargar se mantenga la búsqueda.
+- [x] **BUS-7 · Estados de la pantalla.** Al abrir el panel se cargan los paquetes en almacén; mientras carga, un aviso de «Cargando…»; sin resultados, «No hay paquetes que coincidan»; si falla la petición, el mensaje de error.
 
 Criterios de aceptación:
 
@@ -448,9 +449,9 @@ Los extras 3 y 4 casi se excluyen entre sí ([propuesta, sección 15, punto 6](d
 
 **Extra 1 · Etiquetas por imprimir** (rama `feat/etiquetas-pendientes`). No necesita nada antes.
 
-- [ ] **EXT1-1 · Endpoint `GET /pending-labels`.** Paquetes `IN_STORAGE` con `labelPrintedAt` vacío, los más antiguos primero.
-- [ ] **EXT1-2 · Pantalla de pendientes.** `client/recepcion/etiquetas.html` con la lista de etiquetas pendientes y una casilla por paquete (todas marcadas por defecto), y su enlace en el panel.
-- [ ] **EXT1-3 · Imprimir todas.** **Imprimir seleccionadas** pinta una `.package-label` por paquete con `renderLabel` y un salto de página entre ellas, llama a `window.print()` y, en `afterprint`, marca cada una con `label-printed`.
+- [x] **EXT1-1 · Endpoint `GET /pending-labels`.** Paquetes `IN_STORAGE` con `labelPrintedAt` vacío, los más antiguos primero.
+- [x] **EXT1-2 · Pantalla de pendientes.** `client/recepcion/etiquetas.html` con la lista de etiquetas pendientes y una casilla por paquete (todas marcadas por defecto), y su enlace en el panel.
+- [x] **EXT1-3 · Imprimir todas.** **Imprimir seleccionadas** pinta una `.package-label` por paquete con `renderLabel` y un salto de página entre ellas, llama a `window.print()` y, en `afterprint`, pregunta si salieron bien: solo si se contesta que sí marca cada una con `label-printed`, porque el navegador no dice si se canceló la impresión.
 
 **Extra 2 · Estadísticas** (rama `feat/estadisticas`). No necesita nada antes.
 

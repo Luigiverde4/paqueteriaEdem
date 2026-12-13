@@ -1,51 +1,104 @@
-// datos de prueba hasta que tengamos el endpoint en el back
-const MOCK_PACKAGES = [
-  {
-    trackingNumber: '1Z999AA10123456784',
-    pickupCode: 'MDE-7K4P',
-    receivedAt: '2026-11-28T10:15:00',
-  },
-  {
-    trackingNumber: 'SEUR123456',
-    pickupCode: 'MDE-2X9Q',
-    receivedAt: '2026-12-01T16:40:00',
-  },
-];
+import { apiRequest } from './api.js';
 
-const dateFormatter = new Intl.DateTimeFormat('es-ES', {
-  dateStyle: 'short',
+const HTTP_NOT_FOUND = 404;
+
+// La hora es la de recepción, en Madrid, aunque el servidor guarde en UTC.
+const RECEIVED_AT_FORMATTER = new Intl.DateTimeFormat('es-ES', {
+  dateStyle: 'long',
   timeStyle: 'short',
+  timeZone: 'Europe/Madrid',
 });
 
-async function findPackage(trackingNumber) {
-  const foundPackage = MOCK_PACKAGES.find(
-    mockPackage => mockPackage.trackingNumber === trackingNumber,
-  );
-  return foundPackage ?? null;
+// Cada estado tiene su aviso. El código solo llega si el paquete está en almacén.
+const STATUS_MESSAGES = {
+  IN_STORAGE: {
+    variant: 'alert--success',
+    title: 'Tu paquete está en recepción',
+    text: receivedAt =>
+      `Está esperándote desde el ${receivedAt}. Enseña este código en recepción para recogerlo:`,
+  },
+  DELIVERED: {
+    variant: null,
+    title: 'Este paquete ya se recogió',
+    text: receivedAt => `Llegó a recepción el ${receivedAt}.`,
+  },
+  RETURNED: {
+    variant: 'alert--warning',
+    title: 'Este paquete se devolvió',
+    text: () =>
+      'Se devolvió al transportista. Si tienes dudas, pregunta en recepción.',
+  },
+};
+
+const NOT_FOUND_MESSAGE = {
+  variant: 'alert--warning',
+  title: 'No encontramos ese paquete',
+  text: 'Puede que todavía no haya llegado o que el número no sea correcto. Si crees que debería estar, pregunta en recepción.',
+};
+
+const form = document.getElementById('track-form');
+const submitButton = form.querySelector('button[type="submit"]');
+const results = document.getElementById('track-results');
+const resultTemplate = document.getElementById('track-result-template');
+
+function renderAlert({ variant, title, text, code = null }) {
+  const alert = resultTemplate.content.firstElementChild.cloneNode(true);
+  if (variant) {
+    alert.classList.add(variant);
+  }
+  alert.querySelector('[data-field="title"]').textContent = title;
+  alert.querySelector('[data-field="text"]').textContent = text;
+
+  const codeField = alert.querySelector('[data-field="code"]');
+  codeField.textContent = code ?? '';
+  codeField.hidden = !code;
+  return alert;
 }
 
-function showResult(foundPackage) {
-  const resultFound = document.getElementById('result-found');
-  const resultNotFound = document.getElementById('result-not-found');
+function renderTrackedPackage(trackedPackage, index, trackedPackages) {
+  const message = STATUS_MESSAGES[trackedPackage.status];
+  const receivedAt = RECEIVED_AT_FORMATTER.format(
+    new Date(trackedPackage.receivedAt),
+  );
+  // con varios bultos se numeran para que se sepa que son paquetes distintos
+  const position =
+    trackedPackages.length > 1
+      ? ` (${index + 1} de ${trackedPackages.length})`
+      : '';
 
-  resultFound.hidden = !foundPackage;
-  resultNotFound.hidden = Boolean(foundPackage);
+  return renderAlert({
+    variant: message.variant,
+    title: `${message.title}${position}`,
+    text: message.text(receivedAt),
+    code: trackedPackage.code,
+  });
+}
 
-  if (foundPackage) {
-    document.getElementById('received-at').textContent = dateFormatter.format(
-      new Date(foundPackage.receivedAt),
+async function trackPackages(trackingNumber) {
+  try {
+    const trackedPackages = await apiRequest(
+      `/tracking/${encodeURIComponent(trackingNumber)}`,
     );
-    document.getElementById('pickup-code').textContent =
-      foundPackage.pickupCode;
+    return trackedPackages.map(renderTrackedPackage);
+  } catch (error) {
+    if (error.status === HTTP_NOT_FOUND) {
+      return [renderAlert(NOT_FOUND_MESSAGE)];
+    }
+    return [
+      renderAlert({
+        variant: 'alert--error',
+        title: 'No se ha podido hacer la consulta',
+        text: error.message,
+      }),
+    ];
   }
 }
 
-document
-  .getElementById('track-form')
-  .addEventListener('submit', async event => {
-    event.preventDefault();
+form.addEventListener('submit', async event => {
+  event.preventDefault();
+  submitButton.disabled = true;
 
-    const trackingNumber = event.target.trackingNumber.value.trim();
-    const foundPackage = await findPackage(trackingNumber);
-    showResult(foundPackage);
-  });
+  const trackingNumber = form.trackingNumber.value.trim();
+  results.replaceChildren(...(await trackPackages(trackingNumber)));
+  submitButton.disabled = false;
+});

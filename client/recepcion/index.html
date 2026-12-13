@@ -6,6 +6,8 @@
     <title>Panel de recepción · Paquetería Marina de Empresas</title>
     <link rel="stylesheet" href="/css/styles.css" />
     <script type="module" src="/js/session.js"></script>
+    <link rel="stylesheet" href="/css/search.css" />
+    <script type="module" src="/js/search.js"></script>
   </head>
   <body>
     <header class="header">
@@ -54,6 +56,11 @@
           >
         </li>
         <li>
+          <a href="/recepcion/etiquetas.html" class="panel-nav__link"
+            >Etiquetas por imprimir</a
+          >
+        </li>
+        <li>
           <a href="/recepcion/estadisticas.html" class="panel-nav__link"
             >Estadísticas</a
           >
@@ -61,10 +68,71 @@
       </ul>
     </nav>
 
-    <!-- aqui iran la busqueda y el listado de paquetes (iteracion 2) -->
     <main class="section">
       <div class="container">
         <h1 class="section__title">Panel de recepción</h1>
+
+        <form id="search-form" class="search-panel">
+          <div class="form__field search-panel__query">
+            <label class="form__label" for="search-query"
+              >Código, número de seguimiento o nombre</label
+            >
+            <input
+              class="input"
+              type="search"
+              id="search-query"
+              name="query"
+              maxlength="100"
+              autocomplete="off"
+            />
+          </div>
+          <div class="form__field">
+            <label class="form__label" for="search-status">Estado</label>
+            <select class="input" id="search-status" name="status">
+              <option value="IN_STORAGE">En almacén</option>
+              <option value="DELIVERED">Entregados</option>
+              <option value="RETURNED">Devueltos</option>
+              <option value="ALL">Todos</option>
+            </select>
+          </div>
+          <button type="submit" class="button search-panel__button">
+            Buscar
+          </button>
+        </form>
+
+        <p id="search-status-message" aria-live="polite"></p>
+
+        <div class="search-panel__table-wrapper">
+          <table class="table" id="search-table" hidden>
+            <caption class="visually-hidden">
+              Paquetes encontrados
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col" class="table__heading">Código</th>
+                <th scope="col" class="table__heading">Destinatario</th>
+                <th scope="col" class="table__heading">Empresa</th>
+                <th scope="col" class="table__heading">Ubicación</th>
+                <th scope="col" class="table__heading">Llegada</th>
+                <th scope="col" class="table__heading">Estado</th>
+              </tr>
+            </thead>
+            <tbody id="search-body"></tbody>
+          </table>
+        </div>
+
+        <template id="search-row-template">
+          <tr class="table__row">
+            <td class="table__cell">
+              <a class="search-panel__code" data-field="code"></a>
+            </td>
+            <td class="table__cell" data-field="recipientName"></td>
+            <td class="table__cell" data-field="recipientCompany"></td>
+            <td class="table__cell" data-field="location"></td>
+            <td class="table__cell" data-field="receivedAt"></td>
+            <td class="table__cell" data-field="status"></td>
+          </tr>
+        </template>
       </div>
     </main>
 

@@ -1,0 +1,28 @@
+/* buscador del panel de recepcion */
+.search-panel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.search-panel__query {
+  flex: 1 1 320px;
+}
+
+/* para que el boton quede a la altura de los campos y no de las etiquetas */
+.search-panel__button {
+  margin-bottom: 16px;
+}
+
+/* en el movil la tabla se desplaza en vez de salirse de la pantalla */
+.search-panel__table-wrapper {
+  overflow-x: auto;
+}
+
+.search-panel__code {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  white-space: nowrap;
+}
