@@ -61,30 +61,16 @@
 
       <section class="section">
         <div class="container">
-          <div
-            id="result-found"
-            class="alert alert--success"
-            role="status"
-            hidden
-          >
-            <h3>Tu paquete está en recepción</h3>
-            <p>Está esperándote desde el <strong id="received-at"></strong>.</p>
-            <p>Enseña este código en recepción para recogerlo:</p>
-            <p id="pickup-code" class="alert__code"></p>
-          </div>
+          <!-- un aviso por paquete: los envíos de varios bultos comparten número -->
+          <div id="track-results" aria-live="polite"></div>
 
-          <div
-            id="result-not-found"
-            class="alert alert--warning"
-            role="status"
-            hidden
-          >
-            <h3>No encontramos ese paquete</h3>
-            <p>
-              Puede que todavía no haya llegado o que el número no sea correcto.
-              Si crees que debería estar, pregunta en recepción.
-            </p>
-          </div>
+          <template id="track-result-template">
+            <div class="alert">
+              <h3 data-field="title"></h3>
+              <p data-field="text"></p>
+              <p class="alert__code" data-field="code" hidden></p>
+            </div>
+          </template>
 
           <h2 class="section__title">¿Cómo funciona?</h2>
           <div class="card-grid">
