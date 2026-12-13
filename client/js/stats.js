@@ -142,11 +142,15 @@ function renderTable(receivedPerDay) {
   const rows = receivedPerDay.map(({ date, count }) => {
     const row = document.createElement('tr');
     row.className = 'table__row';
+    // En el móvil cada fila es una tarjeta sin cabecera: data-label pone
+    // delante de cada dato el nombre de su columna, como en las demás tablas
     const dayCell = document.createElement('td');
     dayCell.className = 'table__cell';
+    dayCell.dataset.label = 'Día';
     dayCell.textContent = LONG_DAY_FORMATTER.format(parseDay(date));
     const countCell = document.createElement('td');
     countCell.className = 'table__cell stats__table-count';
+    countCell.dataset.label = 'Paquetes';
     countCell.textContent = NUMBER_FORMATTER.format(count);
     row.append(dayCell, countCell);
     return row;
