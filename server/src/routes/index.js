@@ -8,6 +8,7 @@ import {
 import { locationRouter } from './location.routes.js';
 import { packagesRouter } from './packages.routes.js';
 import { pickupRouter } from './pickup.routes.js';
+import { statsRouter } from './stats.routes.js';
 
 export const apiRouter = Router();
 
@@ -17,6 +18,7 @@ apiRouter.get('/health', (request, response) => {
 
 apiRouter.use('/auth', authRouter);
 apiRouter.use('/forgotten-packages', requireStaff, forgottenPackagesRouter);
+apiRouter.use('/stats', requireStaff, statsRouter);
 // Los routers comparten /packages en un solo use: así requireStaff se
 // ejecuta una vez aunque la ruta la resuelva el último.
 apiRouter.use(
