@@ -1,0 +1,43 @@
+import { ValidationError } from '../domain/errors.js';
+
+const FIRST_PAGE = 1;
+// Una pantalla de tabla sin tener que desplazarse demasiado.
+const DEFAULT_PAGE_SIZE = 20;
+// Sin máximo, un pageSize enorme volvería a traer la tabla entera de una vez.
+const MAX_PAGE_SIZE = 50;
+
+// Llegan de la query como texto (o como array si el parámetro se repite). Vacío o
+// ausente vale el de por defecto.
+function parsePositiveInteger(rawValue, { defaultValue, max, errorMessage }) {
+  if (rawValue === undefined || rawValue === '') {
+    return defaultValue;
+  }
+
+  const value = typeof rawValue === 'string' ? Number(rawValue) : NaN;
+  if (!Number.isInteger(value) || value < 1 || value > max) {
+    throw new ValidationError(errorMessage);
+  }
+  return value;
+}
+
+// Una página más allá de la última no es un error: devuelve una lista vacía con
+// el total, y el cliente decide si salta a la última.
+export function parsePagination({ page, pageSize }) {
+  return {
+    page: parsePositiveInteger(page, {
+      defaultValue: FIRST_PAGE,
+      max: Number.MAX_SAFE_INTEGER,
+      errorMessage: 'La página tiene que ser un número entero mayor que 0',
+    }),
+    pageSize: parsePositiveInteger(pageSize, {
+      defaultValue: DEFAULT_PAGE_SIZE,
+      max: MAX_PAGE_SIZE,
+      errorMessage: `El tamaño de página tiene que ser un número entero entre 1 y ${MAX_PAGE_SIZE}`,
+    }),
+  };
+}
+
+// Lo que necesita Prisma para leer solo las filas de esa página.
+export function toSkipTake({ page, pageSize }) {
+  return { skip: (page - 1) * pageSize, take: pageSize };
+}

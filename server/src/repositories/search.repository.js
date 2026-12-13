@@ -32,13 +32,19 @@ async function findSignedPackageIds(packageIds) {
   return new Set(signedPackages.map(({ id }) => id));
 }
 
-// status null significa todos los estados.
+// Los más recientes primero. El id desempata los que llegaron en el mismo
+// instante: sin él, un paquete podría salir en dos páginas o en ninguna.
+const SEARCH_ORDER = [{ receivedAt: 'desc' }, { id: 'desc' }];
+
+// status null significa todos los estados. Devuelve los paquetes de la página y
+// el total de los que coinciden, para que el cliente sepa cuántas páginas hay.
 export async function findPackages({
   code,
   trackingNumber,
   text,
   status,
-  limit,
+  skip,
+  take,
 }) {
   const conditions = buildSearchConditions({ code, trackingNumber, text });
   const where = {
@@ -46,18 +52,24 @@ export async function findPackages({
     ...(conditions.length > 0 && { OR: conditions }),
   };
 
-  const foundPackages = await prisma.package.findMany({
-    where,
-    orderBy: { receivedAt: 'desc' },
-    take: limit,
-    omit: WITHOUT_SIGNATURE,
-  });
+  // En una transacción para que la página y el total se lean del mismo estado.
+  const [foundPackages, total] = await prisma.$transaction([
+    prisma.package.findMany({
+      where,
+      orderBy: SEARCH_ORDER,
+      skip,
+      take,
+      omit: WITHOUT_SIGNATURE,
+    }),
+    prisma.package.count({ where }),
+  ]);
   const signedPackageIds = await findSignedPackageIds(
     foundPackages.map(({ id }) => id),
   );
 
-  return foundPackages.map(foundPackage => ({
+  const items = foundPackages.map(foundPackage => ({
     ...foundPackage,
     hasSignature: signedPackageIds.has(foundPackage.id),
   }));
+  return { items, total };
 }
