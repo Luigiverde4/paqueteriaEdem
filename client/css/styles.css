@@ -308,6 +308,12 @@ img {
   color: #fff;
 }
 
+/* desactivado no se rellena al pasar el ratón, como el principal */
+.button--secondary:disabled:hover {
+  background: transparent;
+  color: var(--color-primary);
+}
+
 /* formularios */
 .form__field {
   display: flex;
@@ -471,6 +477,21 @@ textarea.input {
   background: var(--color-primary-soft);
 }
 
+/* «Anterior · Página X de Y · Siguiente» debajo de los listados paginados
+   (js/pagination.js) */
+.pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  margin-top: 16px;
+}
+
+.pagination__summary {
+  color: var(--color-text-muted);
+}
+
 /* avisos flotantes (js/toast.js): confirman una acción sin mover el contenido */
 .toast-region {
   position: fixed;
@@ -534,5 +555,13 @@ textarea.input {
   .toast-region {
     right: 16px;
     bottom: 16px;
+  }
+
+  /* el texto no cabe entre los botones: sube a su línea y los botones quedan
+     debajo, uno a cada lado */
+  .pagination__summary {
+    order: -1;
+    flex-basis: 100%;
+    text-align: center;
   }
 }

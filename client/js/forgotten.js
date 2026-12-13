@@ -1,5 +1,11 @@
 import { apiRequest } from './api.js';
 import { NOTIFICATION_CHANNEL_LABELS } from './notificationChannels.js';
+import {
+  createPagination,
+  FIRST_PAGE,
+  getPageCount,
+  isPageOutOfRange,
+} from './pagination.js';
 import { showToast } from './toast.js';
 
 const LAST_NOTIFIED_FORMATTER = new Intl.DateTimeFormat('es-ES', {
@@ -27,6 +33,10 @@ const notifyChannels = document.getElementById('notify-channels');
 const returnDialog = document.getElementById('return-dialog');
 const returnForm = document.getElementById('return-form');
 const pageTitle = document.getElementById('forgotten-title');
+const pagination = createPagination(
+  document.getElementById('forgotten-pagination'),
+  page => loadForgottenPackages(daysInput.value, page),
+);
 
 // cada botón de una fila abre su diálogo
 const ROW_ACTION_DIALOGS = { notify: notifyDialog, return: returnDialog };
@@ -39,6 +49,8 @@ let selectedCode = null;
 let latestListRequestId = 0;
 let isListLoading = false;
 let filterTimeoutId = null;
+// Para volver a pedir la misma página tras avisar o devolver un paquete.
+let currentPage = FIRST_PAGE;
 
 function showStatus(text, { isError = false } = {}) {
   statusMessage.textContent = text;
@@ -97,7 +109,6 @@ function renderRow(forgottenPackage) {
   return row;
 }
 
-// se usa al cargar y cada vez que una fila sale del listado
 function updateEmptyState() {
   const isEmpty = tableBody.children.length === 0;
   table.hidden = isEmpty;
@@ -108,7 +119,8 @@ function findRowByCode(code) {
   return [...tableBody.rows].find(row => row.dataset.code === code);
 }
 
-async function loadForgottenPackages(days) {
+// Un plazo nuevo empieza por la primera página.
+async function loadForgottenPackages(days, page = FIRST_PAGE) {
   const requestId = ++latestListRequestId;
   isListLoading = true;
   // con la tabla ya visible, el texto empujaría las filas a cada cambio de plazo
@@ -117,13 +129,20 @@ async function loadForgottenPackages(days) {
   }
 
   try {
-    const forgottenPackages = await apiRequest(
-      `/forgotten-packages?${new URLSearchParams({ days })}`,
+    const pageResult = await apiRequest(
+      `/forgotten-packages?${new URLSearchParams({ days, page })}`,
     );
     if (requestId !== latestListRequestId) {
       return;
     }
-    tableBody.replaceChildren(...forgottenPackages.map(renderRow));
+    // al devolver el último paquete de la última página, esa página ya no existe
+    if (isPageOutOfRange(pageResult)) {
+      loadForgottenPackages(days, getPageCount(pageResult));
+      return;
+    }
+    currentPage = pageResult.page;
+    tableBody.replaceChildren(...pageResult.items.map(renderRow));
+    pagination.render(pageResult);
     updateEmptyState();
   } catch (error) {
     if (requestId !== latestListRequestId) {
@@ -131,6 +150,7 @@ async function loadForgottenPackages(days) {
     }
     tableBody.replaceChildren();
     table.hidden = true;
+    pagination.hide();
     showStatus(error.message, { isError: true });
   } finally {
     if (requestId === latestListRequestId) {
@@ -201,7 +221,7 @@ async function submitDialogAction(dialog, sendRequest) {
     // un listado que se estaba pidiendo pudo calcularse antes de esta acción y
     // deshacerla en pantalla al llegar: se pide de nuevo
     if (isListLoading) {
-      loadForgottenPackages(daysInput.value);
+      loadForgottenPackages(daysInput.value, currentPage);
     }
     return true;
   } catch (error) {
@@ -273,7 +293,9 @@ returnForm.addEventListener('submit', async event => {
     return;
   }
 
-  updateEmptyState();
+  // Se vuelve a pedir la página: sube el siguiente paquete a ocupar el hueco y se
+  // actualiza el total. Si era el único de la página, la carga salta a la anterior.
+  loadForgottenPackages(daysInput.value, currentPage);
   showToast(`Paquete ${code} devuelto al transportista`);
   // el diálogo devolvería el foco al botón de una fila que ya no existe
   pageTitle.focus();

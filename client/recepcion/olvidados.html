@@ -120,6 +120,29 @@
           </table>
         </div>
 
+        <nav
+          class="pagination"
+          id="forgotten-pagination"
+          aria-label="Páginas de paquetes olvidados"
+          hidden
+        >
+          <button
+            type="button"
+            class="button button--secondary"
+            data-action="previous-page"
+          >
+            Anterior
+          </button>
+          <p class="pagination__summary" data-field="page-summary"></p>
+          <button
+            type="button"
+            class="button button--secondary"
+            data-action="next-page"
+          >
+            Siguiente
+          </button>
+        </nav>
+
         <template id="forgotten-row-template">
           <tr class="table__row">
             <td class="table__cell">

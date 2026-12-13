@@ -1,4 +1,11 @@
 import { apiRequest } from './api.js';
+import {
+  createPagination,
+  FIRST_PAGE,
+  getPageCount,
+  isPageOutOfRange,
+  readPageParam,
+} from './pagination.js';
 
 const RECEIVED_AT_FORMATTER = new Intl.DateTimeFormat('es-ES', {
   dateStyle: 'medium',
@@ -23,6 +30,10 @@ const statusMessage = document.getElementById('search-status-message');
 const table = document.getElementById('search-table');
 const tableBody = document.getElementById('search-body');
 const rowTemplate = document.getElementById('search-row-template');
+const pagination = createPagination(
+  document.getElementById('search-pagination'),
+  showPage,
+);
 
 // Si se busca dos veces seguidas, solo se pinta la última respuesta.
 let latestRequestId = 0;
@@ -60,36 +71,47 @@ function renderRow(foundPackage) {
   return row;
 }
 
-async function loadPackages({ query, status }) {
+async function loadPackages(search) {
   const requestId = ++latestRequestId;
   showStatus(LOADING_TEXT);
 
   try {
-    const foundPackages = await apiRequest(
-      `/packages?${new URLSearchParams({ query, status })}`,
+    const pageResult = await apiRequest(
+      `/packages?${new URLSearchParams(search)}`,
     );
     if (requestId !== latestRequestId) {
       return;
     }
-    tableBody.replaceChildren(...foundPackages.map(renderRow));
-    table.hidden = foundPackages.length === 0;
-    showStatus(foundPackages.length === 0 ? NO_RESULTS_TEXT : '');
+    // una página que ya no existe (enlace viejo, paquetes entregados desde
+    // entonces): se enseña la última que queda
+    if (isPageOutOfRange(pageResult)) {
+      showSearch({ ...search, page: getPageCount(pageResult) });
+      return;
+    }
+    const isEmpty = pageResult.items.length === 0;
+    tableBody.replaceChildren(...pageResult.items.map(renderRow));
+    table.hidden = isEmpty;
+    pagination.render(pageResult);
+    showStatus(isEmpty ? NO_RESULTS_TEXT : '');
   } catch (error) {
     if (requestId !== latestRequestId) {
       return;
     }
     tableBody.replaceChildren();
     table.hidden = true;
+    pagination.hide();
     showStatus(error.message, { isError: true });
   }
 }
 
-// La búsqueda va en la URL: al volver de una ficha o al recargar se mantiene.
+// La búsqueda y la página van en la URL: al volver de una ficha o al recargar
+// se mantienen.
 function readSearchFromUrl() {
   const params = new URLSearchParams(location.search);
   return {
     query: params.get('query') ?? '',
     status: params.get('status') ?? DEFAULT_STATUS,
+    page: readPageParam(params),
   };
 }
 
@@ -97,11 +119,25 @@ function saveSearchInUrl(search) {
   history.replaceState(null, '', `?${new URLSearchParams(search)}`);
 }
 
-form.addEventListener('submit', event => {
-  event.preventDefault();
-  const search = { query: queryInput.value.trim(), status: statusSelect.value };
+function showSearch(search) {
   saveSearchInUrl(search);
   loadPackages(search);
+}
+
+// Cambiar de página mantiene la última búsqueda lanzada, que es la de la URL, y
+// no lo que haya escrito en el campo sin buscar.
+function showPage(page) {
+  showSearch({ ...readSearchFromUrl(), page });
+}
+
+// Una búsqueda nueva empieza siempre por la primera página.
+form.addEventListener('submit', event => {
+  event.preventDefault();
+  showSearch({
+    query: queryInput.value.trim(),
+    status: statusSelect.value,
+    page: FIRST_PAGE,
+  });
 });
 
 function showSearchFromUrl() {
@@ -112,7 +148,11 @@ function showSearchFromUrl() {
   if (statusSelect.value === '') {
     statusSelect.value = DEFAULT_STATUS;
   }
-  loadPackages({ query: queryInput.value, status: statusSelect.value });
+  loadPackages({
+    query: queryInput.value,
+    status: statusSelect.value,
+    page: search.page,
+  });
 }
 
 // Al volver atrás desde una ficha, el navegador puede restaurar la página de su
