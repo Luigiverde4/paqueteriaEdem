@@ -118,14 +118,34 @@
 
         <template id="search-row-template">
           <tr class="table__row">
-            <td class="table__cell">
+            <td class="table__cell" data-label="Código">
               <a class="search-panel__code" data-field="code"></a>
             </td>
-            <td class="table__cell" data-field="recipientName"></td>
-            <td class="table__cell" data-field="recipientCompany"></td>
-            <td class="table__cell" data-field="location"></td>
-            <td class="table__cell" data-field="receivedAt"></td>
-            <td class="table__cell" data-field="status"></td>
+            <td
+              class="table__cell"
+              data-label="Destinatario"
+              data-field="recipientName"
+            ></td>
+            <td
+              class="table__cell"
+              data-label="Empresa"
+              data-field="recipientCompany"
+            ></td>
+            <td
+              class="table__cell"
+              data-label="Ubicación"
+              data-field="location"
+            ></td>
+            <td
+              class="table__cell"
+              data-label="Llegada"
+              data-field="receivedAt"
+            ></td>
+            <td
+              class="table__cell"
+              data-label="Estado"
+              data-field="status"
+            ></td>
           </tr>
         </template>
       </div>

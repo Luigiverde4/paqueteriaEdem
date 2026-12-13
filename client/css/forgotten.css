@@ -68,6 +68,18 @@
   font-size: 0.9rem;
 }
 
+/* en la tarjeta del móvil los botones ocupan todo el ancho: más fáciles de pulsar */
+@media screen and (max-width: 800px) {
+  .forgotten__actions {
+    padding-top: 6px;
+  }
+
+  .forgotten__action {
+    flex: 1;
+    padding: 10px 14px;
+  }
+}
+
 .forgotten__dialog {
   margin: auto;
   width: min(440px, calc(100% - 32px));

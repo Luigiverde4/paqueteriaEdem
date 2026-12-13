@@ -122,18 +122,34 @@
 
         <template id="forgotten-row-template">
           <tr class="table__row">
-            <td class="table__cell">
+            <td class="table__cell" data-label="Código">
               <a class="forgotten__code" data-field="code"></a>
             </td>
-            <td class="table__cell" data-field="recipientName"></td>
-            <td class="table__cell" data-field="recipientCompany"></td>
-            <td class="table__cell" data-field="daysInStorage"></td>
-            <td class="table__cell">
-              <span data-field="lastNotifiedAt"></span>
-              <span
-                class="forgotten__notified-channel"
-                data-field="lastNotifiedChannel"
-              ></span>
+            <td
+              class="table__cell"
+              data-label="Destinatario"
+              data-field="recipientName"
+            ></td>
+            <td
+              class="table__cell"
+              data-label="Empresa"
+              data-field="recipientCompany"
+            ></td>
+            <td
+              class="table__cell"
+              data-label="Días en almacén"
+              data-field="daysInStorage"
+            ></td>
+            <!-- un solo hijo: en el móvil la celda es una rejilla de dos columnas
+                 y la fecha y el canal irían a filas distintas -->
+            <td class="table__cell" data-label="Último aviso">
+              <div>
+                <span data-field="lastNotifiedAt"></span>
+                <span
+                  class="forgotten__notified-channel"
+                  data-field="lastNotifiedChannel"
+                ></span>
+              </div>
             </td>
             <td class="table__cell">
               <div class="forgotten__actions">
