@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { requireStaff } from '../middlewares/requireStaff.js';
+import { searchRouter } from './search.routes.js';
 import { authRouter } from './auth.routes.js';
 import {
   forgottenPackagesRouter,
@@ -26,4 +27,5 @@ apiRouter.use(
   packagesRouter,
   packageFollowUpRouter,
   locationRouter,
+  searchRouter,
 );
