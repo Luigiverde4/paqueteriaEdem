@@ -35,7 +35,7 @@ const returnForm = document.getElementById('return-form');
 const pageTitle = document.getElementById('forgotten-title');
 const pagination = createPagination(
   document.getElementById('forgotten-pagination'),
-  page => loadForgottenPackages(daysInput.value, page),
+  page => loadForgottenPackages(currentDays, page),
 );
 
 // cada botón de una fila abre su diálogo
@@ -49,8 +49,11 @@ let selectedCode = null;
 let latestListRequestId = 0;
 let isListLoading = false;
 let filterTimeoutId = null;
-// Para volver a pedir la misma página tras avisar o devolver un paquete.
+// Para volver a pedir la misma página tras avisar o devolver un paquete. El plazo
+// se guarda aparte del campo, que puede tener un valor no válido o aún no
+// cargado: así cambiar de página o recargar no cambia el plazo sin querer.
 let currentPage = FIRST_PAGE;
+let currentDays = daysInput.value;
 
 function showStatus(text, { isError = false } = {}) {
   statusMessage.textContent = text;
@@ -122,6 +125,7 @@ function findRowByCode(code) {
 // Un plazo nuevo empieza por la primera página.
 async function loadForgottenPackages(days, page = FIRST_PAGE) {
   const requestId = ++latestListRequestId;
+  currentDays = days;
   isListLoading = true;
   // con la tabla ya visible, el texto empujaría las filas a cada cambio de plazo
   if (table.hidden) {
@@ -164,6 +168,8 @@ async function loadForgottenPackages(days, page = FIRST_PAGE) {
 daysInput.addEventListener('input', () => {
   clearTimeout(filterTimeoutId);
   if (daysInput.checkValidity()) {
+    // los controles apuntan al plazo anterior hasta que llegue el nuevo
+    pagination.hide();
     filterTimeoutId = setTimeout(
       () => loadForgottenPackages(daysInput.value),
       FILTER_DEBOUNCE_MS,
@@ -221,7 +227,7 @@ async function submitDialogAction(dialog, sendRequest) {
     // un listado que se estaba pidiendo pudo calcularse antes de esta acción y
     // deshacerla en pantalla al llegar: se pide de nuevo
     if (isListLoading) {
-      loadForgottenPackages(daysInput.value, currentPage);
+      loadForgottenPackages(currentDays, currentPage);
     }
     return true;
   } catch (error) {
@@ -295,7 +301,7 @@ returnForm.addEventListener('submit', async event => {
 
   // Se vuelve a pedir la página: sube el siguiente paquete a ocupar el hueco y se
   // actualiza el total. Si era el único de la página, la carga salta a la anterior.
-  loadForgottenPackages(daysInput.value, currentPage);
+  loadForgottenPackages(currentDays, currentPage);
   showToast(`Paquete ${code} devuelto al transportista`);
   // el diálogo devolvería el foco al botón de una fila que ya no existe
   pageTitle.focus();

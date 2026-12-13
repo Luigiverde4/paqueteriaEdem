@@ -130,9 +130,11 @@ function showPage(page) {
   showSearch({ ...readSearchFromUrl(), page });
 }
 
-// Una búsqueda nueva empieza siempre por la primera página.
+// Una búsqueda nueva empieza siempre por la primera página. Los controles se
+// ocultan hasta que llega: siguen apuntando a la búsqueda anterior.
 form.addEventListener('submit', event => {
   event.preventDefault();
+  pagination.hide();
   showSearch({
     query: queryInput.value.trim(),
     status: statusSelect.value,

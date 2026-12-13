@@ -12,10 +12,11 @@ export function isPageOutOfRange(pageResult) {
   return pageResult.items.length === 0 && pageResult.total > 0;
 }
 
-// Lee la página de la URL; si no es un número válido, la primera.
+// Una página mal escrita a mano en la URL no debe acabar en un error: se empieza
+// por la primera. Un número enorme tampoco, porque el servidor lo rechazaría.
 export function readPageParam(params) {
   const page = Number(params.get('page'));
-  return Number.isInteger(page) && page >= FIRST_PAGE ? page : FIRST_PAGE;
+  return Number.isSafeInteger(page) && page >= FIRST_PAGE ? page : FIRST_PAGE;
 }
 
 // Controles «Anterior · Página X de Y · Siguiente» de un listado paginado. Solo
@@ -32,10 +33,20 @@ export function createPagination(nav, onPageChange) {
   // Con una sola página los controles sobran y se ocultan.
   function render(pageResult) {
     const pageCount = getPageCount(pageResult);
+    const focusedButton = [previousButton, nextButton].find(
+      button => button === document.activeElement,
+    );
     currentPage = pageResult.page;
     nav.hidden = pageCount <= FIRST_PAGE;
     previousButton.disabled = currentPage <= FIRST_PAGE;
     nextButton.disabled = currentPage >= pageCount;
+    // Al llegar a la primera o a la última, el botón pulsado se desactiva y quien
+    // usa el teclado perdería el foco: pasa al otro botón.
+    if (focusedButton?.disabled) {
+      const otherButton =
+        focusedButton === previousButton ? nextButton : previousButton;
+      otherButton.focus();
+    }
     summary.textContent = `Página ${currentPage} de ${pageCount} · ${NUMBER_FORMATTER.format(pageResult.total)} paquetes`;
   }
 
