@@ -1,19 +1,19 @@
-import { findFirstActiveStaff } from '../repositories/staff.repository.js';
-import { HTTP_INTERNAL_SERVER_ERROR } from '../utils/httpError.js';
+import { getSessionStaff } from '../services/auth.service.js';
+import { createHttpError, HTTP_UNAUTHORIZED } from '../utils/httpError.js';
+import { readSessionCookie, verifySessionToken } from '../utils/session.js';
 
-// Provisional hasta el hito de login (LOG-7): usa siempre el primer empleado activo,
-// para que los endpoints de recepción funcionen y sus eventos guarden un staffId
-// válido. El login lo sustituye manteniendo request.staff, así que nada más cambia.
+const NO_SESSION_MESSAGE = 'Inicia sesión para continuar';
+
+// Deja en request.staff al empleado de la sesión, igual que hacía el provisional,
+// así que los endpoints que lo usan no cambian. Sin cookie, con un token falso o
+// caducado, o con el empleado dado de baja, responde 401.
 export async function requireStaff(request, response, next) {
-  const staff = await findFirstActiveStaff();
+  const token = readSessionCookie(request);
+  const staffId = token === null ? null : verifySessionToken(token);
+  const staff = staffId === null ? null : await getSessionStaff(staffId);
 
-  // Se responde aquí y no con createHttpError porque errorHandler oculta el
-  // mensaje de los 5xx, y este tiene que decir cómo arreglarlo.
   if (!staff) {
-    response
-      .status(HTTP_INTERNAL_SERVER_ERROR)
-      .json({ error: 'No hay ningún empleado activo. Ejecuta make db-seed.' });
-    return;
+    throw createHttpError(HTTP_UNAUTHORIZED, NO_SESSION_MESSAGE);
   }
 
   request.staff = staff;

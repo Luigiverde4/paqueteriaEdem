@@ -1,6 +1,7 @@
 import {
   ConflictError,
   NotFoundError,
+  UnauthorizedError,
   ValidationError,
 } from '../domain/errors.js';
 import {
@@ -8,6 +9,7 @@ import {
   HTTP_CONFLICT,
   HTTP_INTERNAL_SERVER_ERROR,
   HTTP_NOT_FOUND,
+  HTTP_UNAUTHORIZED,
 } from '../utils/httpError.js';
 
 // Único sitio donde los errores de dominio se convierten en HTTP: así los services
@@ -16,6 +18,7 @@ const DOMAIN_ERROR_STATUSES = new Map([
   [ValidationError, HTTP_BAD_REQUEST],
   [NotFoundError, HTTP_NOT_FOUND],
   [ConflictError, HTTP_CONFLICT],
+  [UnauthorizedError, HTTP_UNAUTHORIZED],
 ]);
 
 // express.json responde a estos errores con mensajes en inglés y con detalles del
@@ -43,14 +46,20 @@ function getClientErrorMessage(error) {
 }
 
 export function errorHandler(error, request, response, next) {
-  console.error(error);
-
   if (response.headersSent) {
+    console.error(error);
     return next(error);
   }
 
   const status = getErrorStatus(error);
   const isClientError = status < HTTP_INTERNAL_SERVER_ERROR;
+
+  // Solo se registran los 5xx, que son fallos nuestros. Los 4xx ya se explican al
+  // usuario y, si el JSON llega mal formado, el error lleva el cuerpo en crudo:
+  // en un login, la contraseña acabaría en el log.
+  if (!isClientError) {
+    console.error(error);
+  }
   const message = isClientError
     ? getClientErrorMessage(error)
     : 'Error interno del servidor';

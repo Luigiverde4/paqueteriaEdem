@@ -121,7 +121,7 @@ Se fija **antes de programar**, para que el frontend de un hito pueda avanzar co
 | POST   | `/packages/:code/notifications` | 2         | Sí     | `{ channel }` → guarda un evento `NOTIFIED` con el canal. `201` con el evento (`{ id, type, createdAt, staffName, details }`). `400`, `404`, `409` si no está `IN_STORAGE`                                                                         |
 | POST   | `/packages/:code/return`        | 2         | Sí     | `{ reason }` (opcional) → `RETURNED` y evento. `200` con el paquete. `404` si no existe, `409` si no está `IN_STORAGE`                                                                                                                             |
 | POST   | `/auth/login`                   | 3         | No     | `{ email, password }` → `200 { id, name, email }` y cookie de sesión. `401` si no coincide                                                                                                                                                         |
-| POST   | `/auth/logout`                  | 3         | Sí     | Borra la cookie. `204`                                                                                                                                                                                                                             |
+| POST   | `/auth/logout`                  | 3         | No     | Borra la cookie. `204`                                                                                                                                                                                                                             |
 | GET    | `/auth/me`                      | 3         | Sí     | Empleado con la sesión iniciada. `401` si no hay sesión                                                                                                                                                                                            |
 
 Notas:
@@ -403,35 +403,39 @@ Antes del punto de control, quien vaya a enseñar la demo recorre el guion en su
 
 #### Login y sesión
 
-- **Rama:** `feat/login-recepcion` · **PR:** `feat(auth): iniciar sesión en el panel de recepción`
+- ~~**Rama:** `feat/login-recepcion` · **PR:** `feat(auth): iniciar sesión en el panel de recepción`~~ Se divide en PRs más pequeñas, para revisarlas mejor:
+  - `feat/login-api` · `feat(auth): iniciar sesión con un jwt en una cookie` (LOG-1 a LOG-7 y LOG-11). Va la primera.
+  - `feat/login-panel` · `feat(auth): añadir la página de login y la sesión en el panel` (LOG-8 a LOG-10). Sale de `feat/login-api`.
+  - `feat/limite-login` · `feat(auth): limitar los intentos de login` (extra de seguridad). Sale de `feat/login-api`.
+  - `feat/cabeceras-seguridad` · `feat(api): añadir las cabeceras de seguridad con helmet` (extra de seguridad). Independiente.
 
-Ficheros propios: `auth.routes.js`, `auth.controller.js`, `auth.service.js`, las búsquedas nuevas de `staff.repository.js`, `server/src/utils/session.js`, `client/recepcion/login.html`, `client/js/login.js`, y el cambio de `requireStaff.js`.
+Ficheros propios: `auth.routes.js`, `auth.controller.js`, `auth.service.js`, las búsquedas nuevas de `staff.repository.js`, `server/src/config.js`, `server/src/utils/session.js`, `client/recepcion/login.html`, `client/js/login.js`, y el cambio de `requireStaff.js`.
 
 Tareas del backend:
 
-- [ ] **LOG-1 · Secreto de sesión.** Añadir `SESSION_SECRET` a `.env.example` con un comentario que explique para qué sirve y cómo generar uno largo y aleatorio. Si falta al arrancar, el servidor no arranca y lo dice.
-- [ ] **LOG-2 · Token de sesión.** `server/src/utils/session.js` exporta `createSessionToken(staffId)`, que devuelve `staffId.caducidad.firma` con la firma HMAC-SHA256 de `SESSION_SECRET`, y `verifySessionToken(token)`, que comprueba la firma con `crypto.timingSafeEqual` y la caducidad (12 horas, en constante) y devuelve el `staffId` o `null`.
-- [ ] **LOG-3 · Leer la cookie.** Una función que saca la cookie `session` de `request.headers.cookie`, sin añadir `cookie-parser`.
-- [ ] **LOG-4 · Comprobar las credenciales.** `login(email, password)` busca el empleado por email en minúsculas, comprueba que está activo y verifica la contraseña con `verifyPassword`. Cualquier fallo da el mismo `401` («Email o contraseña incorrectos»), para no revelar qué emails existen.
-- [ ] **LOG-5 · Endpoint `POST /auth/login`.** Si las credenciales son buenas, pone la cookie `session` con `HttpOnly`, `SameSite=Lax`, `Path=/`, `Max-Age` igual a la caducidad y `Secure` en producción, y responde `{ id, name, email }`.
-- [ ] **LOG-6 · Endpoints `POST /auth/logout` y `GET /auth/me`.** `logout` borra la cookie y responde `204`; `me` devuelve el empleado de la sesión o `401`.
-- [ ] **LOG-7 · `requireStaff` real.** Sustituye al provisional: lee la cookie, verifica el token, carga el empleado y comprueba que sigue activo. Si algo falla, `401`. Deja `request.staff` igual que antes, así que los demás endpoints no cambian.
+- [x] **LOG-1 · Secreto de sesión.** Añadir `SESSION_SECRET` a `.env.example` con un comentario que explique para qué sirve y cómo generar uno largo y aleatorio. Si falta al arrancar, o tiene menos de 32 caracteres, el servidor no arranca y lo dice (`server/src/config.js`).
+- [x] **LOG-2 · Token de sesión.** ~~`createSessionToken(staffId)` devuelve `staffId.caducidad.firma` con la firma HMAC-SHA256 de `SESSION_SECRET`, y `verifySessionToken(token)` comprueba la firma con `crypto.timingSafeEqual`~~: usamos un JWT con `jsonwebtoken`, como en la asignatura, en vez de un formato de token propio. `server/src/utils/session.js` exporta `createSessionToken(staffId)`, que firma un JWT HS256 con `sub` = `staffId` (como texto) y caducidad de 12 horas (en constante), y `verifySessionToken(token)`, que lo verifica fijando `algorithms: ['HS256']` y devuelve el `staffId` o `null`. El JWT viaja en la cookie `HttpOnly` de `LOG-5`, nunca en `localStorage`.
+- [x] **LOG-3 · Leer la cookie.** Una función que saca la cookie `paqueteria_session` (no `session`, que podría ser de otra app de localhost) de `request.headers.cookie`, sin añadir `cookie-parser`.
+- [x] **LOG-4 · Comprobar las credenciales.** `login(email, password)` busca el empleado por email en minúsculas, comprueba que está activo y verifica la contraseña con `verifyPassword`. Cualquier fallo da el mismo `401` («Email o contraseña incorrectos»), para no revelar qué emails existen. Si el email no existe se verifica igualmente contra un hash falso, para que la respuesta tarde lo mismo.
+- [x] **LOG-5 · Endpoint `POST /auth/login`.** Si las credenciales son buenas, pone la cookie `paqueteria_session` con `HttpOnly`, `SameSite=Lax`, `Path=/`, `Max-Age` igual a la caducidad y `Secure` en producción, y responde `{ id, name, email }`.
+- [x] **LOG-6 · Endpoints `POST /auth/logout` y `GET /auth/me`.** `logout` borra la cookie y responde `204`; `me` devuelve el empleado de la sesión o `401`.
+- [x] **LOG-7 · `requireStaff` real.** Sustituye al provisional: lee la cookie, verifica el token, carga el empleado y comprueba que sigue activo. Si algo falla, `401`. Deja `request.staff` igual que antes, así que los demás endpoints no cambian.
 
 Tareas del frontend:
 
-- [ ] **LOG-8 · Página de login.** Partir de la maqueta que `H0-16` mueve a `client/recepcion/login.html` (#7). Cambiar el campo «Usuario» por «Email» (`type="email"`, `name="email"`), porque el contrato inicia sesión con el email; añadir un aviso de error con `aria-live` y `client/js/login.js`, que llama a `POST /auth/login` y, al entrar, vuelve a la página de `?next=` o al panel.
-- [ ] **LOG-9 · Redirigir sin sesión.** En `client/js/api.js`, ante un `401` fuera de la página de login, redirige a `/recepcion/login.html?next=` con la página actual.
-- [ ] **LOG-10 · Sesión en el panel.** En la cabecera del panel, el nombre del empleado (de `GET /auth/me`) y el botón **Cerrar sesión**.
-- [ ] **LOG-11 · Segundo empleado en el seed.** Añadir otro empleado de demo, para enseñar en la defensa que cada evento queda a nombre de quien lo hizo, y documentar sus credenciales en el README.
+- [x] **LOG-8 · Página de login.** Partir de la maqueta que `H0-16` mueve a `client/recepcion/login.html` (#7). Cambiar el campo «Usuario» por «Email» (`type="email"`, `name="email"`), porque el contrato inicia sesión con el email; añadir un aviso de error con `aria-live` y `client/js/login.js`, que llama a `POST /auth/login` y, al entrar, vuelve a la página de `?next=` o al panel.
+- [x] **LOG-9 · Redirigir sin sesión.** En `client/js/api.js`, ante un `401` fuera de la página de login, redirige a `/recepcion/login?next=` con la página actual. `login.js` solo vuelve a páginas de esta web, para que un enlace con `next` no pueda llevar a otra.
+- [x] **LOG-10 · Sesión en el panel.** En la cabecera del panel, el nombre del empleado (de `GET /auth/me`) y el botón **Cerrar sesión**. Va en todas las páginas de recepción con `client/js/session.js`, que además lleva al login las páginas que no llaman a la API al cargar. Al cerrar sesión, «Atrás» no vuelve a enseñar los datos: la página comprueba otra vez la sesión.
+- [x] **LOG-11 · Segundo empleado en el seed.** Añadir otro empleado de demo, para enseñar en la defensa que cada evento queda a nombre de quien lo hizo, y documentar sus credenciales en el README.
 
 Criterios de aceptación:
 
-- [ ] Con las credenciales de demo se entra al panel; con otras aparece un error que no dice si falla el email o la contraseña.
-- [ ] Sin sesión, los endpoints de recepción responden `401` y las páginas de `/recepcion/` llevan al login; tras entrar, se vuelve a la página en la que estabas.
+- [x] Con las credenciales de demo se entra al panel; con otras aparece un error que no dice si falla el email o la contraseña.
+- [x] Sin sesión, los endpoints de recepción responden `401` y las páginas de `/recepcion/` llevan al login; tras entrar, se vuelve a la página en la que estabas.
 - [ ] La consulta pública sigue funcionando sin sesión.
-- [ ] Con dos empleados, los eventos nuevos se guardan a nombre del que tiene la sesión iniciada.
-- [ ] Una cookie modificada a mano o caducada da `401`.
-- [ ] La contraseña nunca se guarda ni aparece en los logs en claro.
+- [x] Con dos empleados, los eventos nuevos se guardan a nombre del que tiene la sesión iniciada.
+- [x] Una cookie modificada a mano o caducada da `401`.
+- [x] La contraseña nunca se guarda ni aparece en los logs en claro.
 
 #### Backlog de extras
 

@@ -8,3 +8,14 @@ export function normalizeTrackingNumber(value) {
   const normalized = value.replace(/[\s-]/g, '').toUpperCase();
   return normalized === '' ? null : normalized;
 }
+
+// La usan el login y el límite de intentos, para que «Recepcion@EDEM.es » y
+// «recepcion@edem.es» sean el mismo empleado y gasten los mismos intentos.
+export function normalizeEmail(value) {
+  if (typeof value !== 'string') {
+    return null;
+  }
+
+  const normalized = value.trim().toLowerCase();
+  return normalized === '' ? null : normalized;
+}

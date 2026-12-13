@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Registrar paquete · Paquetería Marina de Empresas</title>
     <link rel="stylesheet" href="/css/styles.css" />
+    <script type="module" src="/js/session.js"></script>
     <link rel="stylesheet" href="/css/label.css" />
     <script type="module" src="/js/register.js"></script>
   </head>
@@ -24,6 +25,12 @@
                 class="header__nav-link header__nav-link--active"
                 >Recepción</a
               >
+            </li>
+            <li id="session-staff" class="header__session" hidden>
+              <span id="session-name" class="header__session-name"></span>
+              <button type="button" id="logout-button" class="header__logout">
+                Cerrar sesión
+              </button>
             </li>
           </ul>
         </nav>
