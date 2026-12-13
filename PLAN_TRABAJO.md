@@ -31,7 +31,7 @@ Este plan es también nuestro registro de avance: lo que está hecho se marca co
 
 **Iteración 2 · Control del almacén**
 
-- [ ] `BUS` Búsqueda y listado
+- [x] `BUS` Búsqueda y listado (#28)
 - [x] `FIC` Ficha e historial del paquete (#20)
 - [x] `OLV` Paquetes olvidados, avisos y devolución (#16)
 - [ ] `PC` Punto de control del 11 de diciembre superado
@@ -308,16 +308,16 @@ Ficheros propios: `search.routes.js`, `search.controller.js`, `search.service.js
 
 Tareas del backend:
 
-- [ ] **BUS-1 · Validar los filtros.** `query` opcional con longitud máxima; `status` opcional, uno de `IN_STORAGE`, `DELIVERED`, `RETURNED` o `ALL`, y `IN_STORAGE` si no viene. Valores fuera de la lista dan `400`.
-- [ ] **BUS-2 · Buscar paquetes.** `searchPackages({ query, status })` construye un `where` con `OR`: código igual a `normalizePackageCode(query)` si es un código válido, `trackingNumber` igual al número normalizado, y `recipientName` o `recipientCompany` que contengan el texto (`mode: 'insensitive'`). Máximo 50 resultados, los más recientes primero, sin la firma (`toPackageResponse`).
-- [ ] **BUS-3 · Endpoint `GET /packages`.** En el router de este hito, montado bajo `/packages` con `requireStaff`.
+- [x] **BUS-1 · Validar los filtros.** `query` opcional con longitud máxima; `status` opcional, uno de `IN_STORAGE`, `DELIVERED`, `RETURNED` o `ALL`, y `IN_STORAGE` si no viene. Valores fuera de la lista dan `400`.
+- [x] **BUS-2 · Buscar paquetes.** `searchPackages({ query, status })` construye un `where` con `OR`: código igual a `normalizePackageCode(query)` si es un código válido, `trackingNumber` igual al número normalizado, y `recipientName` o `recipientCompany` que contengan el texto (`mode: 'insensitive'`). Máximo 50 resultados, los más recientes primero, sin la firma (`toPackageResponse`).
+- [x] **BUS-3 · Endpoint `GET /packages`.** En el router de este hito, montado bajo `/packages` con `requireStaff`.
 
 Tareas del frontend:
 
-- [ ] **BUS-4 · Buscador del panel.** En el `<main>` de `client/recepcion/index.html`: un `<input type="search">` con su `<label>` («Código, número de seguimiento o nombre»), un `<select>` de estado (En almacén, Entregados, Devueltos, Todos) y el botón **Buscar**.
-- [ ] **BUS-5 · Listado con `<template>`.** `client/js/search.js` pinta una tabla con código, destinatario, empresa, ubicación, fecha de llegada y estado, clonando un `<template>` por fila. El código enlaza a `paquete.html?code=…`. Los estados se muestran en español con un mapa en constante (`IN_STORAGE` → «En almacén»…).
-- [ ] **BUS-6 · Búsqueda en la URL.** Al buscar, la consulta y el estado se guardan en la URL con `URLSearchParams` y `history.replaceState`, para que al volver de una ficha o recargar se mantenga la búsqueda.
-- [ ] **BUS-7 · Estados de la pantalla.** Al abrir el panel se cargan los paquetes en almacén; mientras carga, un aviso de «Cargando…»; sin resultados, «No hay paquetes que coincidan»; si falla la petición, el mensaje de error.
+- [x] **BUS-4 · Buscador del panel.** En el `<main>` de `client/recepcion/index.html`: un `<input type="search">` con su `<label>` («Código, número de seguimiento o nombre»), un `<select>` de estado (En almacén, Entregados, Devueltos, Todos) y el botón **Buscar**.
+- [x] **BUS-5 · Listado con `<template>`.** `client/js/search.js` pinta una tabla con código, destinatario, empresa, ubicación, fecha de llegada y estado, clonando un `<template>` por fila. El código enlaza a `paquete.html?code=…`. Los estados se muestran en español con un mapa en constante (`IN_STORAGE` → «En almacén»…).
+- [x] **BUS-6 · Búsqueda en la URL.** Al buscar, la consulta y el estado se guardan en la URL con `URLSearchParams` y `history.replaceState`, para que al volver de una ficha o recargar se mantenga la búsqueda.
+- [x] **BUS-7 · Estados de la pantalla.** Al abrir el panel se cargan los paquetes en almacén; mientras carga, un aviso de «Cargando…»; sin resultados, «No hay paquetes que coincidan»; si falla la petición, el mensaje de error.
 
 Criterios de aceptación:
 
