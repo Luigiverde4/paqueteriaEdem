@@ -10,6 +10,7 @@ import {
 } from '../repositories/followUp.repository.js';
 import { findPackageByCode } from '../repositories/packages.repository.js';
 import { normalizePackageCode } from '../utils/packageCode.js';
+import { parsePagination, toSkipTake } from '../utils/pagination.js';
 
 // A la espera de lo que diga recepción (propuesta, sección 15): mientras tanto, un
 // paquete está olvidado si lleva más de una semana en almacén.
@@ -49,19 +50,24 @@ function parseForgottenDays(rawDays) {
   return days;
 }
 
-export async function listForgottenPackages(rawDays) {
+export async function listForgottenPackages({ days: rawDays, page, pageSize }) {
   const days = parseForgottenDays(rawDays);
+  const pagination = parsePagination({ page, pageSize });
   // un único instante para el filtro y para los días, así ambos cuadran
   const now = Date.now();
   const receivedBefore = new Date(now - days * MS_PER_DAY);
-  const forgottenPackages = await findForgottenPackages(receivedBefore);
+  const { items, total } = await findForgottenPackages(
+    receivedBefore,
+    toSkipTake(pagination),
+  );
 
-  return forgottenPackages.map(forgottenPackage => ({
+  const itemsWithDays = items.map(forgottenPackage => ({
     ...forgottenPackage,
     daysInStorage: Math.floor(
       (now - forgottenPackage.receivedAt.getTime()) / MS_PER_DAY,
     ),
   }));
+  return { items: itemsWithDays, total, ...pagination };
 }
 
 // Un código con formato no válido no puede existir, así que es un 404 como el resto.

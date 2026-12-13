@@ -1,27 +1,49 @@
 import { prisma } from '../lib/prisma.js';
 import { recordEvent } from './events.repository.js';
+import { PAGE_ISOLATION_LEVEL } from '../utils/pagination.js';
 
-// Devuelve cada paquete sin events y con lastNotifiedAt y lastNotifiedChannel, para
-// que el service no dependa de la forma en que Prisma devuelve las relaciones.
-export async function findForgottenPackages(receivedBefore) {
-  const forgottenPackages = await prisma.package.findMany({
-    where: { status: 'IN_STORAGE', receivedAt: { lt: receivedBefore } },
-    orderBy: { receivedAt: 'asc' },
-    include: {
-      events: {
-        where: { type: 'NOTIFIED' },
-        orderBy: { createdAt: 'desc' },
-        take: 1,
-        select: { createdAt: true, details: true },
-      },
-    },
-  });
+// Los más antiguos primero. El id desempata los que llegaron en el mismo
+// instante: sin él, un paquete podría salir en dos páginas o en ninguna.
+const FORGOTTEN_ORDER = [{ receivedAt: 'asc' }, { id: 'asc' }];
 
-  return forgottenPackages.map(({ events, ...packageFields }) => ({
+// Devuelve los paquetes de la página, cada uno sin events y con lastNotifiedAt y
+// lastNotifiedChannel, para que el service no dependa de la forma en que Prisma
+// devuelve las relaciones, y el total de olvidados para calcular las páginas.
+export async function findForgottenPackages(receivedBefore, { skip, take }) {
+  const where = { status: 'IN_STORAGE', receivedAt: { lt: receivedBefore } };
+
+  // En una transacción RepeatableRead para que la página y el total se lean del
+  // mismo estado: con el aislamiento por defecto, un paquete registrado o
+  // entregado entre las dos consultas haría que no cuadraran.
+  const [forgottenPackages, total] = await prisma.$transaction(
+    [
+      prisma.package.findMany({
+        where,
+        orderBy: FORGOTTEN_ORDER,
+        skip,
+        take,
+        // en almacén todavía no hay firma: no hace falta leer la columna
+        omit: { signature: true },
+        include: {
+          events: {
+            where: { type: 'NOTIFIED' },
+            orderBy: { createdAt: 'desc' },
+            take: 1,
+            select: { createdAt: true, details: true },
+          },
+        },
+      }),
+      prisma.package.count({ where }),
+    ],
+    { isolationLevel: PAGE_ISOLATION_LEVEL },
+  );
+
+  const items = forgottenPackages.map(({ events, ...packageFields }) => ({
     ...packageFields,
     lastNotifiedAt: events[0]?.createdAt ?? null,
     lastNotifiedChannel: events[0]?.details?.channel ?? null,
   }));
+  return { items, total };
 }
 
 // Devuelve null si el paquete no existe o ya no está en almacén: el service decide
