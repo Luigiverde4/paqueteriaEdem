@@ -29,11 +29,40 @@
   width: 1%;
 }
 
+/* el 1% es para que la columna no se ensanche en la tabla; en las tarjetas del
+   móvil dejaría la casilla y su texto en un hueco de pocos píxeles */
+@media screen and (max-width: 800px) {
+  .pending-labels__check {
+    width: auto;
+  }
+}
+
 .pending-labels__check input {
   width: 1.15rem;
   height: 1.15rem;
   accent-color: var(--color-primary);
   cursor: pointer;
+}
+
+.pending-labels__select-all {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+/* En la tabla, la casilla encabeza su columna y el texto sobra a la vista (los
+   lectores de pantalla lo siguen leyendo). En el móvil la casilla se queda sola
+   encima de las tarjetas y hace falta decir qué hace. */
+@media not screen and (max-width: 800px) {
+  .pending-labels__select-all-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 }
 
 .pending-labels__code {
