@@ -146,6 +146,9 @@ async function confirmPickup() {
         },
       },
     );
+    // La tarjeta enseña la ubicación en grande: si se queda, parece que el
+    // paquete sigue en la estantería.
+    summary.hidden = true;
     pickupForm.hidden = true;
     showMessage(
       `Paquete ${deliveredPackage.code} entregado a ${deliveredPackage.pickedUpByName} el ${dateTimeFormatter.format(new Date(deliveredPackage.deliveredAt))}.`,
@@ -155,6 +158,7 @@ async function confirmPickup() {
   } catch (error) {
     if (error.status === HTTP_CONFLICT) {
       // Otra persona lo ha entregado o devuelto mientras tanto.
+      summary.hidden = true;
       pickupForm.hidden = true;
       showMessage(
         'No se ha podido entregar: el paquete ya no está en almacén. Puede que otra persona lo haya entregado o devuelto hace un momento.',
