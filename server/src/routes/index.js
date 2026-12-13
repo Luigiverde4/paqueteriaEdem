@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { requireStaff } from '../middlewares/requireStaff.js';
 import { authRouter } from './auth.routes.js';
+import { trackingRouter } from './tracking.routes.js';
 import {
   forgottenPackagesRouter,
   packageFollowUpRouter,
@@ -17,6 +18,7 @@ apiRouter.get('/health', (request, response) => {
 });
 
 apiRouter.use('/auth', authRouter);
+apiRouter.use('/tracking', trackingRouter);
 apiRouter.use('/forgotten-packages', requireStaff, forgottenPackagesRouter);
 apiRouter.use('/pending-labels', requireStaff, pendingLabelsRouter);
 // Los routers comparten /packages en un solo use: así requireStaff se
