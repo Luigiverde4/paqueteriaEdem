@@ -188,3 +188,11 @@
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
+
+/* en la tarjeta del móvil la cifra lleva delante su nombre: a la derecha, el
+   nombre y el número no quedarían alineados con los del día */
+@media screen and (max-width: 800px) {
+  .stats__table-count {
+    text-align: left;
+  }
+}
