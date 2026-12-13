@@ -14,15 +14,26 @@ const INVALID_CREDENTIALS_MESSAGE = 'Email o contraseña incorrectos';
 // respuesta delataría qué emails son de un empleado.
 const DUMMY_PASSWORD_HASH = await hashPassword('dummy-password-for-timing');
 
-function readCredentials(input) {
+// La usa también el límite de intentos, para saber sin repetir la validación qué
+// peticiones acabarán en un 400 y no deben gastar intentos.
+export function parseLoginCredentials(input) {
   const { email, password } = input ?? {};
   const normalizedEmail = normalizeEmail(email);
 
   if (normalizedEmail === null || typeof password !== 'string' || !password) {
-    throw new ValidationError('El email y la contraseña son obligatorios');
+    return null;
   }
 
   return { email: normalizedEmail, password };
+}
+
+function readCredentials(input) {
+  const credentials = parseLoginCredentials(input);
+  if (credentials === null) {
+    throw new ValidationError('El email y la contraseña son obligatorios');
+  }
+
+  return credentials;
 }
 
 // Un email o una contraseña más largos que el máximo no pueden ser de ningún
