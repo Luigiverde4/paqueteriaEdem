@@ -104,11 +104,25 @@ form.addEventListener('submit', event => {
   loadPackages(search);
 });
 
-const initialSearch = readSearchFromUrl();
-queryInput.value = initialSearch.query;
-statusSelect.value = initialSearch.status;
-// un estado inventado en la URL no está en el select y lo dejaría en blanco
-if (statusSelect.value === '') {
-  statusSelect.value = DEFAULT_STATUS;
+function showSearchFromUrl() {
+  const search = readSearchFromUrl();
+  queryInput.value = search.query;
+  statusSelect.value = search.status;
+  // un estado inventado en la URL no está en el select y lo dejaría en blanco
+  if (statusSelect.value === '') {
+    statusSelect.value = DEFAULT_STATUS;
+  }
+  loadPackages({ query: queryInput.value, status: statusSelect.value });
 }
-loadPackages({ query: queryInput.value, status: statusSelect.value });
+
+// Al volver atrás desde una ficha, el navegador puede restaurar la página de su
+// caché con las filas de antes, sin pedir nada al servidor. Si en la ficha se
+// cambió la ubicación o se entregó el paquete, la tabla mostraría datos viejos:
+// se vuelve a buscar.
+window.addEventListener('pageshow', event => {
+  if (event.persisted) {
+    showSearchFromUrl();
+  }
+});
+
+showSearchFromUrl();
