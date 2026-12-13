@@ -104,13 +104,23 @@ async function loadPackages(search) {
   }
 }
 
+// Un estado que no está en el desplegable (enlace viejo o editado a mano) haría
+// que el servidor respondiera 400 al cambiar de página: se usa el de por defecto.
+function readStatusParam(params) {
+  const status = params.get('status');
+  const isKnownStatus = [...statusSelect.options].some(
+    option => option.value === status,
+  );
+  return isKnownStatus ? status : DEFAULT_STATUS;
+}
+
 // La búsqueda y la página van en la URL: al volver de una ficha o al recargar
 // se mantienen.
 function readSearchFromUrl() {
   const params = new URLSearchParams(location.search);
   return {
     query: params.get('query') ?? '',
-    status: params.get('status') ?? DEFAULT_STATUS,
+    status: readStatusParam(params),
     page: readPageParam(params),
   };
 }
@@ -146,15 +156,7 @@ function showSearchFromUrl() {
   const search = readSearchFromUrl();
   queryInput.value = search.query;
   statusSelect.value = search.status;
-  // un estado inventado en la URL no está en el select y lo dejaría en blanco
-  if (statusSelect.value === '') {
-    statusSelect.value = DEFAULT_STATUS;
-  }
-  loadPackages({
-    query: queryInput.value,
-    status: statusSelect.value,
-    page: search.page,
-  });
+  loadPackages(search);
 }
 
 // Al volver atrás desde una ficha, el navegador puede restaurar la página de su
