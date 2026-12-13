@@ -125,7 +125,10 @@ function findRowByCode(code) {
 // Un plazo nuevo empieza por la primera página.
 async function loadForgottenPackages(days, page = FIRST_PAGE) {
   const requestId = ++latestListRequestId;
+  // El plazo y la página cambian a la vez: si se devuelve un paquete antes de que
+  // llegue la respuesta, la recarga pide esta página y no la del plazo anterior.
   currentDays = days;
+  currentPage = page;
   isListLoading = true;
   // con la tabla ya visible, el texto empujaría las filas a cada cambio de plazo
   if (table.hidden) {
@@ -144,7 +147,6 @@ async function loadForgottenPackages(days, page = FIRST_PAGE) {
       loadForgottenPackages(days, getPageCount(pageResult));
       return;
     }
-    currentPage = pageResult.page;
     tableBody.replaceChildren(...pageResult.items.map(renderRow));
     pagination.render(pageResult);
     updateEmptyState();
