@@ -24,23 +24,23 @@ Este plan es también nuestro registro de avance: lo que está hecho se marca co
 
 **Iteración 1 · MVP**
 
-- [ ] `REG` Registro del paquete y etiqueta (#15). Falta comprobar a mano la vista de impresión y `labelPrintedAt`
+- [x] `REG` Registro del paquete y etiqueta (#15)
 - [x] `CON` Consulta pública por número de seguimiento (#27)
 - [x] `REC` Recogida con firma (#13)
-- [ ] `I1` Cierre de la iteración: ciclo probado sobre `main`
+- [x] `I1` Cierre de la iteración: ciclo probado sobre `main`
 
 **Iteración 2 · Control del almacén**
 
 - [x] `BUS` Búsqueda y listado (#28)
 - [x] `FIC` Ficha e historial del paquete (#20)
 - [x] `OLV` Paquetes olvidados, avisos y devolución (#16)
-- [ ] `PC` Punto de control del 11 de diciembre superado
+- [x] `PC` Punto de control del 11 de diciembre superado
 
 **Iteración 3 · Acceso de recepción y extras**
 
-- [ ] `LOG` Login y sesión
-- [ ] `EXT` Extras (se marcan en el [backlog de extras](#backlog-de-extras))
-- [ ] Congelación de código (sáb 12, 22:00)
+- [x] `LOG` Login y sesión (#21, #22)
+- [x] `EXT` Extras (se marcan en el [backlog de extras](#backlog-de-extras))
+- [x] Congelación de código (sáb 12, 22:00)
 
 **Defensa**
 
@@ -231,8 +231,8 @@ Criterios de aceptación:
 - [x] Al registrar se guardan `receivedAt`, el evento `RECEIVED` con el empleado y el número de seguimiento normalizado (comprobado en `make db-studio`).
 - [x] Sin los campos obligatorios no se envía el formulario y, si se fuerza la petición, el servidor responde `400` con un mensaje útil.
 - [x] Dos registros seguidos nunca reciben el mismo código.
-- [ ] La vista de impresión solo saca la etiqueta, y el código de barras se ve como barras, no como texto.
-- [ ] Después de imprimir, el paquete tiene `labelPrintedAt`.
+- [x] La vista de impresión solo saca la etiqueta, y el código de barras se ve como barras, no como texto.
+- [x] Después de imprimir, el paquete tiene `labelPrintedAt`.
 
 #### Consulta pública por número de seguimiento
 
@@ -255,12 +255,12 @@ Tareas del frontend:
 
 Criterios de aceptación:
 
-- [ ] Con un número del seed se ve «en recepción desde…» y el código del paquete; con uno entregado o devuelto, su mensaje y sin código.
-- [ ] Si varios paquetes comparten número de seguimiento, salen todos.
-- [ ] Da igual escribir el número con espacios, guiones o en minúsculas.
-- [ ] Con un número que no existe se pide preguntar en recepción.
-- [ ] En la pestaña _Red_ del navegador, la respuesta no incluye nunca el nombre ni la ubicación.
-- [ ] Funciona sin sesión y se lee bien en la pantalla de un móvil.
+- [x] Con un número del seed se ve «en recepción desde…» y el código del paquete; con uno entregado o devuelto, su mensaje y sin código.
+- [x] Si varios paquetes comparten número de seguimiento, salen todos.
+- [x] Da igual escribir el número con espacios, guiones o en minúsculas.
+- [x] Con un número que no existe se pide preguntar en recepción.
+- [x] En la pestaña _Red_ del navegador, la respuesta no incluye nunca el nombre ni la ubicación.
+- [x] Funciona sin sesión y se lee bien en la pantalla de un móvil.
 
 #### Recogida con firma
 
@@ -296,8 +296,8 @@ Criterios de aceptación:
 
 #### Cierre de la Iteración 1
 
-- [ ] **I1-1 · Demo del ciclo.** Sobre `main`, con `make db-seed`: registrar un paquete con número de seguimiento, imprimir su etiqueta, consultarlo en la web pública y entregarlo con firma.
-- [ ] **I1-2 · Balance por el grupo.** Avisar de que el ciclo funciona (o de qué falla) y apuntar en este plan los ajustes que salgan.
+- [x] **I1-1 · Demo del ciclo.** Sobre `main`, con `make db-seed`: registrar un paquete con número de seguimiento, imprimir su etiqueta, consultarlo en la web pública y entregarlo con firma.
+- [x] **I1-2 · Balance por el grupo.** Avisar de que el ciclo funciona (o de qué falla) y apuntar en este plan los ajustes que salgan.
 
 ### Iteración 2 · Control del almacén (mié 9 – jue 10)
 
@@ -324,10 +324,10 @@ Tareas del frontend:
 
 Criterios de aceptación:
 
-- [ ] Se encuentra un paquete por sus 4 caracteres, por el código completo, por el número de seguimiento y por parte del nombre o de la empresa, sin distinguir mayúsculas.
-- [ ] Al abrir el panel se ven los paquetes en almacén, los más recientes primero.
-- [ ] El filtro de estado funciona, y un estado inventado en la URL da `400`.
-- [ ] Al volver atrás desde una ficha se mantiene la búsqueda.
+- [x] Se encuentra un paquete por sus 4 caracteres, por el código completo, por el número de seguimiento y por parte del nombre o de la empresa, sin distinguir mayúsculas.
+- [x] Al abrir el panel se ven los paquetes en almacén, los más recientes primero.
+- [x] El filtro de estado funciona, y un estado inventado en la URL da `400`.
+- [x] Al volver atrás desde una ficha se mantiene la búsqueda.
 
 #### Ficha e historial del paquete
 
@@ -391,14 +391,14 @@ Criterios de aceptación:
 
 Antes del punto de control, quien vaya a enseñar la demo recorre el guion en su máquina (unos 30 minutos) y cuenta el resultado por el grupo. Los 5 pasos tienen que funcionar sin tocar la BBDD a mano.
 
-- [ ] **PC-1 · Arranque desde cero.** `docker compose down -v` (borra la BBDD), `make up` y `make db-seed` sobre `main` actualizado.
-- [ ] **PC-2 · Registrar.** Registrar un paquete con número de seguimiento e imprimir su etiqueta.
-- [ ] **PC-3 · Consultar.** Consultarlo desde la web pública con su número de seguimiento.
-- [ ] **PC-4 · Localizar.** Buscarlo en el panel por sus 4 caracteres, abrir su ficha y cambiar su ubicación.
-- [ ] **PC-5 · Entregar.** Entregarlo con firma desde la ficha y ver el historial completo.
-- [ ] **PC-6 · Olvidados.** Avisar y devolver un paquete olvidado del seed.
-- [ ] **PC-7 · Apuntar fallos.** Lo que falle y no sea grave se apunta como tarea nueva en este plan (en el hito al que afecte) y se arregla en la Iteración 3, sin parar a nadie.
-- [ ] **PC-8 · Siguiente iteración.** Después del punto de control, por el grupo: qué cambiamos tras el feedback, qué extras entran y quién coge el login.
+- [x] **PC-1 · Arranque desde cero.** `docker compose down -v` (borra la BBDD), `make up` y `make db-seed` sobre `main` actualizado.
+- [x] **PC-2 · Registrar.** Registrar un paquete con número de seguimiento e imprimir su etiqueta.
+- [x] **PC-3 · Consultar.** Consultarlo desde la web pública con su número de seguimiento.
+- [x] **PC-4 · Localizar.** Buscarlo en el panel por sus 4 caracteres, abrir su ficha y cambiar su ubicación.
+- [x] **PC-5 · Entregar.** Entregarlo con firma desde la ficha y ver el historial completo.
+- [x] **PC-6 · Olvidados.** Avisar y devolver un paquete olvidado del seed.
+- [x] **PC-7 · Apuntar fallos.** Lo que falle y no sea grave se apunta como tarea nueva en este plan (en el hito al que afecte) y se arregla en la Iteración 3, sin parar a nadie.
+- [x] **PC-8 · Siguiente iteración.** Después del punto de control, por el grupo: qué cambiamos tras el feedback, qué extras entran y quién coge el login.
 
 ### Iteración 3 · Acceso de recepción y extras (vie 11 – sáb 12)
 
@@ -435,7 +435,7 @@ Criterios de aceptación:
 
 - [x] Con las credenciales de demo se entra al panel; con otras aparece un error que no dice si falla el email o la contraseña.
 - [x] Sin sesión, los endpoints de recepción responden `401` y las páginas de `/recepcion/` llevan al login; tras entrar, se vuelve a la página en la que estabas.
-- [ ] La consulta pública sigue funcionando sin sesión.
+- [x] La consulta pública sigue funcionando sin sesión.
 - [x] Con dos empleados, los eventos nuevos se guardan a nombre del que tiene la sesión iniciada.
 - [x] Una cookie modificada a mano o caducada da `401`.
 - [x] La contraseña nunca se guarda ni aparece en los logs en claro.
@@ -459,28 +459,36 @@ Los extras 3 y 4 casi se excluyen entre sí ([propuesta, sección 15, punto 6](d
 - [x] **EXT2-1 · Endpoint `GET /stats?from=&to=`.** Calcula en el service, sin SQL a mano, los paquetes recibidos por día del intervalo (30 días por defecto), el tiempo medio entre `receivedAt` y `deliveredAt` y cuántos hay ahora en almacén.
 - [x] **EXT2-2 · Pantalla de estadísticas.** `client/recepcion/estadisticas.html` con tres cifras destacadas (en almacén, recibidos en el intervalo y tiempo medio hasta la recogida) y un gráfico de barras de paquetes por día hecho con CSS o SVG, sin librerías.
 
-**Extra 3 · Escaneo con la cámara** (rama `feat/escaneo-camara`). Necesita decidir si se enseña desde el móvil, porque entonces hace falta HTTPS.
+~~**Extra 3 · Escaneo con la cámara** (rama `feat/escaneo-camara`). Necesita decidir si se enseña desde el móvil, porque entonces hace falta HTTPS.~~ Se descarta: no da tiempo a hacerlo antes de la defensa.
 
-- [ ] **EXT3-1 · Detectar el soporte.** El botón de cámara solo aparece si existe `BarcodeDetector` y `navigator.mediaDevices.getUserMedia`; si no, se teclea y ya está.
-- [ ] **EXT3-2 · Lector en un `<dialog>`.** `client/js/barcodeScanner.js` abre la cámara trasera (`facingMode: 'environment'`) en un `<dialog>`, pasa la imagen a `BarcodeDetector` varias veces por segundo y, al leer un código, rellena el campo, apaga la cámara (`track.stop()`) y cierra el diálogo.
-- [ ] **EXT3-3 · Botones de cámara.** Junto al número de seguimiento del registro y al código de la recogida.
+- [ ] ~~**EXT3-1 · Detectar el soporte.** El botón de cámara solo aparece si existe `BarcodeDetector` y `navigator.mediaDevices.getUserMedia`; si no, se teclea y ya está.~~
+- [ ] ~~**EXT3-2 · Lector en un `<dialog>`.** `client/js/barcodeScanner.js` abre la cámara trasera (`facingMode: 'environment'`) en un `<dialog>`, pasa la imagen a `BarcodeDetector` varias veces por segundo y, al leer un código, rellena el campo, apaga la cámara (`track.stop()`) y cierra el diálogo.~~
+- [ ] ~~**EXT3-3 · Botones de cámara.** Junto al número de seguimiento del registro y al código de la recogida.~~
 
-**Extra 4 · Rellenar el formulario con una foto** (rama `feat/registro-por-foto`). Necesita decidir el proveedor de IA y quién paga la clave de la API.
+~~**Extra 4 · Rellenar el formulario con una foto** (rama `feat/registro-por-foto`). Necesita decidir el proveedor de IA y quién paga la clave de la API.~~ Se descarta: no da tiempo a hacerlo antes de la defensa.
 
-- [ ] **EXT4-1 · Configuración.** `AI_API_KEY` (y el modelo, si hace falta) en `.env.example`, y el SDK del proveedor como dependencia, justificado en la PR.
-- [ ] **EXT4-2 · Módulo de extracción.** `extractLabelData(image)` en un único fichero del servidor: envía la imagen al modelo con salida estructurada y devuelve siempre `{ recipientName, recipientCompany, carrier, trackingNumber }`, con `null` en lo que no encuentre, y un tiempo máximo en constante.
-- [ ] **EXT4-3 · Endpoint `POST /label-extractions`.** Recibe la imagen en base64, valida tipo y tamaño, llama a `extractLabelData` y no guarda la imagen.
-- [ ] **EXT4-4 · Botón «Foto de la etiqueta».** En el registro, `<input type="file" accept="image/*" capture="environment">`; el navegador reduce la foto con `<canvas>` a unos 1.500 px antes de enviarla.
-- [ ] **EXT4-5 · Revisión antes de guardar.** Los datos extraídos rellenan el formulario sin enviarlo; si la llamada falla o tarda demasiado, se avisa y se sigue a mano.
+- [ ] ~~**EXT4-1 · Configuración.** `AI_API_KEY` (y el modelo, si hace falta) en `.env.example`, y el SDK del proveedor como dependencia, justificado en la PR.~~
+- [ ] ~~**EXT4-2 · Módulo de extracción.** `extractLabelData(image)` en un único fichero del servidor: envía la imagen al modelo con salida estructurada y devuelve siempre `{ recipientName, recipientCompany, carrier, trackingNumber }`, con `null` en lo que no encuentre, y un tiempo máximo en constante.~~
+- [ ] ~~**EXT4-3 · Endpoint `POST /label-extractions`.** Recibe la imagen en base64, valida tipo y tamaño, llama a `extractLabelData` y no guarda la imagen.~~
+- [ ] ~~**EXT4-4 · Botón «Foto de la etiqueta».** En el registro, `<input type="file" accept="image/*" capture="environment">`; el navegador reduce la foto con `<canvas>` a unos 1.500 px antes de enviarla.~~
+- [ ] ~~**EXT4-5 · Revisión antes de guardar.** Los datos extraídos rellenan el formulario sin enviarlo; si la llamada falla o tarda demasiado, se avisa y se sigue a mano.~~
 
-**Extra 5 · Tickets de aviso previo** (rama `feat/tickets`). Necesita la decisión del equipo ([propuesta, sección 14](docs/propuesta.md#14-extra-tickets-de-aviso-previo)). Es el extra más grande y cambia el esquema.
+~~**Extra 5 · Tickets de aviso previo** (rama `feat/tickets`). Necesita la decisión del equipo ([propuesta, sección 14](docs/propuesta.md#14-extra-tickets-de-aviso-previo)). Es el extra más grande y cambia el esquema.~~ Se descarta: no da tiempo a hacerlo antes de la defensa.
 
-- [ ] **EXT5-1 · Esquema.** PR aparte, mergeada antes que el resto: modelo `Ticket` y el tipo de evento `TICKET_LINKED`, con su migración.
-- [ ] **EXT5-2 · Crear un ticket.** Endpoint público `POST /tickets` y formulario en la web pública: nombre, email o teléfono (al menos uno), número de seguimiento, transportista y descripción.
-- [ ] **EXT5-3 · Vincular al registrar.** Al registrar un paquete, si su número de seguimiento coincide con un ticket abierto, se vincula solo y se guarda `TICKET_LINKED`.
-- [ ] **EXT5-4 · Aviso por email.** `nodemailer` y un contenedor de Mailpit en `compose.yml` para la demo; el email lleva el código del paquete y se guarda un evento `NOTIFIED` con canal `email`.
-- [ ] **EXT5-5 · Aviso por WhatsApp.** En la ficha, si el ticket tiene teléfono, un botón que abre `https://wa.me/…` con el mensaje ya escrito y guarda un `NOTIFIED` con canal `whatsapp`.
-- [ ] **EXT5-6 · Caducidad.** Los tickets sin paquete se dan por cerrados a los 30 días.
+- [ ] ~~**EXT5-1 · Esquema.** PR aparte, mergeada antes que el resto: modelo `Ticket` y el tipo de evento `TICKET_LINKED`, con su migración.~~
+- [ ] ~~**EXT5-2 · Crear un ticket.** Endpoint público `POST /tickets` y formulario en la web pública: nombre, email o teléfono (al menos uno), número de seguimiento, transportista y descripción.~~
+- [ ] ~~**EXT5-3 · Vincular al registrar.** Al registrar un paquete, si su número de seguimiento coincide con un ticket abierto, se vincula solo y se guarda `TICKET_LINKED`.~~
+- [ ] ~~**EXT5-4 · Aviso por email.** `nodemailer` y un contenedor de Mailpit en `compose.yml` para la demo; el email lleva el código del paquete y se guarda un evento `NOTIFIED` con canal `email`.~~
+- [ ] ~~**EXT5-5 · Aviso por WhatsApp.** En la ficha, si el ticket tiene teléfono, un botón que abre `https://wa.me/…` con el mensaje ya escrito y guarda un `NOTIFIED` con canal `whatsapp`.~~
+- [ ] ~~**EXT5-6 · Caducidad.** Los tickets sin paquete se dan por cerrados a los 30 días.~~
+
+**Extra 6 · Mejoras no previstas.** No estaban en el backlog: salieron durante la iteración 3, al revisar las PRs y probar el panel.
+
+- [x] **EXT6-1 · Límite de intentos de login.** 5 contraseñas malas cada 15 minutos por IP y email, y 20 por IP, sea cual sea el email (#23).
+- [x] **EXT6-2 · Cabeceras de seguridad.** `helmet` en todas las respuestas de la API (#24).
+- [x] **EXT6-3 · Límite del cuerpo de las peticiones.** Solo la recogida, que lleva la firma, acepta cuerpos de 1 MB (#30).
+- [x] **EXT6-4 · Versión móvil.** La cabecera y las tablas del panel, también la de estadísticas, se leen bien en el móvil (#31, #33).
+- [x] **EXT6-5 · Paginación.** El buscador y los paquetes olvidados se cargan por páginas (#32).
 
 ### Defensa (dom 13)
 
@@ -535,5 +543,5 @@ Las de la [sección 15 de la propuesta](docs/propuesta.md#15-decisiones-pendient
 
 - **Plazo de los olvidados:** se usan 7 días mientras recepción no diga otra cosa.
 - **Corregir un registro mal hecho:** fuera de alcance para la defensa. No hay endpoint para editar los datos de un paquete ni un tipo de evento que lo registre en `EventType`; si se añade, irá con su evento y su migración, para no perder la trazabilidad.
-- **Tickets y registro por foto:** se deciden por el grupo tras el punto de control del 11 de diciembre.
-- **HTTPS para la defensa:** solo hace falta si enseñamos la cámara desde el móvil; se decide por el grupo el viernes.
+- **Tickets y registro por foto:** ~~se deciden por el grupo tras el punto de control del 11 de diciembre~~ se descartan para la defensa por falta de tiempo.
+- **HTTPS para la defensa:** ~~solo hace falta si enseñamos la cámara desde el móvil; se decide por el grupo el viernes~~ no hace falta, porque el escaneo con la cámara se descarta.
