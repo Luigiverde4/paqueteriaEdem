@@ -1,0 +1,190 @@
+/* pantalla de estadísticas */
+:root {
+  /* ancho de los números del eje Y más su separación: las barras y las fechas
+     empiezan aquí para quedar alineadas con las líneas de referencia */
+  --stats-y-axis-width: 2.5rem;
+}
+
+/* el filtro actúa sobre toda la página, así que va en la cabecera junto al
+   título; en el móvil baja a la línea siguiente */
+.stats__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 24px;
+  margin-bottom: 24px;
+}
+
+.stats__title {
+  margin-bottom: 0;
+}
+
+.stats__filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.stats__filter-field {
+  display: grid;
+  gap: 4px;
+}
+
+/* sin display: none cuando está vacía: una zona aria-live que aparece y
+   desaparece no siempre se anuncia */
+.stats__status:not(:empty) {
+  margin-bottom: 24px;
+}
+
+/* cifras destacadas: una al lado de otra si caben */
+.stats__figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.stats__figure-label {
+  font-size: 0.9rem;
+  color: var(--color-text-muted);
+}
+
+.stats__figure-value {
+  margin: 8px 0 0;
+  font-size: clamp(2rem, 5vw, 2.75rem);
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--color-navy);
+}
+
+/* gráfico de barras: una columna por día, que crece desde la línea del 0 */
+.stats__plot {
+  position: relative;
+  height: clamp(180px, 30vw, 260px);
+  margin-top: 24px;
+  padding-left: var(--stats-y-axis-width);
+}
+
+/* las líneas de referencia ocupan todo el ancho, por detrás de las barras */
+.stats__y-axis {
+  position: absolute;
+  inset: 0;
+  list-style: none;
+  pointer-events: none;
+}
+
+.stats__y-tick {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--tick-position) * 100%);
+  display: grid;
+  grid-template-columns: calc(var(--stats-y-axis-width) - 0.5rem) 1fr;
+  column-gap: 0.5rem;
+  align-items: center;
+  height: 1em;
+  /* centra el número sobre su línea */
+  transform: translateY(50%);
+  font-size: 0.75rem;
+  line-height: 1;
+  text-align: right;
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* línea fina y gris: es una referencia, no un dato */
+.stats__y-tick::after {
+  content: '';
+  height: 1px;
+  background: var(--color-border);
+}
+
+.stats__bars,
+.stats__x-axis {
+  display: grid;
+  grid-template-columns: repeat(var(--day-count), minmax(0, 1fr));
+  /* sin gap: con un intervalo de un año, 2 px por hueco ya ocupan más que el
+     gráfico en el móvil y las barras se quedan a 0. La separación la da el
+     ancho de la barra dentro de su columna */
+  list-style: none;
+}
+
+.stats__bars {
+  position: relative;
+  height: 100%;
+}
+
+.stats__bar-slot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  height: 100%;
+  border-radius: 4px 4px 0 0;
+}
+
+.stats__bar-slot:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* finas aunque haya pocos días (24 px como mucho) y con la punta redondeada;
+   la base queda recta sobre la línea del 0. El 80 % deja hueco entre barras
+   que encoge con ellas, sea cual sea el número de días */
+.stats__bar {
+  width: 80%;
+  max-width: 24px;
+  height: calc(var(--bar-value) * 100%);
+  background: var(--color-primary);
+  border-radius: 4px 4px 0 0;
+}
+
+.stats__bar-slot:hover .stats__bar,
+.stats__bar-slot:focus-visible .stats__bar {
+  background: var(--color-navy);
+}
+
+.stats__x-axis {
+  margin-top: 6px;
+  padding-left: var(--stats-y-axis-width);
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+}
+
+/* la fecha es más ancha que su columna: se centra bajo su barra y desborda
+   hacia los lados, donde las columnas vecinas no llevan rótulo */
+.stats__x-label {
+  justify-self: center;
+  white-space: nowrap;
+}
+
+.stats__tooltip {
+  position: absolute;
+  top: 0;
+  left: var(--tooltip-x);
+  z-index: 1;
+  transform: translate(-50%, -100%);
+  padding: 4px 8px;
+  border-radius: 4px;
+  background: var(--color-navy);
+  color: #fff;
+  font-size: 0.8rem;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.stats__table-view {
+  margin-top: 24px;
+}
+
+.stats__table-view summary {
+  cursor: pointer;
+  color: var(--color-primary);
+  margin-bottom: 12px;
+}
+
+.stats__table-count {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
