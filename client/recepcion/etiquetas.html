@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Etiquetas por imprimir · Paquetería Marina de Empresas</title>
+    <link rel="stylesheet" href="/css/styles.css" />
+    <script type="module" src="/js/session.js"></script>
+    <link rel="stylesheet" href="/css/label.css" />
+    <link rel="stylesheet" href="/css/pending-labels.css" />
+    <script type="module" src="/js/pendingLabels.js"></script>
+  </head>
+  <body>
+    <header class="header">
+      <div class="container header__inner">
+        <a href="/" class="header__logo">
+          <span class="header__logo-icon">MDE</span>
+          Paquetería Marina de Empresas
+        </a>
+        <nav aria-label="Principal">
+          <ul class="header__nav">
+            <li><a href="/" class="header__nav-link">Consultar paquete</a></li>
+            <li>
+              <a
+                href="/recepcion/"
+                class="header__nav-link header__nav-link--active"
+                >Recepción</a
+              >
+            </li>
+            <li id="session-staff" class="header__session" hidden>
+              <span id="session-name" class="header__session-name"></span>
+              <button type="button" id="logout-button" class="header__logout">
+                Cerrar sesión
+              </button>
+            </li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <nav class="panel-nav" aria-label="Recepción">
+      <ul class="container panel-nav__list">
+        <li>
+          <a href="/recepcion/registro.html" class="panel-nav__link"
+            >Registrar paquete</a
+          >
+        </li>
+        <li>
+          <a href="/recepcion/recogida.html" class="panel-nav__link"
+            >Entregar paquete</a
+          >
+        </li>
+        <li>
+          <a href="/recepcion/olvidados.html" class="panel-nav__link"
+            >Paquetes olvidados</a
+          >
+        </li>
+        <li>
+          <a
+            href="/recepcion/etiquetas.html"
+            class="panel-nav__link panel-nav__link--active"
+            aria-current="page"
+            >Etiquetas por imprimir</a
+          >
+        </li>
+      </ul>
+    </nav>
+
+    <main class="section">
+      <div class="container">
+        <div class="pending-labels__header">
+          <h1 class="section__title pending-labels__title">
+            Etiquetas por imprimir
+          </h1>
+          <button
+            type="button"
+            class="button"
+            id="print-selected-button"
+            disabled
+          >
+            Imprimir seleccionadas
+          </button>
+        </div>
+
+        <p
+          id="pending-labels-status"
+          class="pending-labels__status"
+          aria-live="polite"
+        ></p>
+
+        <div class="pending-labels__table-wrapper">
+          <table class="table" id="pending-labels-table" hidden>
+            <caption class="visually-hidden">
+              Paquetes en almacén con la etiqueta sin imprimir
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col" class="table__heading pending-labels__check">
+                  <input
+                    type="checkbox"
+                    id="select-all"
+                    aria-label="Seleccionar todas"
+                    checked
+                  />
+                </th>
+                <th scope="col" class="table__heading">Código</th>
+                <th scope="col" class="table__heading">Destinatario</th>
+                <th scope="col" class="table__heading">Empresa</th>
+                <th scope="col" class="table__heading">Ubicación</th>
+                <th scope="col" class="table__heading">Llegada</th>
+              </tr>
+            </thead>
+            <tbody id="pending-labels-body"></tbody>
+          </table>
+        </div>
+
+        <template id="pending-label-row-template">
+          <tr class="table__row">
+            <td class="table__cell pending-labels__check">
+              <input type="checkbox" data-field="selected" />
+            </td>
+            <td class="table__cell">
+              <a class="pending-labels__code" data-field="code"></a>
+            </td>
+            <td class="table__cell" data-field="recipientName"></td>
+            <td class="table__cell" data-field="recipientCompany"></td>
+            <td class="table__cell" data-field="location"></td>
+            <td class="table__cell" data-field="receivedAt"></td>
+          </tr>
+        </template>
+
+        <!-- El navegador no dice si se canceló la impresión: se pregunta antes de
+             marcarlas, porque esta lista es el único sitio donde se ven -->
+        <dialog
+          id="confirm-print-dialog"
+          class="pending-labels__dialog"
+          aria-labelledby="confirm-print-title"
+        >
+          <form method="dialog">
+            <h2 id="confirm-print-title" class="card__title">
+              ¿Se han impreso bien las etiquetas?
+            </h2>
+            <p class="pending-labels__dialog-text">
+              Si contestas que sí, se marcan como impresas y salen de la lista.
+            </p>
+            <div class="pending-labels__dialog-actions">
+              <button type="submit" class="button button--secondary" value="">
+                No, siguen pendientes
+              </button>
+              <button type="submit" class="button" value="confirm">
+                Sí, marcar como impresas
+              </button>
+            </div>
+          </form>
+        </dialog>
+
+        <!-- Solo se ve al imprimir: label.css oculta todo lo demás de la página -->
+        <div id="labels-print" class="pending-labels__print"></div>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <div class="footer__columns">
+          <div>
+            <strong>Marina de Empresas</strong>
+            <p>Servicio de paquetería de recepción</p>
+          </div>
+          <ul class="footer__list">
+            <li><a href="/" class="footer__link">Consultar paquete</a></li>
+            <li>
+              <a href="/recepcion/" class="footer__link">Acceso recepción</a>
+            </li>
+          </ul>
+          <ul class="footer__list">
+            <li>
+              <a
+                href="https://marinadeempresas.es/"
+                class="footer__link"
+                target="_blank"
+                rel="noopener"
+                >marinadeempresas.es</a
+              >
+            </li>
+            <li>
+              <a
+                href="https://edem.eu/"
+                class="footer__link"
+                target="_blank"
+                rel="noopener"
+                >EDEM</a
+              >
+            </li>
+          </ul>
+        </div>
+        <p class="footer__signature">PROYECTO EDEM · MADE WITH ♡ IN VALENCIA</p>
+      </div>
+    </footer>
+  </body>
+</html>

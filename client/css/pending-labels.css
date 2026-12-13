@@ -1,0 +1,89 @@
+/* pantalla de etiquetas por imprimir */
+/* el botón actúa sobre la tabla, así que va en la cabecera junto al título; en
+   el móvil baja a la línea siguiente */
+.pending-labels__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  margin-bottom: 24px;
+}
+
+.pending-labels__title {
+  margin-bottom: 0;
+}
+
+/* sin display: none cuando está vacía: una zona aria-live que aparece y
+   desaparece no siempre se anuncia */
+.pending-labels__status:not(:empty) {
+  margin-bottom: 24px;
+}
+
+/* en el móvil la tabla no cabe: se desplaza ella sola y no toda la página */
+.pending-labels__table-wrapper {
+  overflow-x: auto;
+}
+
+.pending-labels__check {
+  width: 1%;
+}
+
+.pending-labels__check input {
+  width: 1.15rem;
+  height: 1.15rem;
+  accent-color: var(--color-primary);
+  cursor: pointer;
+}
+
+.pending-labels__code {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.pending-labels__dialog {
+  margin: auto;
+  width: min(440px, calc(100% - 32px));
+  padding: 24px;
+  border: none;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.pending-labels__dialog::backdrop {
+  background: rgb(11 31 58 / 50%);
+}
+
+.pending-labels__dialog-text {
+  margin: 8px 0 24px;
+}
+
+.pending-labels__dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+/* oculta en pantalla con una clase y no con hidden: label.css la vuelve a mostrar
+   al imprimir, y [hidden] lleva !important */
+.pending-labels__print {
+  display: none;
+}
+
+@media print {
+  /* label.css pone cada etiqueta en absolute sobre la página porque la ficha y
+     el registro solo imprimen una. Aquí van varias: cada una en su página, una
+     detrás de otra, o saldrían todas encima de la primera */
+  .pending-labels__print .package-label {
+    position: relative;
+    inset: auto;
+    break-after: page;
+  }
+
+  /* sin salto detrás de la última, para que no salga una etiqueta en blanco */
+  .pending-labels__print .package-label:last-child {
+    break-after: auto;
+  }
+}

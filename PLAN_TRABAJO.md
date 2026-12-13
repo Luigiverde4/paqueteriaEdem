@@ -120,6 +120,7 @@ Se fija **antes de programar**, para que el frontend de un hito pueda avanzar co
 | GET    | `/forgotten-packages?days=7`    | 2         | Sí     | `200` con un array de paquetes `IN_STORAGE` con más de `days` días, los más antiguos primero, cada uno con `daysInStorage`, `lastNotifiedAt` y `lastNotifiedChannel` (o `null`). `400` si `days` no es válido                                      |
 | POST   | `/packages/:code/notifications` | 2         | Sí     | `{ channel }` → guarda un evento `NOTIFIED` con el canal. `201` con el evento (`{ id, type, createdAt, staffName, details }`). `400`, `404`, `409` si no está `IN_STORAGE`                                                                         |
 | POST   | `/packages/:code/return`        | 2         | Sí     | `{ reason }` (opcional) → `RETURNED` y evento. `200` con el paquete. `404` si no existe, `409` si no está `IN_STORAGE`                                                                                                                             |
+| GET    | `/pending-labels`               | 3         | Sí     | `200` con un array de paquetes `IN_STORAGE` con `labelPrintedAt` vacío, los más antiguos primero. Para imprimirlos se usa `POST /packages/:code/label-printed` con cada uno                                                                        |
 | POST   | `/auth/login`                   | 3         | No     | `{ email, password }` → `200 { id, name, email }` y cookie de sesión. `401` si no coincide                                                                                                                                                         |
 | POST   | `/auth/logout`                  | 3         | No     | Borra la cookie. `204`                                                                                                                                                                                                                             |
 | GET    | `/auth/me`                      | 3         | Sí     | Empleado con la sesión iniciada. `401` si no hay sesión                                                                                                                                                                                            |
@@ -447,9 +448,9 @@ Los extras 3 y 4 casi se excluyen entre sí ([propuesta, sección 15, punto 6](d
 
 **Extra 1 · Etiquetas por imprimir** (rama `feat/etiquetas-pendientes`). No necesita nada antes.
 
-- [ ] **EXT1-1 · Endpoint `GET /pending-labels`.** Paquetes `IN_STORAGE` con `labelPrintedAt` vacío, los más antiguos primero.
-- [ ] **EXT1-2 · Pantalla de pendientes.** `client/recepcion/etiquetas.html` con la lista de etiquetas pendientes y una casilla por paquete (todas marcadas por defecto), y su enlace en el panel.
-- [ ] **EXT1-3 · Imprimir todas.** **Imprimir seleccionadas** pinta una `.package-label` por paquete con `renderLabel` y un salto de página entre ellas, llama a `window.print()` y, en `afterprint`, marca cada una con `label-printed`.
+- [x] **EXT1-1 · Endpoint `GET /pending-labels`.** Paquetes `IN_STORAGE` con `labelPrintedAt` vacío, los más antiguos primero.
+- [x] **EXT1-2 · Pantalla de pendientes.** `client/recepcion/etiquetas.html` con la lista de etiquetas pendientes y una casilla por paquete (todas marcadas por defecto), y su enlace en el panel.
+- [x] **EXT1-3 · Imprimir todas.** **Imprimir seleccionadas** pinta una `.package-label` por paquete con `renderLabel` y un salto de página entre ellas, llama a `window.print()` y, en `afterprint`, pregunta si salieron bien: solo si se contesta que sí marca cada una con `label-printed`, porque el navegador no dice si se canceló la impresión.
 
 **Extra 2 · Estadísticas** (rama `feat/estadisticas`). No necesita nada antes.
 
