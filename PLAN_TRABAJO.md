@@ -25,7 +25,7 @@ Este plan es también nuestro registro de avance: lo que está hecho se marca co
 **Iteración 1 · MVP**
 
 - [ ] `REG` Registro del paquete y etiqueta (#15). Falta comprobar a mano la vista de impresión y `labelPrintedAt`
-- [ ] `CON` Consulta pública por número de seguimiento. Página hecha en #7 con datos de prueba; falta el endpoint y conectarla
+- [x] `CON` Consulta pública por número de seguimiento (#27)
 - [x] `REC` Recogida con firma (#13)
 - [ ] `I1` Cierre de la iteración: ciclo probado sobre `main`
 
@@ -239,15 +239,15 @@ Ficheros propios: `tracking.routes.js`, `tracking.controller.js`, `tracking.serv
 
 Tareas del backend:
 
-- [ ] **CON-1 · Buscar por número de seguimiento.** `findPackagesByTrackingNumber(trackingNumber)` en `tracking.service.js` normaliza el número y busca todos los paquetes con ese número, los más recientes primero (`orderBy: { receivedAt: 'desc' }`), hasta un máximo en constante: los envíos de varios bultos comparten número. Usa `select` con solo `code`, `status` y `receivedAt`, para que el nombre y la ubicación no puedan salir aunque alguien toque el controller, y deja `code` a `null` en los paquetes que no están `IN_STORAGE`.
-- [ ] **CON-2 · Endpoint `GET /tracking/:trackingNumber`.** Router montado en `routes/index.js` bajo `/tracking`, **sin** `requireStaff`. Responde `400` si, normalizado, el número está vacío o supera la longitud máxima, `404` si no hay ningún paquete y `200` con el array `[{ code, status, receivedAt }]` si hay alguno.
+- [x] **CON-1 · Buscar por número de seguimiento.** `findPackagesByTrackingNumber(trackingNumber)` en `tracking.service.js` normaliza el número y busca todos los paquetes con ese número, los más recientes primero (`orderBy: { receivedAt: 'desc' }`), hasta un máximo en constante: los envíos de varios bultos comparten número. Usa `select` con solo `code`, `status` y `receivedAt`, para que el nombre y la ubicación no puedan salir aunque alguien toque el controller, y deja `code` a `null` en los paquetes que no están `IN_STORAGE`.
+- [x] **CON-2 · Endpoint `GET /tracking/:trackingNumber`.** Router montado en `routes/index.js` bajo `/tracking`, **sin** `requireStaff`. Responde `400` si, normalizado, el número está vacío o supera la longitud máxima, `404` si no hay ningún paquete y `200` con el array `[{ code, status, receivedAt }]` si hay alguno.
 
 Tareas del frontend:
 
 - [x] **CON-3 · Página de consulta.** `client/index.html` con la cabecera de la marca, la explicación, el `<form>` con su `<label>` y el botón **Buscar**, los avisos de resultado con `role="status"` y la sección «¿Cómo funciona?» (#7).
-- [ ] **CON-4 · Conectar con el backend.** En `client/js/track.js`, sustituir `MOCK_PACKAGES` y `findPackage` por la llamada a `GET /tracking/:trackingNumber` (con `apiRequest` si `H0-15` ya está en `main`). El contrato devuelve un array (uno por bulto) y el campo `code`, no un único paquete con `pickupCode` como los datos de prueba; si hay varios, se muestra un aviso por paquete. Mostrar un aviso con un mensaje de error si la petición falla por algo distinto de un `404`.
-- [ ] **CON-5 · Mensajes de entregado y devuelto.** Ahora solo hay dos avisos, encontrado (`#result-found`) y no encontrado (`#result-not-found`). Añadir uno para `DELIVERED` («Este paquete ya se recogió») y otro para `RETURNED` («Este paquete se devolvió; pregunta en recepción»), En esos casos la API ya devuelve `code: null`, así que no hay código que enseñar.
-- [ ] **CON-6 · Formato de fecha.** `track.js` usa `dateStyle: 'short'` y la zona horaria del navegador. Cambiarlo a `Intl.DateTimeFormat('es-ES', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Europe/Madrid' })`, para que se lea «28 de noviembre de 2026, 10:15» y salga la hora de recepción aunque el servidor esté en UTC.
+- [x] **CON-4 · Conectar con el backend.** En `client/js/track.js`, sustituir `MOCK_PACKAGES` y `findPackage` por la llamada a `GET /tracking/:trackingNumber` (con `apiRequest` si `H0-15` ya está en `main`). El contrato devuelve un array (uno por bulto) y el campo `code`, no un único paquete con `pickupCode` como los datos de prueba; si hay varios, se muestra un aviso por paquete. Mostrar un aviso con un mensaje de error si la petición falla por algo distinto de un `404`.
+- [x] **CON-5 · Mensajes de entregado y devuelto.** Ahora solo hay dos avisos, encontrado (`#result-found`) y no encontrado (`#result-not-found`). Añadir uno para `DELIVERED` («Este paquete ya se recogió») y otro para `RETURNED` («Este paquete se devolvió; pregunta en recepción»), En esos casos la API ya devuelve `code: null`, así que no hay código que enseñar.
+- [x] **CON-6 · Formato de fecha.** `track.js` usa `dateStyle: 'short'` y la zona horaria del navegador. Cambiarlo a `Intl.DateTimeFormat('es-ES', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Europe/Madrid' })`, para que se lea «28 de noviembre de 2026, 10:15» y salga la hora de recepción aunque el servidor esté en UTC.
 - [x] **CON-7 · Estilos de la página pública.** En `client/css/styles.css`, con un `@media` para pantallas estrechas, porque el destinatario lo abrirá desde el móvil (#7).
 
 Criterios de aceptación:
