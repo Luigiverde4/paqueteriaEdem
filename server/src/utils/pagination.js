@@ -5,6 +5,8 @@ const FIRST_PAGE = 1;
 const DEFAULT_PAGE_SIZE = 20;
 // Sin máximo, un pageSize enorme volvería a traer la tabla entera de una vez.
 const MAX_PAGE_SIZE = 50;
+// Aislamiento de la transacción que lee una página y el total (ver repositorios).
+export const PAGE_ISOLATION_LEVEL = 'RepeatableRead';
 
 // Llegan de la query como texto (o como array si el parámetro se repite). Vacío o
 // ausente vale el de por defecto.
@@ -27,7 +29,7 @@ export function parsePagination({ page, pageSize }) {
     page: parsePositiveInteger(page, {
       defaultValue: FIRST_PAGE,
       max: Number.MAX_SAFE_INTEGER,
-      errorMessage: 'La página tiene que ser un número entero mayor que 0',
+      errorMessage: 'La página tiene que ser un número entero positivo',
     }),
     pageSize: parsePositiveInteger(pageSize, {
       defaultValue: DEFAULT_PAGE_SIZE,
@@ -37,7 +39,6 @@ export function parsePagination({ page, pageSize }) {
   };
 }
 
-// Lo que necesita Prisma para leer solo las filas de esa página.
 export function toSkipTake({ page, pageSize }) {
   return { skip: (page - 1) * pageSize, take: pageSize };
 }

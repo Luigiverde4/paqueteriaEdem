@@ -1,5 +1,6 @@
 import { prisma } from '../lib/prisma.js';
 import { recordEvent } from './events.repository.js';
+import { PAGE_ISOLATION_LEVEL } from '../utils/pagination.js';
 
 // Los más antiguos primero. El id desempata los que llegaron en el mismo
 // instante: sin él, un paquete podría salir en dos páginas o en ninguna.
@@ -11,26 +12,31 @@ const FORGOTTEN_ORDER = [{ receivedAt: 'asc' }, { id: 'asc' }];
 export async function findForgottenPackages(receivedBefore, { skip, take }) {
   const where = { status: 'IN_STORAGE', receivedAt: { lt: receivedBefore } };
 
-  // En una transacción para que la página y el total se lean del mismo estado.
-  const [forgottenPackages, total] = await prisma.$transaction([
-    prisma.package.findMany({
-      where,
-      orderBy: FORGOTTEN_ORDER,
-      skip,
-      take,
-      // en almacén todavía no hay firma: no hace falta leer la columna
-      omit: { signature: true },
-      include: {
-        events: {
-          where: { type: 'NOTIFIED' },
-          orderBy: { createdAt: 'desc' },
-          take: 1,
-          select: { createdAt: true, details: true },
+  // En una transacción RepeatableRead para que la página y el total se lean del
+  // mismo estado: con el aislamiento por defecto, un paquete registrado o
+  // entregado entre las dos consultas haría que no cuadraran.
+  const [forgottenPackages, total] = await prisma.$transaction(
+    [
+      prisma.package.findMany({
+        where,
+        orderBy: FORGOTTEN_ORDER,
+        skip,
+        take,
+        // en almacén todavía no hay firma: no hace falta leer la columna
+        omit: { signature: true },
+        include: {
+          events: {
+            where: { type: 'NOTIFIED' },
+            orderBy: { createdAt: 'desc' },
+            take: 1,
+            select: { createdAt: true, details: true },
+          },
         },
-      },
-    }),
-    prisma.package.count({ where }),
-  ]);
+      }),
+      prisma.package.count({ where }),
+    ],
+    { isolationLevel: PAGE_ISOLATION_LEVEL },
+  );
 
   const items = forgottenPackages.map(({ events, ...packageFields }) => ({
     ...packageFields,

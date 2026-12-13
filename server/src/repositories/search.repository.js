@@ -1,4 +1,5 @@
 import { prisma } from '../lib/prisma.js';
+import { PAGE_ISOLATION_LEVEL } from '../utils/pagination.js';
 
 // El listado no enseña la firma: no se leen sus bytes, solo si existe.
 const WITHOUT_SIGNATURE = { signature: true };
@@ -52,17 +53,22 @@ export async function findPackages({
     ...(conditions.length > 0 && { OR: conditions }),
   };
 
-  // En una transacción para que la página y el total se lean del mismo estado.
-  const [foundPackages, total] = await prisma.$transaction([
-    prisma.package.findMany({
-      where,
-      orderBy: SEARCH_ORDER,
-      skip,
-      take,
-      omit: WITHOUT_SIGNATURE,
-    }),
-    prisma.package.count({ where }),
-  ]);
+  // En una transacción RepeatableRead para que la página y el total se lean del
+  // mismo estado: con el aislamiento por defecto, un paquete registrado o
+  // entregado entre las dos consultas haría que no cuadraran.
+  const [foundPackages, total] = await prisma.$transaction(
+    [
+      prisma.package.findMany({
+        where,
+        orderBy: SEARCH_ORDER,
+        skip,
+        take,
+        omit: WITHOUT_SIGNATURE,
+      }),
+      prisma.package.count({ where }),
+    ],
+    { isolationLevel: PAGE_ISOLATION_LEVEL },
+  );
   const signedPackageIds = await findSignedPackageIds(
     foundPackages.map(({ id }) => id),
   );
