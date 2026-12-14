@@ -1,5 +1,6 @@
 import express from 'express';
 import helmet from 'helmet';
+import { z } from 'zod';
 import { notFoundHandler, errorHandler } from './middlewares/errorHandler.js';
 import { apiRouter } from './routes/index.js';
 
@@ -21,6 +22,10 @@ const HELMET_OPTIONS = {
     directives: { upgradeInsecureRequests: null },
   },
 };
+
+// Los schemas llevan sus mensajes en español; esto cubre los que no tienen uno
+// propio (por ejemplo, un cuerpo que es un array en vez de un objeto).
+z.config(z.locales.es());
 
 export const app = express();
 

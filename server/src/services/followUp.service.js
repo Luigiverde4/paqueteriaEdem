@@ -1,8 +1,4 @@
-import {
-  ConflictError,
-  NotFoundError,
-  ValidationError,
-} from '../domain/errors.js';
+import { ConflictError, NotFoundError } from '../domain/errors.js';
 import {
   createNotificationEvent,
   findForgottenPackages,
@@ -10,49 +6,16 @@ import {
 } from '../repositories/followUp.repository.js';
 import { findPackageByCode } from '../repositories/packages.repository.js';
 import { normalizePackageCode } from '../utils/packageCode.js';
-import { parsePagination, toSkipTake } from '../utils/pagination.js';
+import { toSkipTake } from '../utils/pagination.js';
 
-// A la espera de lo que diga recepción (propuesta, sección 15): mientras tanto, un
-// paquete está olvidado si lleva más de una semana en almacén.
-const FORGOTTEN_AFTER_DAYS = 7;
-const MIN_FORGOTTEN_DAYS = 1;
-const MAX_FORGOTTEN_DAYS = 365;
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
-const NOTIFICATION_CHANNELS = [
-  'whatsapp',
-  'email',
-  'phone',
-  'in_person',
-  'other',
-];
-const RETURN_REASON_MAX_LENGTH = 200;
 
 const PACKAGE_NOT_FOUND_MESSAGE = 'No existe ningún paquete con ese código';
 const PACKAGE_NOT_IN_STORAGE_MESSAGE = 'El paquete ya no está en almacén';
 
-// El plazo llega de la query como texto; sin plazo se usa el de por defecto.
-function parseForgottenDays(rawDays) {
-  if (rawDays === undefined || rawDays === '') {
-    return FORGOTTEN_AFTER_DAYS;
-  }
-
-  const days = Number(rawDays);
-  const isValid =
-    Number.isInteger(days) &&
-    days >= MIN_FORGOTTEN_DAYS &&
-    days <= MAX_FORGOTTEN_DAYS;
-
-  if (!isValid) {
-    throw new ValidationError(
-      `El plazo tiene que ser un número entero de días entre ${MIN_FORGOTTEN_DAYS} y ${MAX_FORGOTTEN_DAYS}`,
-    );
-  }
-  return days;
-}
-
-export async function listForgottenPackages({ days: rawDays, page, pageSize }) {
-  const days = parseForgottenDays(rawDays);
-  const pagination = parsePagination({ page, pageSize });
+// days, page y pageSize llegan ya validados por forgottenQuerySchema.
+export async function listForgottenPackages({ days, page, pageSize }) {
+  const pagination = { page, pageSize };
   // un único instante para el filtro y para los días, así ambos cuadran
   const now = Date.now();
   const receivedBefore = new Date(now - days * MS_PER_DAY);
@@ -88,11 +51,9 @@ async function getUnavailablePackageError(code) {
     : new NotFoundError(PACKAGE_NOT_FOUND_MESSAGE);
 }
 
+// El canal llega ya validado por notifySchema.
 export async function notifyRecipient(rawCode, channel, staffId) {
   const code = parsePackageCode(rawCode);
-  if (!NOTIFICATION_CHANNELS.includes(channel)) {
-    throw new ValidationError('El canal del aviso no es válido');
-  }
 
   const notificationEvent = await createNotificationEvent(
     code,
@@ -105,27 +66,9 @@ export async function notifyRecipient(rawCode, channel, staffId) {
   return notificationEvent;
 }
 
-// El motivo es opcional: si llega vacío o solo con espacios se guarda null.
-function parseReturnReason(rawReason) {
-  if (rawReason === undefined || rawReason === null) {
-    return null;
-  }
-  if (typeof rawReason !== 'string') {
-    throw new ValidationError('El motivo tiene que ser un texto');
-  }
-
-  const reason = rawReason.trim();
-  if (reason.length > RETURN_REASON_MAX_LENGTH) {
-    throw new ValidationError(
-      `El motivo no puede tener más de ${RETURN_REASON_MAX_LENGTH} caracteres`,
-    );
-  }
-  return reason === '' ? null : reason;
-}
-
-export async function returnPackage(rawCode, rawReason, staffId) {
+// El motivo llega ya validado por returnSchema: un texto o null.
+export async function returnPackage(rawCode, reason, staffId) {
   const code = parsePackageCode(rawCode);
-  const reason = parseReturnReason(rawReason);
 
   const returnedPackage = await markPackageReturned(code, reason, staffId);
   if (!returnedPackage) {

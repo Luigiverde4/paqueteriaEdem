@@ -1,9 +1,4 @@
-import {
-  ConflictError,
-  NotFoundError,
-  ValidationError,
-} from '../domain/errors.js';
-import { LOCATION_MAX_LENGTH } from '../domain/packageLimits.js';
+import { ConflictError, NotFoundError } from '../domain/errors.js';
 import { PackageStatus } from '../../generated/prisma/index.js';
 import { updateLocation } from '../repositories/location.repository.js';
 import { findPackageByCode } from '../repositories/packages.repository.js';
@@ -11,27 +6,12 @@ import { normalizePackageCode } from '../utils/packageCode.js';
 
 const PACKAGE_NOT_FOUND_MESSAGE = 'No existe ningún paquete con ese código';
 
-function validateLocation(value) {
-  const location = typeof value === 'string' ? value.trim() : '';
-
-  if (!location) {
-    throw new ValidationError('Indica la nueva ubicación del paquete');
-  }
-  if (location.length > LOCATION_MAX_LENGTH) {
-    throw new ValidationError(
-      `La ubicación no puede superar los ${LOCATION_MAX_LENGTH} caracteres`,
-    );
-  }
-
-  return location;
-}
-
-export async function changeLocation(rawCode, rawLocation, staffId) {
+// La ubicación llega ya validada por changeLocationSchema.
+export async function changeLocation(rawCode, location, staffId) {
   const code = normalizePackageCode(rawCode);
   if (!code) {
     throw new NotFoundError(PACKAGE_NOT_FOUND_MESSAGE);
   }
-  const location = validateLocation(rawLocation);
 
   const updatedPackage = await updateLocation({ code, location, staffId });
   if (updatedPackage) {

@@ -9,11 +9,6 @@ const DEFAULT_RANGE_DAYS = 30;
 const MAX_RANGE_DAYS = 366;
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 const MS_PER_MINUTE = 60 * 1000;
-const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
-// Con años extremos (0000 o 9999), al sumar o restar un día para la consulta la
-// fecha se sale del formato YYYY-MM-DD. Ningún paquete cae fuera de estos años.
-const MIN_YEAR = 2000;
-const MAX_YEAR = 2100;
 
 // Los días se cuentan en hora de Madrid, que es donde está la recepción, aunque
 // el servidor esté en UTC. en-CA da el formato YYYY-MM-DD, el mismo que el de
@@ -44,41 +39,11 @@ function countDays(from, to) {
   return Math.round((parseDay(to) - parseDay(from)) / MS_PER_DAY) + 1;
 }
 
-// new Date('2026-02-31') da una fecha válida (3 de marzo): se comprueba que al
-// formatearla vuelve a salir el mismo texto.
-function parseDayParameter(rawDay, fieldName) {
-  const isValid =
-    typeof rawDay === 'string' &&
-    DATE_PATTERN.test(rawDay) &&
-    !Number.isNaN(parseDay(rawDay).getTime()) &&
-    formatDay(parseDay(rawDay)) === rawDay;
-
-  if (!isValid) {
-    throw new ValidationError(
-      `La fecha «${fieldName}» tiene que tener el formato AAAA-MM-DD`,
-    );
-  }
-
-  const year = Number(rawDay.slice(0, 4));
-  if (year < MIN_YEAR || year > MAX_YEAR) {
-    throw new ValidationError(
-      `La fecha «${fieldName}» tiene que estar entre los años ${MIN_YEAR} y ${MAX_YEAR}`,
-    );
-  }
-  return rawDay;
-}
-
-function isMissing(rawValue) {
-  return rawValue === undefined || rawValue === '';
-}
-
+// Las fechas llegan ya validadas por statsQuerySchema (AAAA-MM-DD o undefined);
+// aquí se ponen las que faltan y se comprueba el intervalo entre las dos.
 function parseRange(rawFrom, rawTo) {
-  const to = isMissing(rawTo)
-    ? toMadridDay(new Date())
-    : parseDayParameter(rawTo, 'hasta');
-  const from = isMissing(rawFrom)
-    ? addDays(to, 1 - DEFAULT_RANGE_DAYS)
-    : parseDayParameter(rawFrom, 'desde');
+  const to = rawTo ?? toMadridDay(new Date());
+  const from = rawFrom ?? addDays(to, 1 - DEFAULT_RANGE_DAYS);
 
   if (from > to) {
     throw new ValidationError(

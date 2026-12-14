@@ -1,5 +1,7 @@
+import { statsQuerySchema } from '../schemas/stats.schema.js';
 import { getStats } from '../services/stats.service.js';
 
 export async function getStatsHandler(request, response) {
-  response.json(await getStats(request.query.from, request.query.to));
+  const { from, to } = statsQuerySchema.parse(request.query);
+  response.json(await getStats(from, to));
 }

@@ -311,10 +311,11 @@ paqueteriaEdem/
 │   ├── prisma/
 │   ├── src/
 │   │   ├── controllers/ # Leen la petición, llaman al service y construyen la respuesta
-│   │   ├── domain/      # Errores de dominio (sin HTTP ni Prisma)
-│   │   ├── middlewares/ # 404 y traducción de errores a respuestas JSON
+│   │   ├── domain/      # Errores, límites y constantes de dominio (sin HTTP ni Prisma)
+│   │   ├── middlewares/ # Validación del cuerpo, 404 y traducción de errores a JSON
 │   │   ├── repositories/ # Consultas a la BBDD con Prisma
 │   │   ├── routes/      # URL + verbo → controller
+│   │   ├── schemas/     # Schemas de Zod que validan y normalizan la entrada
 │   │   ├── services/    # Lógica de negocio
 │   │   ├── app.js       # La app de Express, sin arrancar (la usan los tests)
 │   │   └── server.js    # Arranca el servidor
@@ -327,6 +328,8 @@ paqueteriaEdem/
 ```
 
 El backend va por capas: `Router → Controller → Service → Repository → Prisma`. El service solo trabaja con dominio: no conoce Express (recibe datos planos y lanza los errores de `domain/`, que `errorHandler` traduce a HTTP) ni Prisma (las consultas y las transacciones van en el repositorio). Cada recurso tiene un fichero por capa (por ejemplo, `packages.routes.js`, `packages.controller.js`, `packages.service.js` y `packages.repository.js`) y su router se monta en `routes/index.js`, que cuelga de `/api/v1`.
+
+La entrada se valida antes de llegar al service, con los schemas de Zod de `schemas/`: el cuerpo, con el middleware `validateBody` en la ruta; la query y los params, con `schema.parse()` en el controller (en Express 5 `request.query` es de solo lectura). Un schema comprueba tipos y longitudes, normaliza (recorta espacios, pasa el email a minúsculas, convierte la firma en `Buffer`) y descarta los campos que no declara; si falla, `errorHandler` responde `400` con el mensaje del primer error. El service recibe los datos ya limpios y se queda con las reglas que dependen del estado, como que el paquete exista o siga en almacén.
 
 ## Metodología de trabajo
 
