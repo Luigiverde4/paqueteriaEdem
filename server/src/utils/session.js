@@ -1,4 +1,5 @@
 import jwt from 'jsonwebtoken';
+import { z } from 'zod';
 import { IS_PRODUCTION, SESSION_SECRET } from '../config.js';
 
 // Nombre propio y no «session»: las cookies no se separan por puerto, y otra app
@@ -11,7 +12,15 @@ const MS_PER_SECOND = 1000;
 
 // Fijar el algoritmo impide que se acepte un token firmado con otro (o con «none»).
 const JWT_ALGORITHM = 'HS256';
-const STAFF_ID_PATTERN = /^\d+$/;
+
+// El payload se valida en tiempo de ejecución: sub tiene que ser el id numérico
+// del empleado, que viaja como texto.
+const sessionPayloadSchema = z.object({
+  sub: z
+    .string()
+    .regex(/^\d+$/)
+    .transform(staffId => Number(staffId)),
+});
 
 // HttpOnly: el JavaScript de la página no puede leerla aunque haya un XSS.
 // SameSite=Lax: otra web no puede hacer un POST con nuestra sesión (CSRF).
@@ -35,10 +44,10 @@ export function createSessionToken(staffId) {
 // Una firma mala, un token caducado o un sub raro valen lo mismo: no hay sesión.
 export function verifySessionToken(token) {
   try {
-    const { sub } = jwt.verify(token, SESSION_SECRET, {
+    const payload = jwt.verify(token, SESSION_SECRET, {
       algorithms: [JWT_ALGORITHM],
     });
-    return STAFF_ID_PATTERN.test(sub) ? Number(sub) : null;
+    return sessionPayloadSchema.parse(payload).sub;
   } catch {
     return null;
   }
