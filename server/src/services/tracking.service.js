@@ -1,7 +1,5 @@
-import { NotFoundError, ValidationError } from '../domain/errors.js';
-import { TRACKING_NUMBER_MAX_LENGTH } from '../domain/packageLimits.js';
+import { NotFoundError } from '../domain/errors.js';
 import { findPublicPackagesByTrackingNumber } from '../repositories/tracking.repository.js';
-import { normalizeTrackingNumber } from '../utils/normalize.js';
 
 // Los envíos de varios bultos comparten número de seguimiento. Con esto sobra para
 // cualquier envío real y la respuesta de un endpoint público queda acotada.
@@ -18,15 +16,8 @@ function toPublicTracking(trackedPackage) {
   };
 }
 
-export async function findPackagesByTrackingNumber(rawTrackingNumber) {
-  const trackingNumber = normalizeTrackingNumber(rawTrackingNumber);
-  if (
-    trackingNumber === null ||
-    trackingNumber.length > TRACKING_NUMBER_MAX_LENGTH
-  ) {
-    throw new ValidationError('El número de seguimiento no es válido');
-  }
-
+// El número llega ya normalizado y validado por trackingParamsSchema.
+export async function findPackagesByTrackingNumber(trackingNumber) {
   const trackedPackages = await findPublicPackagesByTrackingNumber(
     trackingNumber,
     MAX_TRACKED_PACKAGES,

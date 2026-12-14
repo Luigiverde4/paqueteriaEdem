@@ -1,6 +1,5 @@
 import { ipKeyGenerator, rateLimit } from 'express-rate-limit';
 import { EMAIL_MAX_LENGTH } from '../domain/authLimits.js';
-import { parseLoginCredentials } from '../services/auth.service.js';
 import { HTTP_UNAUTHORIZED } from '../utils/httpError.js';
 
 const LOGIN_WINDOW_MINUTES = 15;
@@ -12,13 +11,6 @@ const LOGIN_MAX_FAILED_ATTEMPTS_PER_ACCOUNT = 5;
 // para que probar una contraseña contra cientos de emails no salga a cuenta.
 const LOGIN_MAX_FAILED_ATTEMPTS_PER_IP = 20;
 const TOO_MANY_ATTEMPTS_MESSAGE = `Demasiados intentos fallidos. Espera ${LOGIN_WINDOW_MINUTES} minutos antes de volver a probar.`;
-
-// Una petición sin email o sin contraseña responde 400 sin consultar la BBDD:
-// no prueba ninguna contraseña, así que no gasta intentos ni crea claves en
-// memoria. Si contara, cualquiera podría bloquear una cuenta sin esfuerzo.
-function isMalformedLogin(request) {
-  return parseLoginCredentials(request.body) === null;
-}
 
 // Solo gasta intentos una contraseña mala (401). Ni los logins correctos, ni los
 // errores del servidor, ni los propios 429 del límite cuentan como fallo.
@@ -35,9 +27,12 @@ function getIpKey(request) {
 // Se cuenta por IP y email, no solo por IP: con Docker Desktop (Windows y macOS)
 // todas las peticiones llegan con la misma IP, y cinco fallos de cualquiera
 // bloquearían a toda la recepción. Un email más largo que el máximo no puede ser
-// de nadie y comparte la clave de la IP sin email.
+// de nadie y comparte la clave de la IP sin email. El email llega ya normalizado
+// por loginSchema, que se valida antes que este límite: una petición sin email o
+// sin contraseña responde 400 sin llegar aquí, así que no gasta intentos ni crea
+// claves en memoria. Si contara, cualquiera podría bloquear una cuenta sin esfuerzo.
 function getAccountKey(request) {
-  const { email } = parseLoginCredentials(request.body);
+  const { email } = request.body;
   const emailKey = email.length <= EMAIL_MAX_LENGTH ? email : '';
   return `${getIpKey(request)}:${emailKey}`;
 }
@@ -46,7 +41,6 @@ function createLoginLimiter({ limit, keyGenerator }) {
   return rateLimit({
     windowMs: LOGIN_WINDOW_MS,
     limit,
-    skip: isMalformedLogin,
     skipSuccessfulRequests: true,
     requestWasSuccessful: isNotFailedLogin,
     keyGenerator,

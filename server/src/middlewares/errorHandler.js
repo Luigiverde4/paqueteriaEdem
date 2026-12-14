@@ -1,3 +1,4 @@
+import { z } from 'zod';
 import {
   ConflictError,
   NotFoundError,
@@ -34,6 +35,9 @@ export function notFoundHandler(request, response) {
 }
 
 function getErrorStatus(error) {
+  if (error instanceof z.ZodError) {
+    return HTTP_BAD_REQUEST;
+  }
   return (
     error.status ??
     DOMAIN_ERROR_STATUSES.get(error.constructor) ??
@@ -42,6 +46,11 @@ function getErrorStatus(error) {
 }
 
 function getClientErrorMessage(error) {
+  // Solo el primer fallo: el cliente enseña un único mensaje, y cada schema lleva
+  // sus textos en español para el usuario.
+  if (error instanceof z.ZodError) {
+    return error.issues[0].message;
+  }
   return BODY_PARSER_MESSAGES[error.type] ?? error.message;
 }
 
